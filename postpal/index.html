@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postpal — an AI helper that runs a shop's Instagram from a Telegram chat</title>
+<meta name="description" content="An AI agent for small businesses: the owner chats in Telegram, and it plans the week's Instagram posts, writes them, makes the pictures and posts only what the owner approves.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="postpal.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="../masar/">Masar</a><a href="../marsad/">Marsad</a><a href="../tabur/">Tabur</a><a href="../sql/">SQL engine</a><a href="../crm/">CRM</a><a href="../himma/">Himma</a><a href="./" aria-current="page">Postpal</a><a href="../expiry/">Expiry Keeper</a><a href="../chess/">Chess</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Postpal</h1>
+      <p class="lede">An AI helper that runs a small shop's Instagram. The owner just chats with it in Telegram: it plans the week, writes the posts, makes the pictures, and posts only what the owner approves.</p>
+      <p class="note">The chat on this page is a real test conversation with the AI, shortened. The coffee shop is made up, and its photo is a drawing.</p>
+    </div>
+
+    <div class="phone" aria-label="Example chat between a shop owner and Postpal">
+      <div class="phone-head"><span class="av" aria-hidden="true">P</span><div><b>Postpal</b><small>bot</small></div></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="phone-foot"><span id="status">Example chat</span><button type="button" id="replay">Play again</button></div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="In numbers">
+    <div><b>Only ✅</b><span>publishes: never the AI</span></div>
+    <div><b>~30 s</b><span>to plan and write a week</span></div>
+    <div><b>21</b><span>automated tests</span></div>
+    <div><b>0 AED</b><span>to run: free AI and Telegram</span></div>
+  </section>
+
+  <section class="block" aria-labelledby="ownerTitle">
+    <h2 id="ownerTitle">What the owner does</h2>
+    <ol class="steps">
+      <li><b>Tell it about the shop</b><span>Name, what they sell, the city, how often to post.</span></li>
+      <li><b>Get the week's plan</b><span>Posts on different days, each with a picture and a caption.</span></li>
+      <li><b>Send photos</b><span>It puts each photo on the post it fits and rewrites the words to match.</span></li>
+      <li><b>Press ✅</b><span>The post goes out at its time. "Change" or "Skip" work too.</span></li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="rulesTitle">
+    <h2 id="rulesTitle">Rules the AI can't break</h2>
+    <p>The AI only suggests. My code checks every suggestion before anything changes.</p>
+    <div class="rules">
+      <div><b>Only the owner approves</b><span>The AI has no way to approve a post. Changing a post asks for a new ✅, and old buttons stop working.</span></div>
+      <div><b>No made-up facts</b><span>It never invents prices, offers or opening hours. If a post needs one, it asks.</span></div>
+      <div><b>Never posts twice</b><span>A post is marked as sent before it goes out. If Instagram refuses it, the owner is told and nothing is retried.</span></div>
+      <div><b>Private</b><span>Only chats on its list get answers, so nobody else can use the shop's AI or account.</span></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="builtTitle">
+    <h2 id="builtTitle">How it's built</h2>
+    <p>Python, built on the scheduler from my <a href="../himma/">Himma</a> page. Google's Gemini (free) reads the chat and proposes actions; the code checks them, keeps each shop's memory, makes 1080 × 1350 pictures in three layouts, and runs a clock that shows tomorrow's posts and publishes approved ones on time.</p>
+    <p class="foot-note">Version 1 runs in practice mode: at a post's time it says what it would publish. Posting to a real shop's Instagram needs Meta to approve the app first.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const chat = document.getElementById('chat'), status = document.getElementById('status');
+  const post = (img, alt, text, tags, label) => ({ post: true, img, alt, text, tags, label });
+  const steps = [
+    { me: "Hi! I own Saffron & Bean, a small specialty coffee shop in Al Ain." },
+    { bot: "Welcome, Saffron & Bean! Specialty coffee in Al Ain sounds lovely. What tone do you prefer for your captions, and which language should we write them in?" },
+    { me: "We sell coffee, karak and fresh cakes. Captions in English please, friendly tone. 3 posts a week at 7pm is fine." },
+    { bot: "Got it! I have saved your details. I'll put together a plan for this week's posts now." },
+    post("post-1.jpg", "Post picture: 'Fresh Specialty Coffee Brewed Daily' on dark brown with a gold circle",
+      "Post p1 · tomorrow at 7 pm\n\nStart your evening with a freshly brewed cup. Made with care just for you.\nDrop by Saffron & Bean today! ☕",
+      "#AlAinCoffee #SpecialtyCoffeeAlAin #AlAinCafe #CoffeeLovers"),
+    { me: "yes looks good" },
+    { bot: "Awesome! Please tap the \"✅ Post it\" button right below the picture to approve it, and we will schedule it for you." },
+    { tap: true },
+    { bot: "✅ Approved. It goes out tomorrow at 7 pm." },
+    { me: "this is our saffron latte, only in winter", photo: "owner-photo.jpg" },
+    { bot: "That looks delicious! I've attached your photo to Thursday's post and updated it to feature your winter saffron latte. Here is a preview!" },
+    post("post-2.jpg", "Post picture: the owner's photo on top, 'Winter Special Saffron Latte Is Here' below",
+      "Post p2 · Thursday at 7 pm\n\nWarm up this season with our special saffron latte, available only in winter.\nDrop by Saffron & Bean and try a cup today! ☕✨",
+      "#SaffronLatte #AlAinCoffee #WinterDrinks #AlAinCafe"),
+    { tap: true },
+    { bot: "✅ Approved. It goes out Thursday at 7 pm." },
+  ];
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  function render(s) {
+    if (s.me) {
+      const m = el('div', 'msg me');
+      if (s.photo) { const i = el('img'); i.src = s.photo; i.alt = "The owner's photo of a latte (a drawing)"; i.style.cssText = 'display:block;width:100%;border-radius:11px;margin:-3px 0 6px'; m.append(i); }
+      m.append(document.createTextNode(s.me)); return m;
+    }
+    if (s.bot) return el('div', 'msg bot', s.bot);
+    if (s.tap) {
+      const keys = [...chat.querySelectorAll('.keys')].pop();
+      if (keys) keys.firstChild.classList.add('on');
+      return el('div', 'sys', 'Owner pressed ✅ Post it');
+    }
+    const m = el('div', 'msg bot post'), i = el('img');
+    i.src = s.img; i.alt = s.alt; i.width = 540; i.height = 675;
+    const k = el('div', 'keys'); ['✅ Post it', '✏️ Change', 'Skip'].forEach(t => k.append(el('span', '', t)));
+    m.append(i, el('p', '', s.text), el('p', 'tags', s.tags), k); return m;
+  }
+
+  let timer = null, run = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play() {
+    const me = ++run; clearTimeout(timer); chat.textContent = '';
+    if (still) { steps.forEach(s => chat.append(render(s))); status.textContent = 'Example chat'; return; }
+    let i = 0;
+    const next = () => {
+      if (me !== run) return;
+      if (i >= steps.length) { status.textContent = 'Example chat'; return; }
+      const s = steps[i++];
+      const show = () => { if (me !== run) return; chat.append(render(s)); chat.scrollTop = chat.scrollHeight; timer = setTimeout(next, s.me ? 900 : 1500); };
+      if (s.bot || s.post) {
+        status.textContent = 'Postpal is typing…';
+        const t = el('div', 'typing'); t.innerHTML = '<i></i><i></i><i></i>'; chat.append(t); chat.scrollTop = chat.scrollHeight;
+        timer = setTimeout(() => { t.remove(); status.textContent = 'Example chat'; show(); }, s.post ? 1400 : 900);
+      } else show();
+    };
+    next();
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: .3 });
+  io.observe(chat);
+})();
+</script>
+</body>
+</html>
