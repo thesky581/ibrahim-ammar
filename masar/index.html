@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masar — when will I graduate?</title>
+<meta name="description" content="A graduation planner: mark the courses you have passed and Masar plans every semester to graduation, the fastest way, and shows which courses could delay you.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="masar.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="./" aria-current="page">Masar</a><a href="../marsad/">Marsad</a><a href="../tabur/">Tabur</a><a href="../sql/">SQL engine</a><a href="../crm/">CRM</a><a href="../chess/">Chess</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1 class="sign"><span class="sign-en">Masar</span> <span class="sign-ar" lang="ar">مسار</span><small>graduation route planner</small></h1>
+      <p class="lede">Mark the courses you've passed. Masar plans every semester until you graduate, the fastest way possible, and shows which courses could hold you back.</p>
+      <p class="note">The degree loaded below is a made-up example. You can <a href="#degree">load your own university's study plan</a>.</p>
+    </div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+  </section>
+
+  <section class="controls" aria-label="Your situation">
+    <div class="ctl who" role="group" aria-label="Start from">
+      <span class="lab">Start from</span>
+      <button class="chip" data-student="sara" aria-pressed="false">Example student</button>
+      <button class="chip" data-student="fresh" aria-pressed="false">New student</button>
+    </div>
+    <div class="ctl">
+      <label class="lab" for="season">Next semester</label>
+      <span class="pair"><select id="season"><option>Fall</option><option>Spring</option><option>Summer</option></select><input id="year" type="number" min="2020" max="2040" inputmode="numeric" aria-label="Year"></span>
+    </div>
+    <div class="ctl">
+      <span class="lab" id="capLab">Most credits in Fall and Spring</span>
+      <span class="stepper" role="group" aria-labelledby="capLab"><button data-step="cap:-1" aria-label="Fewer credits">−</button><output id="cap"></output><button data-step="cap:1" aria-label="More credits">+</button></span>
+    </div>
+    <div class="ctl">
+      <span class="lab" id="sumLab">Most credits in Summer</span>
+      <span class="stepper" role="group" aria-labelledby="sumLab"><button data-step="summer:-3" aria-label="Fewer summer credits">−</button><output id="summer"></output><button data-step="summer:3" aria-label="More summer credits">+</button></span>
+    </div>
+    <label class="ctl check"><input type="checkbox" id="spread" checked> <span>Spread courses evenly when it doesn't delay graduation</span></label>
+  </section>
+
+  <div class="scenario" id="scenario" hidden></div>
+
+  <section class="route-card" aria-labelledby="routeTitle">
+    <div class="route-head">
+      <h2 id="routeTitle">Your route</h2>
+      <p class="legend" id="legend"></p>
+    </div>
+    <div class="route" id="route" tabindex="0" role="region" aria-label="Your plan, semester by semester. Use Tab to move between courses."></div>
+    <div class="detail" id="detail" aria-live="polite" hidden></div>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="insTitle">
+      <h2 id="insTitle">What to watch</h2>
+      <ul class="insights" id="insights"></ul>
+    </section>
+    <div class="stack">
+      <section class="panel" aria-labelledby="auditTitle">
+        <h2 id="auditTitle">Degree progress</h2>
+        <div id="audit"></div>
+      </section>
+      <section class="panel" aria-labelledby="gpaTitle">
+        <h2 id="gpaTitle">Grade point average</h2>
+        <div id="gpa"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel passed" aria-labelledby="passedTitle">
+    <div class="passed-head">
+      <div>
+        <h2 id="passedTitle">Courses you've taken</h2>
+        <p class="hint">Pick a grade for each course you've finished, or "In progress" for this semester's. An F means you have to take it again. Star an elective to make the plan include it.</p>
+      </div>
+      <input id="filter" type="search" placeholder="Find a course" aria-label="Find a course">
+    </div>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <section class="panel degree" id="degree" aria-labelledby="degTitle">
+    <h2 id="degTitle">Your degree</h2>
+    <p class="hint" id="degName"></p>
+    <p class="hint">Every university publishes a study plan: the courses, their credits, prerequisites and when they're offered. Type yours in, or load it from a spreadsheet saved as CSV with the columns <code>code, name, credits, group, prerequisites, offered</code>.</p>
+    <div class="deg-actions">
+      <button class="btn" id="editDeg">Edit the degree</button>
+      <label class="btn ghost file">Load a CSV or JSON file<input type="file" id="fileIn" accept=".csv,.json,text/csv,application/json"></label>
+      <button class="btn ghost" id="template">Download a CSV template</button>
+      <button class="btn ghost" id="exportDeg">Save the degree as JSON</button>
+      <button class="btn ghost" id="resetDeg" hidden>Go back to the example degree</button>
+      <button class="btn ghost" id="print">Print my plan</button>
+    </div>
+    <p class="msg" id="degMsg" role="status"></p>
+  </section>
+
+  <p class="foot-note">Everything stays in this browser. Grades and plans are saved on this device only. <a href="tests.html">27 automated checks</a> test the planner, including 500 random degrees where it must match an exact search.</p>
+</main>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <form method="dialog" class="ed">
+    <div class="ed-head">
+      <h2 id="edTitle">Edit the degree</h2>
+      <button class="x" value="cancel" aria-label="Close without saving">×</button>
+    </div>
+    <div class="ed-body">
+      <div class="ed-row">
+        <label>Degree name <input id="edName" type="text"></label>
+        <label>Credits to graduate <input id="edTotal" type="number" min="1" max="300"></label>
+      </div>
+      <h3>Requirement groups</h3>
+      <p class="hint">"Take all" means every course in the group is required. "Choose" means pick courses from the group up to the credits shown. "Free electives" are any courses you like.</p>
+      <table class="ed-table" id="edGroups"><thead><tr><th>Group</th><th>Rule</th><th>Credits</th><th><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
+      <button type="button" class="btn ghost sm" id="addGroup">Add a group</button>
+      <h3>Courses</h3>
+      <p class="hint">Prerequisites are written like <code>MIS 220 and (STA 201 or MTH 210)</code>. Add <code>90 credits</code> for courses that need a number of credits first.</p>
+      <input type="search" id="edFilter" placeholder="Find a course" aria-label="Find a course in the editor">
+      <div class="ed-scroll">
+        <table class="ed-table" id="edCourses"><thead><tr><th>Code</th><th>Name</th><th>Credits</th><th>Group</th><th>Prerequisites</th><th>Fall</th><th>Spring</th><th>Summer</th><th><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
+      </div>
+      <button type="button" class="btn ghost sm" id="addCourse">Add a course</button>
+      <ul class="problems" id="edProblems" aria-live="polite"></ul>
+    </div>
+    <div class="ed-foot">
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn" value="save" id="edSave">Save and plan</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="../marsad/csv.js"></script>
+<script src="planner.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

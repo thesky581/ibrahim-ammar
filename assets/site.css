@@ -71,3 +71,11 @@ code{font-family:var(--mono)}
 
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* phones: the name on one line, the project links in one row you can swipe */
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;row-gap:6px;padding-top:8px;padding-bottom:8px}
+  .topbar nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;margin:0 -4px}
+  .topbar nav::-webkit-scrollbar{display:none}
+  .topbar nav a{white-space:nowrap;flex:none}
+}

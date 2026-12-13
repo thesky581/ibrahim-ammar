@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ibrahim Ammar — information systems, data and the software on top</title>
-<meta name="description" content="Portfolio of Ibrahim Ammar, MIS student at Al Ain University: a data analysis studio, a queue simulator, a SQL database engine written from scratch, an influencer-brokerage CRM and three games.">
+<meta name="description" content="Portfolio of Ibrahim Ammar, MIS student at Al Ain University: a graduation planner, a data analysis studio, a queue simulator, a SQL database engine written from scratch, an influencer-brokerage CRM and three games.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/home.css">
 </head>
@@ -24,18 +24,32 @@
     </div>
 
     <nav class="poster" aria-label="Projects">
-      <a class="sh circle" href="#marsad"><span class="lbl">Marsad<small>data analysis</small></span></a>
-      <a class="sh square" href="#tabur"><span class="lbl">Tabur<small>queue simulator</small></span></a>
-      <a class="sh tri" href="#sijill"><span class="lbl">Sijill<small>database engine</small></span></a>
-      <a class="sh half" href="#reachbook"><span class="lbl">Reachbook<small>outreach CRM</small></span></a>
-      <a class="sh bars" href="#games"><span class="lbl">Games<small>chess and two more</small></span></a>
+      <a class="sh circle" href="#masar"><span class="lbl">Masar<small>graduation planner</small></span></a>
+      <a class="sh square" href="#marsad"><span class="lbl">Marsad<small>data analysis</small></span></a>
+      <a class="sh tri" href="#tabur"><span class="lbl">Tabur<small>queue simulator</small></span></a>
+      <a class="sh half" href="#sijill"><span class="lbl">Sijill<small>database engine</small></span></a>
+      <a class="sh bars" href="#reachbook"><span class="lbl">Reachbook<small>outreach CRM</small></span></a>
     </nav>
   </section>
 
   <section id="work" class="work">
     <div class="sec-head"><h2>Things I built</h2><p>Each one opens and runs in your browser. Nothing to install, no sign-up.</p></div>
 
-    <article class="project c-red" id="marsad">
+    <article class="project c-red" id="masar">
+      <div class="p-text">
+        <h3>Masar <span lang="ar">مسار</span></h3>
+        <p class="what">When will I graduate, and which course could hold me back? Mark the courses you've passed and Masar plans every semester until graduation, the fastest way possible.</p>
+        <dl class="facts">
+          <div><dt>Who it's for</dt><dd>University students and the advisors who help them plan a degree</dd></div>
+          <div><dt>The hard part</dt><dd>A planner that proves when no plan can finish sooner, checked against an exact search on 500 random degrees</dd></div>
+          <div><dt>Try this</dt><dd>Click a course with a yellow sign to see what failing it would cost</dd></div>
+        </dl>
+        <div class="row"><a class="btn" href="masar/">Open Masar</a><a class="btn ghost" href="masar/tests.html">See the checks</a></div>
+      </div>
+      <a class="shot" href="masar/" tabindex="-1" aria-hidden="true"><img src="assets/shot-masar.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+
+    <article class="project flip c-blue" id="marsad">
       <div class="p-text">
         <h3>Marsad <span lang="ar">مرصد</span></h3>
         <p class="what">Give it a spreadsheet and it tells you what's inside. It checks every column, points out what changed and what looks wrong, and answers questions you build from menus.</p>
@@ -49,7 +63,7 @@
       <a class="shot" href="marsad/" tabindex="-1" aria-hidden="true"><img src="assets/shot-marsad.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
 
-    <article class="project flip c-blue" id="tabur">
+    <article class="project c-yellow" id="tabur">
       <div class="p-text">
         <h3>Tabur <span lang="ar">طابور</span></h3>
         <p class="what">How many people should work each counter so nobody waits an hour? Tabur plays a whole day at a service centre, one customer at a time, and shows where the line builds up.</p>
@@ -63,7 +77,7 @@
       <a class="shot" href="tabur/" tabindex="-1" aria-hidden="true"><img src="assets/shot-tabur.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
 
-    <article class="project c-yellow" id="sijill">
+    <article class="project flip c-ink" id="sijill">
       <div class="p-text">
         <h3>Sijill <span lang="ar">سجل</span></h3>
         <p class="what">A database I wrote from scratch. You ask it a question in SQL, the language businesses use to talk to their data, and it works out the fastest way to answer.</p>
@@ -77,7 +91,7 @@
       <a class="shot" href="sql/" tabindex="-1" aria-hidden="true"><img src="assets/shot-sql.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
 
-    <article class="project flip c-ink" id="reachbook">
+    <article class="project c-red" id="reachbook">
       <div class="p-text">
         <h3>Reachbook</h3>
         <p class="what">The tool I wished I had when I ran influencer-marketing outreach. It screens creators, finds the brands that already pay them, and drafts the pitch email.</p>

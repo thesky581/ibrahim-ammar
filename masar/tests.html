@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masar planner checks</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:30px auto;padding:0 18px;color:#15171A}
+h1{font-size:28px;margin:0 0 4px}
+#sum{font-weight:700;font-size:18px;margin:14px 0}
+li{margin:4px 0}
+.ok{color:#0B6B3A}.no{color:#B3261E;font-weight:700}
+small{color:#5F6670}
+</style>
+</head>
+<body>
+<h1>Masar planner checks</h1>
+<p>Each check builds a degree, plans it, and tests a rule the plan must follow. The fast planner is also compared with an exact search on hundreds of random small degrees.</p>
+<p id="sum">Running…</p>
+<ol id="out"></ol>
+<script src="planner.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+const M = window.Masar, out = document.getElementById('out');
+let pass = 0, fail = 0;
+const check = (name, fn) => {
+  let ok, note = '';
+  try { const r = fn(); ok = r === true || (r && r.ok); note = r && r.note ? r.note : ''; } catch (e) { ok = false; note = e.message; }
+  ok ? pass++ : fail++;
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Passed' : 'Failed'}</span>: ${name}${note ? ` <small>(${note})</small>` : ''}`;
+  out.appendChild(li);
+};
+const settings = { cap: 18, summer: 9 };
+
+// every placed course respects order, season, limits and credit standing
+function validPlan(ctx, p, closed = new Set(), capOverride = 0) {
+  const when = new Map();
+  for (const t of p.terms) for (const k of t.courses) { if (when.has(k)) throw new Error(k + ' placed twice'); when.set(k, t.i); }
+  for (const k of ctx.required) if (!when.has(k)) throw new Error(k + ' never placed');
+  let credits = ctx.doneCredits;
+  const done = new Set(ctx.done);
+  for (const t of p.terms) {
+    const term = ctx.terms[t.i];
+    let cap = closed.has(t.i) ? 0 : term.cap;
+    if (capOverride && term.season !== 'Summer') cap = Math.min(cap, capOverride);
+    const load = t.courses.reduce((s, k) => s + ctx.get(k).cr, 0);
+    if (load > cap) throw new Error(`${term.label} has ${load} credits, limit ${cap}`);
+    for (const k of t.courses) {
+      const c = ctx.get(k);
+      if (!c.offered.has(term.season)) throw new Error(`${k} placed in ${term.label} but not offered then`);
+      if (!M.satisfied(c.pre, done, credits)) throw new Error(`${k} placed in ${term.label} before its prerequisites`);
+    }
+    t.courses.forEach(k => done.add(k));
+    credits += load;
+  }
+  return true;
+}
+
+check('reads "MIS 201 and (STA 101 or MTH 102) and 60 credits"', () => {
+  const t = M.parsePrereq('MIS 201 and (STA 101 or MTH 102) and 60 credits');
+  return t.op === 'and' && t.items.length === 3 && t.items[1].op === 'or' && t.items[2].credits === 60 && M.prereqText(t) === 'MIS 201 and (STA 101 or MTH 102) and 60 credits';
+});
+check('"and" binds tighter than "or"', () => { const t = M.parsePrereq('A 101 and B 102 or C 103'); return t.op === 'or' && t.items[0].op === 'and'; });
+check('accepts lowercase, dashes and commas', () => M.prereqText(M.parsePrereq('mis201, sta-101')) === 'MIS 201 and STA 101');
+check('explains a broken rule in plain words', () => {
+  const msgs = ['MIS 201 and', '(MIS 201 or STA 101', 'MIS 201 or )'].map(s => { try { M.parsePrereq(s); return 'no error'; } catch (e) { return e.message; } });
+  return { ok: msgs.every(m => m !== 'no error'), note: msgs.join(' / ') };
+});
+check('semesters run Fall 2026, Spring 2027, Summer 2027, Fall 2027', () =>
+  [0, 1, 2, 3].map(i => M.termAt({ season: 'Fall', year: 2026 }, i).label).join(',') === 'Fall 2026,Spring 2027,Summer 2027,Fall 2027');
+check('the example degree has no problems and needs 120 credits', () => {
+  const p = M.loadProgramme(window.MASAR_EXAMPLE);
+  return { ok: !p.errors.length && p.totalCredits === 120 && p.groups.reduce((s, g) => s + g.credits, 0) === 120, note: p.errors.join('; ') };
+});
+check('finds circular prerequisites', () => {
+  const p = M.loadProgramme({ groups: [{ id: 'a', type: 'all' }], courses: [{ code: 'A 101', group: 'a', pre: 'B 101' }, { code: 'B 101', group: 'a', pre: 'C 101' }, { code: 'C 101', group: 'a', pre: 'A 101' }] });
+  const m = p.errors.find(e => e.includes('circle'));
+  return { ok: !!m, note: m };
+});
+check('finds a prerequisite that is not in the degree', () => {
+  const p = M.loadProgramme({ groups: [{ id: 'a', type: 'all' }], courses: [{ code: 'A 101', group: 'a', pre: 'Z 999' }] });
+  return p.errors.some(e => e.includes('Z 999'));
+});
+
+for (const [id, st] of Object.entries(window.MASAR_STUDENTS)) {
+  const prog = M.loadProgramme(window.MASAR_EXAMPLE);
+  const ctx = M.prepare(prog, st, settings);
+  const res = M.analyse(ctx, { spread: true });
+  check(`${st.label}: every course in order, in season and under the limit`, () => validPlan(ctx, res.plan, res.closed, res.cap));
+  check(`${st.label}: plan finishes at the proven earliest semester`, () => ({ ok: res.proven, note: `graduates ${ctx.terms[res.G].label}, earliest possible ${ctx.terms[res.lb.term].label}` }));
+  check(`${st.label}: groups are filled and the total reaches 120 credits`, () => {
+    const planned = ctx.required.reduce((s, k) => s + ctx.get(k).cr, 0);
+    const counted = ctx.groupInfo.reduce((s, i) => s + i.doneCr + i.ipCr + (i.overflowCr || 0), 0);
+    const elec = ctx.groupInfo.find(i => i.group.id === 'elec');
+    const elecCr = elec.doneCr + elec.ipCr + elec.planned.reduce((s, k) => s + ctx.get(k).cr, 0);
+    return { ok: planned + counted >= 120 && elecCr >= 12, note: `${counted} done or in progress + ${planned} planned` };
+  });
+  check(`${st.label}: each "what if I fail it" plan is also valid`, () => {
+    for (const [k, f] of res.fail) {
+      const later = f.plan.terms.filter(t => t.i > f.plan.failedAt);
+      if (!later.some(t => t.courses.includes(k))) throw new Error(k + ' is never retaken');
+      if (f.grad < res.G) throw new Error('failing ' + k + ' made graduation earlier');
+    }
+    return { ok: true, note: `${res.fail.size} scenarios, ${res.bottlenecks.length} would delay graduation` };
+  });
+}
+
+check('the same input always gives the same plan', () => {
+  const run = () => { const ctx = M.prepare(M.loadProgramme(window.MASAR_EXAMPLE), window.MASAR_STUDENTS.sara, settings); return JSON.stringify(M.analyse(ctx).plan.terms); };
+  return run() === run();
+});
+check('the 90-credit internship comes only after 90 credits', () => {
+  const ctx = M.prepare(M.loadProgramme(window.MASAR_EXAMPLE), window.MASAR_STUDENTS.fresh, settings);
+  const p = M.analyse(ctx).plan;
+  let credits = 0;
+  for (const t of p.terms) { if (t.courses.includes('MIS 490')) return { ok: credits >= 90, note: `${credits} credits before it` }; credits += t.credits; }
+  return false;
+});
+
+// tiny hand-made degrees with known answers
+const tiny = (courses, st = {}, s = { cap: 9, summer: 0 }) => M.prepare(M.loadProgramme({ groups: [{ id: 'g', type: 'all' }], courses: courses.map(c => ({ group: 'g', cr: 3, ...c })) }), { start: { season: 'Fall', year: 2026 }, grades: {}, picks: {}, ...st }, s);
+check('a Fall-only chain of three takes three years', () => {
+  const ctx = tiny([{ code: 'A 101', offered: ['Fall'] }, { code: 'A 102', pre: 'A 101', offered: ['Fall'] }, { code: 'A 103', pre: 'A 102', offered: ['Fall'] }]);
+  const r = M.analyse(ctx);
+  return { ok: ctx.terms[r.G].label === 'Fall 2028' && r.proven, note: ctx.terms[r.G].label };
+});
+check('failing the first course of that chain costs a full year', () => {
+  const ctx = tiny([{ code: 'A 101', offered: ['Fall'] }, { code: 'A 102', pre: 'A 101', offered: ['Fall'] }, { code: 'A 103', pre: 'A 102', offered: ['Fall'] }]);
+  const r = M.analyse(ctx);
+  const f = r.fail.get('A 101');
+  return { ok: f.grad - r.G === 3, note: 'graduation ' + ctx.terms[f.grad].label };
+});
+check('"or" takes whichever course comes first', () => {
+  const ctx = tiny([{ code: 'A 101', offered: ['Spring'] }, { code: 'B 101', offered: ['Fall'] }, { code: 'C 201', pre: 'A 101 or B 101', offered: ['Fall', 'Spring'] }], {}, { cap: 3, summer: 0 });
+  const e = M.earliestAll(ctx, new Set(), null);
+  return e.get('C 201') === 1;
+});
+check('a summer is used only when it brings graduation forward', () => {
+  // 18 credits, 6 a semester: Fall + Spring + one 6-credit summer finishes a Fall early
+  const ctx = tiny(Array.from({ length: 6 }, (_, i) => ({ code: 'A ' + (101 + i) })), {}, { cap: 6, summer: 6 });
+  const r = M.analyse(ctx);
+  const ctx2 = tiny(Array.from({ length: 4 }, (_, i) => ({ code: 'A ' + (101 + i) })), {}, { cap: 6, summer: 6 });
+  const r2 = M.analyse(ctx2);
+  return { ok: r.neededSummers.length === 1 && r2.freedSummers.length === 0 && r2.plan.terms.every(t => ctx2.terms[t.i].season !== 'Summer' || !t.credits), note: `needed ${r.neededSummers.length}, finishes ${ctx.terms[r.G].label}` };
+});
+check('passed courses count; an F has to be retaken', () => {
+  const ctx = tiny([{ code: 'A 101' }, { code: 'A 102', pre: 'A 101' }, { code: 'B 101' }], { grades: { 'A 101': 'B', 'B 101': 'F' } });
+  return ctx.required.join() === 'A 102,B 101' && ctx.doneCredits === 3;
+});
+check('grade point average and the average needed for a target', () => {
+  const ctx = tiny([{ code: 'A 101' }, { code: 'A 102' }, { code: 'A 103' }, { code: 'A 104' }], { grades: { 'A 101': 'A', 'A 102': 'C', 'A 103': 'F' } });
+  const g = M.gpa(ctx);
+  const need = M.neededFor(g, 3);         // A and C done (6 points per credit pair), 2 courses left incl. the retake
+  return { ok: Math.abs(g.gpa - 2) < 1e-9 && Math.abs(need - 3) < 1e-9, note: `GPA ${g.gpa.toFixed(2)}, needs ${need.toFixed(2)}` };
+});
+
+// random small degrees: the fast planner against an exact search
+(function () {
+  let seed = 12345;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  let same = 0, n = 0, worse = 0, below = 0, invalid = 0;
+  const t0 = performance.now();
+  for (let trial = 0; trial < 500; trial++) {
+    const k = 5 + Math.floor(rnd() * 5), courses = [];
+    for (let i = 0; i < k; i++) {
+      const pre = [];
+      for (let j = 0; j < i; j++) if (rnd() < 0.28) pre.push('C ' + (100 + j));
+      const off = rnd() < 0.6 ? ['Fall', 'Spring', 'Summer'] : rnd() < 0.5 ? ['Fall'] : ['Spring', 'Summer'];
+      courses.push({ code: 'C ' + (100 + i), cr: rnd() < 0.8 ? 3 : 4, pre: pre.length > 1 && rnd() < 0.3 ? pre.join(' or ') : pre.join(' and '), offered: off });
+    }
+    const ctx = tiny(courses, {}, { cap: 6 + Math.floor(rnd() * 2) * 3, summer: rnd() < 0.5 ? 0 : 3 });
+    const closed = new Set(+ctx.settings.summer > 0 ? [] : ctx.terms.filter(t => t.season === 'Summer').map(t => t.i));
+    const p = M.plan(ctx, { closed });
+    try { validPlan(ctx, p, closed); } catch (e) { invalid++; }
+    const best = M.exactGrad(ctx, closed);
+    const lb = M.lowerBound(ctx, closed).term;
+    n++;
+    if (p.grad === best) same++; else if (p.grad > best) worse++;
+    if (lb > best) below++;
+  }
+  const ms = Math.round(performance.now() - t0);
+  check('500 random degrees: every plan follows the rules', () => ({ ok: invalid === 0, note: invalid + ' broken' }));
+  check('500 random degrees: the lower bound is never above the true best', () => ({ ok: below === 0, note: below + ' wrong' }));
+  check('500 random degrees: the planner matches the exact best answer', () => ({ ok: same === n, note: `${same} of ${n} exactly optimal, ${worse} one or more semesters late, ${ms} ms` }));
+})();
+
+document.getElementById('sum').textContent = `${pass} of ${pass + fail} checks passed`;
+document.getElementById('sum').className = fail ? 'no' : 'ok';
+})();
+</script>
+</body>
+</html>

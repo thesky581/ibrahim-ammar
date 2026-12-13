@@ -2,6 +2,7 @@
 
 Live site: https://ibrahim-ammar.vercel.app/ (also mirrored at https://thesky581.github.io/ibrahim-ammar/)
 
+- `masar/` — Masar, a graduation planner: mark the courses you've passed and it plans every semester to graduation, proves when no faster plan exists, and shows which failed course would delay you. `masar/tests.html` checks it against an exact search on 500 random degrees.
 - `marsad/` — Marsad, self-service analytics: load a CSV (or the generated café sample), get automatic findings and build charts from a plain-English sentence. Every chart is a SQL query run on Sijill.
 - `tabur/` — Tabur, a staffing simulator for service centres: discrete-event simulation of a full day plus an optimiser for the smallest team that meets a waiting target. `tabur/tests.html` checks it against queueing-theory formulas.
 - `sql/` — Sijill, a relational database engine written from scratch: SQL parser, query planner (indexes, hash joins, filter pushdown, cached correlated subqueries), transactions. `sql/tests.html` runs 73 automated tests.
@@ -10,4 +11,4 @@ Live site: https://ibrahim-ammar.vercel.app/ (also mirrored at https://thesky581
 - `falaj/` — original water-channel puzzle with generated, always-solvable levels
 - `xo/` — tic-tac-toe with a three-mark "fading" mode and a minimax opponent
 
-Plain HTML, CSS and JavaScript. No build step, no libraries. Each project has its own look: Bauhaus home, Swiss Marsad, a dark ticket-board Tabur, an old-library Sijill and a neubrutalist Reachbook.
+Plain HTML, CSS and JavaScript. No build step, no libraries. Each project has its own look: Bauhaus home, a transit-map Masar, Swiss Marsad, a dark ticket-board Tabur, an old-library Sijill and a neubrutalist Reachbook.
