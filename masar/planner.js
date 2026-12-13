@@ -16,11 +16,14 @@ const GRADE_POINTS = { 'A': 4, 'A-': 3.7, 'B+': 3.3, 'B': 3, 'B-': 2.7, 'C+': 2.
 
 const normCode = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ').replace(/^([A-Z]+)\s*-?\s*(\d)/, '$1 $2');
 
+// a course code is letters and a number (MIS 220, CS 110L) or a number alone, as many UAE universities use (0401220)
+const isCode = code => /^([A-Z]{1,6} \d{2,4}[A-Z]?|\d{5,8})$/.test(code);
+
 /* ---------- prerequisite rules ---------- */
 
 function tokenize(src) {
   const s = String(src || ''), toks = [];
-  const re = /\s*(?:(\()|(\))|(\band\b|&|,|\+)|(\bor\b|\/|\|)|(\d+)\s*(?:credit hours|credits?|cr|ch)\b|([A-Za-z]{1,6})\s*-?\s*(\d{2,4}[A-Za-z]?)\b)/iy;
+  const re = /\s*(?:(\()|(\))|(\band\b|&|,|\+)|(\bor\b|\/|\|)|(\d+)\s*(?:credit hours|credits?|cr|ch)\b|([A-Za-z]{1,6})\s*-?\s*(\d{2,4}[A-Za-z]?)\b|(\d{5,8})\b)/iy;
   let i = 0;
   while (i < s.length) {
     if (/^\s*$/.test(s.slice(i))) break;
@@ -33,6 +36,7 @@ function tokenize(src) {
     else if (m[3]) toks.push({ t: 'and' });
     else if (m[4]) toks.push({ t: 'or' });
     else if (m[5]) toks.push({ t: 'credits', n: +m[5] });
+    else if (m[8]) toks.push({ t: 'code', v: m[8] });
     else toks.push({ t: 'code', v: m[6].toUpperCase() + ' ' + m[7].toUpperCase() });
   }
   return toks;
@@ -122,7 +126,7 @@ function loadProgramme(raw) {
   });
   for (const c of raw.courses || []) {
     const code = normCode(c.code);
-    if (!/^[A-Z]{1,6} \d{2,4}[A-Z]?$/.test(code)) { errors.push(`"${c.code}" is not a course code like MIS 220`); continue; }
+    if (!isCode(code)) { errors.push(`"${c.code}" is not a course code like MIS 220 or 0401220`); continue; }
     if (courses.has(code)) { errors.push(`${code} is listed twice`); continue; }
     let pre = null;
     try { pre = parsePrereq(c.pre); } catch (e) { errors.push(`${code}: the prerequisite ${e.message}`); }
@@ -175,7 +179,11 @@ function prepare(prog, student, settings) {
   const done = new Set([...passed, ...inprog]);
   const cr = k => (prog.courses.get(k) || extra.get(k)).cr;
   const extra = new Map();
-  const doneCredits = [...done].reduce((s, k) => s + cr(k), 0);
+  // courses taken that are not in the study plan count as free electives
+  const outside = (student.outside || []).filter(o => o && o.code && !prog.courses.has(o.code) && o.grade && o.grade !== 'F');
+  const outsideCr = { done: 0, ip: 0 };
+  for (const o of outside) outsideCr[o.grade === 'IP' ? 'ip' : 'done'] += Math.max(0, +o.cr || 0);
+  const doneCredits = [...done].reduce((s, k) => s + cr(k), 0) + outsideCr.done + outsideCr.ip;
   const terms = Array.from({ length: MAX_TERMS }, (_, i) => termAt(student.start, i));
   const capOf = t => t.season === 'Summer' ? Math.max(0, +settings.summer || 0) : Math.max(0, +settings.cap || 0);
   terms.forEach(t => { t.cap = capOf(t); });
@@ -210,7 +218,8 @@ function prepare(prog, student, settings) {
   for (const g of freeG) {
     const info = ctx.groupInfo.find(x => x.group === g);
     info.overflowCr = overflow;          // extra credits from other elective groups count here
-    let have = overflow; overflow = 0;
+    let have = overflow + outsideCr.done + outsideCr.ip; overflow = 0;
+    info.doneCr += outsideCr.done; info.ipCr += outsideCr.ip; outsideCr.done = outsideCr.ip = 0;
     for (const k of done) if (!assigned.has(k)) { assigned.add(k); have += cr(k); if (passed.has(k)) info.doneCr += cr(k); else info.ipCr += cr(k); }
     let need = g.credits - have, n = 1;
     while (need > 0) {
@@ -512,6 +521,25 @@ function replanAfterFail(ctx, base, code, opts) {
   return { terms: before.concat(p.terms), grad: Math.max(p.grad, at.i), unplaced: p.unplaced, failedAt: at.i, failed: code };
 }
 
+/* The rest of the degree if the first semester holds exactly these courses (from a class timetable).
+   Courses outside the study plan fill the free-elective slots. */
+function planFirstTerm(ctx, codes, opts = {}) {
+  const done = new Set(ctx.done);
+  let credits = ctx.doneCredits;
+  const freeSlots = ctx.required.filter(k => ctx.get(k).free);
+  let usedFree = 0;
+  for (const k of codes) {
+    const c = ctx.prog.courses.get(k);
+    if (c) { done.add(k); credits += c.cr; }
+    else if (usedFree < freeSlots.length) { done.add(freeSlots[usedFree++]); credits += (opts.crOf && opts.crOf(k)) || 3; }
+  }
+  const left = ctx.required.filter(k => !done.has(k));
+  const at = opts.at || 0;
+  const p = plan(ctx, { from: at + 1, done, credits, left, closed: opts.closed, restarts: opts.restarts == null ? 12 : opts.restarts, seed: 13 });
+  const first = { i: at, courses: codes.slice(), credits: codes.reduce((s, k) => s + ((ctx.prog.courses.get(k) || {}).cr || (opts.crOf && opts.crOf(k)) || 3), 0) };
+  return { terms: [first].concat(p.terms), grad: left.length ? Math.max(p.grad, at) : at, unplaced: p.unplaced };
+}
+
 /* ---------- the full analysis shown on the page ---------- */
 
 function analyse(ctx, settings = {}) {
@@ -590,6 +618,12 @@ function gpa(ctx) {
     pts += GRADE_POINTS[g] * c; crs += c;
     if (g !== 'F') { ptsNoF += GRADE_POINTS[g] * c; crsNoF += c; }
   }
+  for (const o of ctx.student.outside || []) {
+    if (!(o.grade in GRADE_POINTS) || ctx.prog.courses.has(o.code)) continue;
+    const c = Math.max(0, +o.cr || 0);
+    pts += GRADE_POINTS[o.grade] * c; crs += c;
+    if (o.grade !== 'F') { ptsNoF += GRADE_POINTS[o.grade] * c; crsNoF += c; }
+  }
   const remaining = ctx.required.reduce((s, k) => s + ctx.get(k).cr, 0) + [...ctx.inprog].reduce((s, k) => s + ctx.get(k).cr, 0);
   return { gpa: crs ? pts / crs : null, credits: crs, pts, ptsNoF, crsNoF, remaining };
 }
@@ -634,5 +668,5 @@ function exactGrad(ctx, closed = new Set()) {
   return Infinity;
 }
 
-root.Masar = { SEASONS, GRADE_POINTS, MAX_TERMS, normCode, parsePrereq, prereqText, codesIn, creditsIn, satisfied, termAt, loadProgramme, prepare, earliestAll, plan, lowerBound, replanAfterFail, analyse, gpa, neededFor, exactGrad };
+root.Masar = { SEASONS, GRADE_POINTS, MAX_TERMS, normCode, isCode, planFirstTerm, parsePrereq, prereqText, codesIn, creditsIn, satisfied, termAt, loadProgramme, prepare, earliestAll, plan, lowerBound, replanAfterFail, analyse, gpa, neededFor, exactGrad };
 })(typeof window !== 'undefined' ? window : globalThis);

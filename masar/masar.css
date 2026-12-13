@@ -276,3 +276,90 @@ dialog::backdrop{background:rgba(20,23,28,.5)}
   .course{break-inside:avoid}
   .links{display:none}
 }
+
+/* step 1 and 2: the student's own documents */
+.setup{margin:28px 0 0;border:2px solid var(--ink);border-radius:16px;padding:20px 22px 22px}
+.setup-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 24px;flex-wrap:wrap}
+.setup-head h2{font-size:26px;font-weight:900}
+.setup-head .hint{max-width:62ch;margin:0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:14px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.step{min-width:0}
+.step h3{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--sign);color:#fff;font:900 16px/1 var(--display);box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 3.5px #fff}
+.step .hint{margin:6px 0 8px;max-width:none}
+textarea{display:block;width:100%;box-sizing:border-box;font:500 13.5px/1.5 var(--mono);border:1px solid #BFC5CD;border-radius:10px;padding:10px 12px;resize:vertical;min-height:120px;color:var(--ink);background:#fff}
+textarea:focus{outline:none;border-color:var(--info-sign);box-shadow:0 0 0 3px rgba(29,95,191,.18)}
+textarea::placeholder{color:#8A929D}
+.step-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.msg.good{color:var(--good)}
+.msg:empty{display:none}
+
+/* your next semester */
+.next{border-top:6px solid var(--ink);padding-top:16px;margin:4px 0 26px}
+.next-head{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+.next-head h2{font-size:30px;font-weight:900}
+.next-head .hint{margin:0}
+.next-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 30px;margin-top:12px;align-items:start}
+@media (max-width:960px){.next-grid{grid-template-columns:1fr}}
+.recs h3,.times h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.rec-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rec-list li{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:5px;align-items:baseline;border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:8px;padding:8px 12px}
+.r-code{font:600 13px var(--mono)}
+.r-name{font-weight:700;font-size:15px}
+.r-cr{font-size:13px;color:var(--muted)}
+.r-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--ink-2)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.warn .risk-sign{width:16px;height:16px;font-size:10px}
+.tag.ok{background:var(--good-soft);color:var(--good)}
+.recs .hint{margin-top:10px}
+.prefs{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.days{display:flex;gap:4px}
+.day{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 8px;border-radius:7px;border:1px solid #BFC5CD}
+.day:hover{border-color:var(--ink)}
+.day[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);text-decoration:line-through}
+.day:focus-visible{outline:3px solid var(--info-sign);outline-offset:2px}
+
+.tt{margin-top:18px}
+.tt:empty{display:none}
+.tt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tt-tabs button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:8px 14px;border:1px solid #BFC5CD;border-radius:10px;font-weight:800;font-size:15px}
+.tt-tabs button small{font-weight:500;font-size:12.5px;color:var(--muted)}
+.tt-tabs button[aria-selected=true]{border:2px solid var(--ink);padding:7px 13px;background:var(--surface)}
+.tt-tabs button:focus-visible{outline:3px solid var(--info-sign);outline-offset:2px}
+.tt-sum p{margin:0 0 6px;font-size:15.5px}
+.ok-t{color:var(--good)}
+.bad-t{color:var(--bad)}
+.week{display:grid;grid-template-columns:52px repeat(auto-fit,minmax(0,1fr));gap:0 6px;margin:12px 0 16px;padding-bottom:12px;overflow:auto hidden}
+.wk-times{position:relative;height:var(--h);margin-top:26px}
+.wk-times span{position:absolute;right:6px;transform:translateY(-50%);font:600 11.5px var(--mono);color:var(--muted);white-space:nowrap}
+.wk-day{min-width:88px}
+.wk-day>b{display:block;text-align:center;font-size:14px;font-weight:800;height:26px}
+.wk-col{position:relative;height:var(--h);background:var(--surface);border-radius:6px}
+.wk-col i{position:absolute;left:0;right:0;border-top:1px solid #E3E6EA}
+.wk-c{position:absolute;left:3px;right:3px;box-sizing:border-box;background:#fff;border:1px solid var(--rule);border-left:5px solid var(--c);border-radius:6px;padding:3px 6px;overflow:hidden;display:flex;flex-direction:column;line-height:1.2}
+.wk-c b{font:700 12.5px var(--mono)}
+.wk-c span{font-size:11.5px;color:var(--muted)}
+.tt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 30px}
+@media (max-width:860px){.tt-two{grid-template-columns:1fr}}
+.tt h4{font-size:16px;font-weight:800;margin:0 0 6px}
+.reg,.left{list-style:none;margin:0;padding:0}
+.reg li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;padding:6px 0 6px 12px;border-left:5px solid var(--c);margin-bottom:6px;font-size:14.5px}
+.reg li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reg li small{grid-column:1/-1;font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+.left li{padding:6px 0;border-top:1px solid var(--rule);font-size:14.5px;line-height:1.45}
+.left li:first-child{border-top:0}
+.skipped{margin-top:12px;font-size:14px;color:var(--ink-2)}
+.skipped summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.skipped ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:760px){
+  .setup{padding:16px 14px 18px}
+  .week{grid-template-columns:40px repeat(5,minmax(52px,1fr));gap:0 3px}
+  .wk-day{min-width:0}
+  .wk-c{padding:2px 3px;left:1px;right:1px}
+  .wk-c b{font-size:10.5px}
+  .wk-c span{display:none}
+}
+@media print{.setup,.times,.recs .hint,.tt-tabs,.skipped{display:none!important}.next{break-before:page}}
+.warn-t{color:var(--warn)}

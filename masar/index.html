@@ -19,9 +19,38 @@
     <div>
       <h1 class="sign"><span class="sign-en">Masar</span> <span class="sign-ar" lang="ar">مسار</span><small>graduation route planner</small></h1>
       <p class="lede">Mark the courses you've passed. Masar plans every semester until you graduate, the fastest way possible, and shows which courses could hold you back.</p>
-      <p class="note">The degree loaded below is a made-up example. You can <a href="#degree">load your own university's study plan</a>.</p>
+      <p class="note" id="introNote">The degree loaded below is a made-up example. <a href="#setup">Paste your own study plan and transcript</a> and Masar plans your real degree.</p>
     </div>
     <div class="answer" id="answer" aria-live="polite"></div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setupTitle">
+    <div class="setup-head">
+      <h2 id="setupTitle">Use your own degree</h2>
+      <p class="hint">Copy the text from your university's portal or PDF and paste it here, or choose the file. It's read on this device and never uploaded.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="num" aria-hidden="true">1</span> Your study plan</h3>
+        <p class="hint">The list of courses in your degree, with their credits and prerequisites. Keep the headings, like "University requirements" or "Major electives (12 credit hours)": Masar uses them to group the courses.</p>
+        <textarea wrap="off" id="planText" rows="6" spellcheck="false" aria-label="Your study plan" placeholder="Major requirements&#10;MIS 220   Database Systems   3   MIS 101 and CS 110&#10;MIS 230   Networks   3   MIS 101&#10;Major electives (12 credit hours)&#10;MIS 371   Data Visualisation   3   MIS 330"></textarea>
+        <div class="step-actions">
+          <button class="btn" id="readPlan">Read my study plan</button>
+          <label class="btn ghost file">Choose a file<input type="file" id="planFile" accept=".pdf,.txt,.csv,.tsv,.json,application/pdf,text/plain,text/csv,application/json"></label>
+        </div>
+        <p class="msg" id="planMsg" role="status"></p>
+      </div>
+      <div class="step">
+        <h3><span class="num" aria-hidden="true">2</span> Courses you've taken</h3>
+        <p class="hint">Your transcript, or a list of courses with grades. Keep the semester headings, like "Fall 2026": courses with no grade in your newest semester count as in progress.</p>
+        <textarea wrap="off" id="takenText" rows="6" spellcheck="false" aria-label="Courses you've taken" placeholder="Fall 2026&#10;MIS 101   Intro to Information Systems   3   A-&#10;CS 110    Programming I   3   B+&#10;Spring 2027&#10;MIS 210   Systems Analysis   3"></textarea>
+        <div class="step-actions">
+          <button class="btn" id="readTaken">Read my courses</button>
+          <label class="btn ghost file">Choose a file<input type="file" id="takenFile" accept=".pdf,.txt,.csv,.tsv,application/pdf,text/plain,text/csv"></label>
+        </div>
+        <p class="msg" id="takenMsg" role="status"></p>
+      </div>
+    </div>
   </section>
 
   <section class="controls" aria-label="Your situation">
@@ -56,6 +85,33 @@
     <div class="detail" id="detail" aria-live="polite" hidden></div>
   </section>
 
+  <section class="next" id="next" aria-labelledby="nextTitle">
+    <div class="next-head">
+      <h2 id="nextTitle">Your next semester</h2>
+      <p class="hint" id="nextSub"></p>
+    </div>
+    <div class="next-grid">
+      <div class="recs" id="recs"></div>
+      <div class="times">
+        <h3>Fit it around class times</h3>
+        <p class="hint">Paste the class schedule from registration: each section's course code, section number, days and time, one per line. Masar picks a section of each course with no clashes.</p>
+        <textarea wrap="off" id="timesText" rows="7" spellcheck="false" aria-label="Class times for next semester" placeholder="MIS 220  Sec 1  Mon Wed  9:30 AM - 10:45 AM&#10;MIS 220  Sec 2  Tue Thu  2:00 PM - 3:15 PM&#10;MIS 230  01  MW  11:00-12:15"></textarea>
+        <div class="step-actions">
+          <button class="btn" id="readTimes">Make my timetable</button>
+          <button class="btn ghost" id="exampleTimes">Use the example class times</button>
+        </div>
+        <p class="msg" id="timesMsg" role="status"></p>
+        <div class="prefs" role="group" aria-label="Timetable preferences">
+          <label class="ctl"><span class="lab">No classes before</span><select id="prefEarly"></select></label>
+          <label class="ctl"><span class="lab">Done by</span><select id="prefLate"></select></label>
+          <div class="ctl"><span class="lab" id="offLab">Keep these days free</span><span class="days" role="group" aria-labelledby="offLab" id="prefOff"></span></div>
+          <label class="ctl check"><input type="checkbox" id="prefFew"> <span>Fewer days on campus, even with gaps</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="tt" id="tt" aria-live="polite"></div>
+  </section>
+
   <div class="two">
     <section class="panel" aria-labelledby="insTitle">
       <h2 id="insTitle">What to watch</h2>
@@ -85,9 +141,9 @@
   </section>
 
   <section class="panel degree" id="degree" aria-labelledby="degTitle">
-    <h2 id="degTitle">Your degree</h2>
+    <h2 id="degTitle">Degree files</h2>
     <p class="hint" id="degName"></p>
-    <p class="hint">Every university publishes a study plan: the courses, their credits, prerequisites and when they're offered. Type yours in, or load it from a spreadsheet saved as CSV with the columns <code>code, name, credits, group, prerequisites, offered</code>.</p>
+    <p class="hint">Every university publishes a study plan: the courses, their credits, prerequisites and when they're offered. Paste yours <a href="#setup">at the top</a>, type it in, or load it from a spreadsheet saved as CSV with the columns <code>code, name, credits, group, prerequisites, offered</code>.</p>
     <div class="deg-actions">
       <button class="btn" id="editDeg">Edit the degree</button>
       <label class="btn ghost file">Load a CSV or JSON file<input type="file" id="fileIn" accept=".csv,.json,text/csv,application/json"></label>
@@ -99,7 +155,7 @@
     <p class="msg" id="degMsg" role="status"></p>
   </section>
 
-  <p class="foot-note">Everything stays in this browser. Grades and plans are saved on this device only. <a href="tests.html">27 automated checks</a> test the planner, including 500 random degrees where it must match an exact search.</p>
+  <p class="foot-note">Everything stays in this browser. Grades and plans are saved on this device only. <a href="tests.html">37 automated checks</a> test the planner and the readers, including 500 random degrees where the planner must match an exact search and 300 random weeks where the timetable must match the best combination.</p>
 </main>
 
 <dialog id="editor" aria-labelledby="edTitle">
@@ -136,6 +192,8 @@
 <script src="../marsad/csv.js"></script>
 <script src="planner.js"></script>
 <script src="data.js"></script>
+<script src="import.js"></script>
+<script src="timetable.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -544,9 +544,324 @@ dlg.addEventListener('close', () => {
   update(); renderGroups();
 });
 
+/* ---------- 1 and 2: the student's own study plan and transcript ---------- */
+const I = window.MasarImport, T = window.MasarTimetable;
+S.texts = S.texts || {};
+S.prefs = S.prefs || { earliest: 0, latest: 0, daysOff: [], fewerDays: false };
+if (S.texts.times == null && !S.degree) S.texts.times = window.MASAR_EXAMPLE_TIMES();
+$('planText').value = S.texts.plan || '';
+$('takenText').value = S.texts.taken || '';
+$('timesText').value = S.texts.times || '';
+const say = (id, html, bad) => { $(id).innerHTML = html; $(id).className = 'msg' + (bad ? ' bad' : html ? ' good' : ''); };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+// the semester most students register for next: Fall during the first half of the year, Spring during the second
+function upcoming() { const d = new Date(), m = d.getMonth() + 1; return m <= 8 ? { season: 'Fall', year: d.getFullYear() } : { season: 'Spring', year: d.getFullYear() + 1 }; }
+
+async function fileText(input, msgId) {
+  const f = input.files[0];
+  input.value = '';
+  if (!f) return null;
+  try {
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { say(msgId, `Reading ${esc(f.name)}…`); return { name: f.name, text: await I.pdfText(f) }; }
+    return { name: f.name, text: await f.text() };
+  } catch (e) {
+    say(msgId, `Couldn't read ${esc(f.name)}. ${/import|fetch|network/i.test(e.message) ? 'Reading PDFs needs an internet connection the first time.' : 'If it is a scanned image, copy the text by hand or ask your university for the text version.'}`, true);
+    return null;
+  }
+}
+
+function readPlan(text, from) {
+  S.texts.plan = text; save();
+  if (!text.trim()) { say('planMsg', 'Paste your study plan first, or choose the file.', true); return; }
+  let raw;
+  try {
+    if (/^\s*\{/.test(text)) raw = fromJSON(text);
+    else if (/^[^\n]*\b(code|course)\b[^\n]*,/i.test(text)) raw = fromCSV(text);
+    else raw = I.parsePlan(text);
+  } catch (e) { say('planMsg', `Couldn't read it: ${esc(e.message)}`, true); return; }
+  if (!raw.courses.length) { say('planMsg', "No course codes found. Masar looks for codes like MIS 220 or 0401220 at the start of each line. If you copied from a PDF, try choosing the PDF file instead.", true); return; }
+  const notes = raw.notes || [];
+  delete raw.notes;
+  say('planMsg', `Found ${plural(raw.courses.length, 'course')} in ${plural(raw.groups.length, 'group')}. Check them in the window that opened, then press "Save and plan".`);
+  openEditor(raw, `Read ${plural(raw.courses.length, 'course')} from ${from}. Check each group's rule and credits, then save.`);
+  notes.forEach(n => $('edProblems').insertAdjacentHTML('beforeend', `<li class="info">${esc(n)}</li>`));
+  pendingPlan = { example: !!S.studentId };
+}
+let pendingPlan = null;
+$('readPlan').onclick = () => readPlan($('planText').value, 'your text');
+$('planFile').onchange = async () => {
+  const r = await fileText($('planFile'), 'planMsg');
+  if (!r) return;
+  if (/\.csv$|\.tsv$/i.test(r.name)) { try { const raw = fromCSV(r.name.endsWith('.tsv') ? r.text.replace(/\t/g, ',') : r.text); say('planMsg', ''); openEditor(raw, `Read ${plural(raw.courses.length, 'course')} from ${r.name}. Check the groups and their credits, then save.`); pendingPlan = { example: !!S.studentId }; } catch (e) { say('planMsg', `Couldn't read ${esc(r.name)}: ${esc(e.message)}`, true); } return; }
+  $('planText').value = r.text;
+  readPlan(r.text, r.name);
+};
+// a newly read study plan starts a blank record, unless the student has already entered their own grades
+dlg.addEventListener('close', () => {
+  if (!pendingPlan) return;
+  const wasExample = pendingPlan.example;
+  pendingPlan = null;
+  if (dlg.returnValue !== 'save') { say('planMsg', 'Not saved. Press "Read my study plan" to look at it again.'); return; }
+  if (wasExample) { S.student = { start: upcoming(), grades: {}, picks: {}, outside: [] }; S.studentId = null; }
+  S.texts.times = S.texts.times === window.MASAR_EXAMPLE_TIMES() ? '' : S.texts.times;
+  $('timesText').value = S.texts.times || '';
+  update(); renderGroups();
+  say('planMsg', `Your study plan is loaded: ${plural(prog.courses.size, 'course')}, ${prog.totalCredits} credits. ${$('takenText').value.trim() ? 'Now press "Read my courses" again so they match it.' : 'Next, add the courses you\'ve taken.'}`);
+  if (S.texts.taken) readTaken(S.texts.taken, 'your text');
+}, { capture: false });
+
+function readTaken(text, from) {
+  S.texts.taken = text; save();
+  if (!text.trim()) { say('takenMsg', 'Paste your transcript or a list of your courses first.', true); return; }
+  const r = I.parseTranscript(text, prog);
+  const inPlan = Object.entries(r.grades);
+  if (!inPlan.length && !r.outside.length) { say('takenMsg', 'No course codes found. Each course needs its code, like MIS 220, and its grade on the same line.', true); return; }
+  const count = g => inPlan.filter(([, v]) => v === g).length;
+  const passed = inPlan.filter(([, v]) => v !== 'F' && v !== 'IP').length;
+  S.student = { start: r.start || S.student.start || upcoming(), grades: r.grades, picks: S.student.picks || {}, outside: r.outside };
+  S.studentId = null; scenario = null; selected = null;
+  update(); renderGroups();
+  const bits = [`${passed} passed`];
+  if (count('F')) bits.push(`${count('F')} failed, to retake`);
+  if (count('IP')) bits.push(`${count('IP')} in progress`);
+  let msg = `Read ${from}: ${plural(inPlan.length, 'course')} from your plan, ${bits.join(', ')}.`;
+  if (r.outside.length) msg += ` ${plural(r.outside.length, 'course')} (${r.outside.slice(0, 4).map(o => esc(o.code)).join(', ')}${r.outside.length > 4 ? '…' : ''}) ${r.outside.length === 1 ? "isn't" : "aren't"} in your study plan, so ${r.outside.length === 1 ? 'it counts as a free elective' : 'they count as free electives'}. If one is the same course under another code, set its grade in "Courses you've taken" below.`;
+  if (r.skipped.length) msg += ` Skipped ${plural(r.skipped.length, 'withdrawn or incomplete course')}.`;
+  if (r.latest) msg += ` Your record ends in ${r.latest.season} ${r.latest.year}, so the plan starts in ${S.student.start.season} ${S.student.start.year}.`;
+  if (!S.degree) msg += ' These were matched against the example degree. Add your study plan in step 1 to match your real one.';
+  say('takenMsg', msg);
+}
+$('readTaken').onclick = () => readTaken($('takenText').value, 'your text');
+$('takenFile').onchange = async () => {
+  const r = await fileText($('takenFile'), 'takenMsg');
+  if (!r) return;
+  $('takenText').value = r.text;
+  readTaken(r.text, r.name);
+};
+
+/* ---------- your next semester: what to take, and a timetable ---------- */
+let unlocks = null, ttOption = 0, ttCache = null;
+function nextIdx() { const t = res.plan.terms.filter(x => x.courses.length).map(x => x.i); return t.length ? Math.min(...t) : null; }
+function eligibleAt(i) {
+  const season = ctx.terms[i].season;
+  return ctx.required.filter(k => { const c = ctx.get(k); return !c.free && c.offered.has(season) && M.satisfied(c.pre, ctx.done, ctx.doneCredits); });
+}
+const delayOf = k => { const f = res.fail.get(k); return f && f.grad > res.G && f.grad !== Infinity && res.G !== Infinity ? f.grad : null; };
+
+function renderNext() {
+  unlocks = new Map();
+  for (const c of prog.courses.values()) for (const k of M.codesIn(c.pre)) { if (!unlocks.has(k)) unlocks.set(k, []); unlocks.get(k).push(c.code); }
+  const i = nextIdx();
+  ttCache = null;
+  if (i == null) { $('nextSub').textContent = ''; $('recs').innerHTML = '<p>Nothing left to plan. Congratulations!</p>'; $('tt').innerHTML = ''; return; }
+  const term = shownPlan().terms.find(t => t.i === i) || res.plan.terms.find(t => t.i === i);
+  const planTerm = res.plan.terms.find(t => t.i === i);
+  $('nextTitle').textContent = `Your next semester: ${label(i)}`;
+  $('nextSub').textContent = i > 0 ? `Nothing is planned before it${ctx.terms[0].season === 'Summer' ? ': your summers are off' : ''}.` : '';
+  const rows = planTerm.courses.map(k => {
+    const c = ctx.get(k), d = delayOf(k), opens = (unlocks.get(k) || []).filter(x => ctx.required.includes(x));
+    const tags = [];
+    if (c.free) tags.push('<span class="tag">Any course you like</span>');
+    else if (d != null) tags.push(`<span class="tag warn"><span class="risk-sign" aria-hidden="true">!</span>Don't leave it: later means graduating in ${label(d)}</span>`);
+    else tags.push('<span class="tag ok">Could move to a later semester</span>');
+    if (ctx.failed.has(k)) tags.push('<span class="tag">Retake</span>');
+    if (!c.free && c.offered.size === 1) tags.push(`<span class="tag">${[...c.offered][0]} only</span>`);
+    if (opens.length) tags.push(`<span class="tag">Opens ${opens.length === 1 ? esc(opens[0]) : plural(opens.length, 'course')}</span>`);
+    return `<li style="--c:${colorOf(k)}"><span class="r-code">${esc(codeOf(k))}</span><span class="r-name">${esc(nameOf(k))}</span><span class="r-cr">${c.cr} cr</span><span class="r-tags">${tags.join('')}</span></li>`;
+  }).join('');
+  const backups = eligibleAt(i).filter(k => !planTerm.courses.includes(k));
+  const credits = sum(planTerm.courses, k => ctx.get(k).cr);
+  $('recs').innerHTML = `<h3>Register for these ${plural(planTerm.courses.length, 'course')}, ${credits} credits</h3>
+    <ul class="rec-list">${rows}</ul>
+    ${backups.length ? `<p class="hint">If a class is full, these are also open to you now: ${backups.slice(0, 10).map(k => `<button class="link" data-pick="${esc(k)}">${esc(k)}</button>`).join(' ')}${backups.length > 10 ? ` and ${backups.length - 10} more` : ''}.</p>` : ''}`;
+  renderPrefs();
+  renderTimetable();
+}
+$('recs').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  scenario = null; selected = b.dataset.pick;
+  renderAll();
+  const el = btnFor(selected);
+  if (el) { $('route').scrollIntoView({ block: 'nearest' }); el.scrollIntoView({ block: 'nearest', inline: 'center' }); el.focus({ preventScroll: true }); }
+  else $('detail').scrollIntoView({ block: 'nearest' });
+});
+
+const HOURS = [0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+function renderPrefs() {
+  const p = S.prefs;
+  const opt = (v, t, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`;
+  $('prefEarly').innerHTML = opt(0, 'Any time', +p.earliest) + HOURS.slice(1, 7).map(h => opt(h * 60, I.hhmm(h * 60), +p.earliest)).join('');
+  $('prefLate').innerHTML = opt(0, 'Any time', +p.latest) + HOURS.slice(8).map(h => opt(h * 60, I.hhmm(h * 60), +p.latest)).join('');
+  $('prefOff').innerHTML = I.DAY_NAMES.slice(0, 6).map((d, k) => `<button class="day" data-off="${k}" aria-pressed="${(p.daysOff || []).includes(k)}">${d}</button>`).join('');
+  $('prefFew').checked = !!p.fewerDays;
+}
+$('prefEarly').onchange = () => { S.prefs.earliest = +$('prefEarly').value; save(); retime(); };
+$('prefLate').onchange = () => { S.prefs.latest = +$('prefLate').value; save(); retime(); };
+$('prefFew').onchange = () => { S.prefs.fewerDays = $('prefFew').checked; save(); retime(); };
+$('prefOff').onclick = e => {
+  const b = e.target.closest('[data-off]');
+  if (!b) return;
+  const d = +b.dataset.off, set = new Set(S.prefs.daysOff || []);
+  set.has(d) ? set.delete(d) : set.add(d);
+  S.prefs.daysOff = [...set]; save();
+  b.setAttribute('aria-pressed', String(set.has(d)));
+  retime();
+};
+$('readTimes').onclick = () => { S.texts.times = $('timesText').value; save(); retime(true); };
+$('exampleTimes').onclick = () => { $('timesText').value = S.texts.times = window.MASAR_EXAMPLE_TIMES(); save(); retime(true); };
+function retime(fromButton) { ttCache = null; ttOption = 0; renderTimetable(fromButton); }
+
+function buildTimetable() {
+  const i = nextIdx();
+  const planTerm = res.plan.terms.find(t => t.i === i);
+  const parsed = I.parseClassTimes(S.texts.times || '');
+  const byCode = new Map();
+  for (const s of parsed.sections) { if (!byCode.has(s.code)) byCode.set(s.code, []); byCode.get(s.code).push(s); }
+  const season = ctx.terms[i].season;
+  const freeSlots = planTerm.courses.filter(k => ctx.get(k).free).length;
+  const eligible = new Set(eligibleAt(i));
+  const cands = [], skipped = [], names = new Map();
+  for (const [code, sections] of byCode) {
+    const c = prog.courses.get(code);
+    names.set(code, c ? c.name : sections.find(s => s.name) ? sections.find(s => s.name).name : code);
+    let weight = 0, slot = null, why = null;
+    if (c) {
+      if (planTerm.courses.includes(code)) { const d = delayOf(code); weight = 100 + (d != null ? 20 + Math.min(60, months(res.G, d)) * 2 : 0); }
+      else if (ctx.passed.has(code)) why = 'you passed it already';
+      else if (ctx.inprog.has(code)) why = "you're taking it now";
+      else if (eligible.has(code)) weight = 10;
+      else if (!c.offered.has(season)) why = `your plan has it in ${season === 'Summer' ? 'Fall or Spring' : 'another semester'}`;
+      else if (!M.satisfied(c.pre, ctx.done, ctx.doneCredits)) why = `it needs ${esc(M.prereqText(c.pre))} first`;
+      else if (c.group && prog.groups.find(g => g.id === c.group).type === 'pick') weight = 5;   // another elective from a group that still needs credits
+      else why = "your plan doesn't need it";
+    } else if (freeSlots) { weight = 100; slot = 'free'; }
+    else why = "it isn't in your study plan and your free electives are planned later";
+    if (why) skipped.push({ code, why });
+    else cands.push({ code, cr: c ? c.cr : 3, weight, slot, sections });
+  }
+  const cap = ctx.terms[i].cap || +S.settings.cap;
+  const sol = T.solve(cands, { cap, earliest: +S.prefs.earliest || 0, latest: +S.prefs.latest || 0, daysOff: S.prefs.daysOff || [], fewerDays: !!S.prefs.fewerDays, slots: { free: freeSlots }, top: 6 });
+  const crOf = k => (cands.find(c => c.code === k) || {}).cr || 3;
+  const closed = res.userClosed;
+  const usedSummers = p => p.terms.filter(t => ctx.terms[t.i].season === 'Summer' && t.credits && t.i < p.grad + 1).map(t => t.i);
+  const mine = new Set(usedSummers(res.plan));
+  // plan without the summers the main plan leaves free; open them only if that would delay graduation
+  const tight = new Set([...closed, ...ctx.terms.filter(t => t.season === 'Summer' && !mine.has(t.i) && t.i !== i).map(t => t.i)]);
+  for (const o of sol.options) {
+    const codes = o.picks.map(q => q.code);
+    let p = M.planFirstTerm(ctx, codes, { at: i, closed: tight, crOf, restarts: 10 });
+    if (p.grad > res.G || p.unplaced.length) { const q = M.planFirstTerm(ctx, codes, { at: i, closed, crOf, restarts: 10 }); if (q.grad < p.grad || (q.grad === p.grad && q.unplaced.length < p.unplaced.length)) p = q; }
+    o.grad = p.grad;
+    o.extraSummers = usedSummers(p).filter(k => !mine.has(k) && k !== i);
+  }
+  sol.options.sort((a, b) => a.grad - b.grad || a.extraSummers.length - b.extraSummers.length || b.weight - a.weight || a.cost - b.cost);
+  sol.options = sol.options.slice(0, 3);
+  return { i, planTerm, parsed, byCode, cands, skipped, sol, cap, names, freeSlots };
+}
+
+function renderTimetable(fromButton) {
+  const i = nextIdx();
+  if (i == null) return;
+  if (!(S.texts.times || '').trim()) {
+    $('tt').innerHTML = '';
+    say('timesMsg', fromButton ? 'Paste the class times first.' : '', !!fromButton);
+    return;
+  }
+  const tt = ttCache || (ttCache = buildTimetable());
+  const { parsed, sol, planTerm, byCode, skipped, names } = tt;
+  const n = parsed.sections.length;
+  let msg = `Read ${plural(n, 'section')} of ${plural(byCode.size, 'course')}.`;
+  if (parsed.problems.length) msg += ` ${parsed.problems.slice(0, 3).map(esc).join('. ')}${parsed.problems.length > 3 ? ` and ${parsed.problems.length - 3} more` : ''}.`;
+  say('timesMsg', n ? msg : 'No sections found. Each line needs a course code, days like Mon Wed or MW, and a time like 9:30-10:45.', !n);
+  if (!sol.options.length) { $('tt').innerHTML = n ? '<p class="msg bad">None of these sections fit your plan and preferences. Try allowing earlier or later classes, or fewer free days.</p>' : ''; return; }
+  ttOption = Math.min(ttOption, sol.options.length - 1);
+  const o = sol.options[ttOption];
+  const tabs = sol.options.length > 1 ? `<div class="tt-tabs" role="tablist" aria-label="Timetable options">${sol.options.map((x, k) => `<button role="tab" aria-selected="${k === ttOption}" data-opt="${k}">Option ${k + 1}<small>${k ? diffText(sol.options[0], x) : `${plural(x.picks.length, 'course')}, ${dayRange(daysOn(x))}`}</small></button>`).join('')}</div>` : '';
+  const days = daysOn(o);
+  const extra = o.extraSummers.map(label);
+  const gradLine = o.grad > res.G ? `<b class="bad-t">You'd graduate in ${label(o.grad)}</b>, ${later(res.G, o.grad)} than your plan.`
+    : extra.length ? `<b class="warn-t">You still graduate in ${label(res.G)}, but only by taking classes in ${extra.join(' and ')}.</b>`
+    : `<b class="ok-t">You still graduate in ${label(res.G)}.</b>`;
+  const wanted = planTerm.courses.filter(k => !ctx.get(k).free);
+  const missing = wanted.filter(k => !o.picks.some(p => p.code === k));
+  const missingFree = tt.freeSlots - o.picks.filter(p => !prog.courses.has(p.code)).length;
+  const reasons = missing.map(k => `<li><b>${esc(k)}</b> ${esc(ctx.get(k).name)}: ${leftOutWhy(k, o, tt)}${delayOf(k) != null ? ` Leaving it means graduating in ${label(delayOf(k))}.` : ' It fits in a later semester without changing your date.'}</li>`);
+  if (missingFree > 0) reasons.push(`<li><b>${plural(missingFree, 'free elective')}</b>: add the class times of any course you'd like to take, and Masar will fit it in.</li>`);
+  const extras = o.picks.filter(p => prog.courses.has(p.code) && !planTerm.courses.includes(p.code));
+  $('tt').innerHTML = `${tabs}
+    <div class="tt-sum"><p>${plural(o.picks.length, 'course')}, ${o.credits} credits, on campus ${days.map(d => I.DAY_NAMES[d]).join(', ')}. No clashes. ${gradLine}</p>
+    ${extras.length ? `<p class="hint">${extras.map(p => esc(p.code)).join(', ')} ${extras.length === 1 ? 'is' : 'are'} not in your plan for this semester, but ${extras.length === 1 ? 'it fills' : 'they fill'} the space a missing course left.</p>` : ''}</div>
+    ${week(o)}
+    <div class="tt-two">
+      <div><h4>Register for</h4><ul class="reg">${o.picks.slice().sort((a, b) => a.code.localeCompare(b.code)).map(p => `<li style="--c:${prog.courses.has(p.code) ? colorOf(p.code) : '#5E6672'}"><b>${esc(p.code)}</b> section ${esc(p.section.id)}<span>${esc(names.get(p.code) || '')}</span><small>${meetText(p.section)}</small></li>`).join('')}</ul></div>
+      ${reasons.length ? `<div><h4>Left out</h4><ul class="left">${reasons.join('')}</ul></div>` : ''}
+    </div>
+    ${skipped.length ? `<details class="skipped"><summary>${plural(skipped.length, 'course')} in the list ${skipped.length === 1 ? "wasn't" : "weren't"} considered</summary><ul>${skipped.map(s => `<li><b>${esc(s.code)}</b>: ${s.why}.</li>`).join('')}</ul></details>` : ''}`;
+}
+$('tt').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b) { ttOption = +b.dataset.opt; renderTimetable(); $('tt').querySelector(`[data-opt="${ttOption}"]`).focus(); } });
+$('tt').addEventListener('keydown', e => {
+  const b = e.target.closest('[data-opt]');
+  if (!b || !/Arrow(Left|Right)/.test(e.key)) return;
+  const n = $('tt').querySelectorAll('[data-opt]').length;
+  ttOption = (ttOption + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+  renderTimetable(); $('tt').querySelector(`[data-opt="${ttOption}"]`).focus();
+});
+const dayRange = ds => (ds.length > 2 && ds.every((d, k) => !k || d === ds[k - 1] + 1) ? `${I.DAY_NAMES[ds[0]]} to ${I.DAY_NAMES[ds[ds.length - 1]]}` : ds.map(d => I.DAY_NAMES[d]).join(' '));
+function diffText(a, b) {
+  const A = new Set(a.picks.map(p => p.code)), B = new Set(b.picks.map(p => p.code));
+  const add = [...B].filter(k => !A.has(k)), drop = [...A].filter(k => !B.has(k));
+  if (add.length && drop.length) return `${add.join(', ')} instead of ${drop.join(', ')}`;
+  if (add.length) return `adds ${add.join(', ')}`;
+  if (drop.length) return `without ${drop.join(', ')}`;
+  const moved = b.picks.filter(p => a.picks.find(q => q.code === p.code).section.id !== p.section.id).map(p => p.code);
+  return `other sections of ${moved.slice(0, 2).join(', ')}${moved.length > 2 ? '…' : ''}`;
+}
+const daysOn = o => [...new Set(o.picks.flatMap(p => p.section.meetings.map(m => m.d)))].sort((a, b) => a - b);
+function meetText(s) {
+  if (!s.meetings.length) return 'Online or time to be arranged';
+  const groups = new Map();
+  for (const m of s.meetings) { const k = m.s + '-' + m.e; if (!groups.has(k)) groups.set(k, { ...m, ds: [] }); groups.get(k).ds.push(I.DAY_NAMES[m.d]); }
+  return [...groups.values()].map(g => `${g.ds.join(' ')} ${I.hhmm(g.s)} to ${I.hhmm(g.e)}`).join('; ');
+}
+function leftOutWhy(k, o, tt) {
+  const secs = tt.byCode.get(k);
+  if (!secs) return 'No class times entered for it. Add its sections above.';
+  const blocked = tt.sol.blocked.get(k) || [];
+  if (blocked.length === secs.length) {
+    const w = new Set(blocked.map(b => b.why));
+    return `every section ${[w.has('early') && `starts before ${I.hhmm(+S.prefs.earliest)}`, w.has('late') && `ends after ${I.hhmm(+S.prefs.latest)}`, w.has('day') && 'falls on a day you keep free'].filter(Boolean).join(' or ')}.`;
+  }
+  const used = sum(o.picks, p => p.cr);
+  const c = ctx.get(k);
+  const clashes = secs.filter(s => !blocked.some(b => b.id === s.id)).map(s => {
+    const hit = o.picks.find(p => T.sectionsClash(p.section, s));
+    if (!hit) return null;
+    const m = s.meetings.find(a => hit.section.meetings.some(b => T.clash(a, b)));
+    return `section ${esc(s.id)} clashes with ${esc(hit.code)} (${I.DAY_NAMES[m.d]} ${I.hhmm(m.s)})`;
+  });
+  if (clashes.every(Boolean)) return clashes.join('; ') + '.';
+  if (used + c.cr > tt.cap) return `there's no room for it under your ${tt.cap}-credit limit.`;
+  return 'a section fits, but taking it would leave out a more urgent course.';
+}
+function week(o) {
+  const all = o.picks.flatMap(p => p.section.meetings.map(m => ({ ...m, p })));
+  if (!all.length) return '';
+  const days = [...new Set([0, 1, 2, 3, 4, ...all.map(m => m.d)])].sort((a, b) => a - b);
+  const from = Math.floor(Math.min(...all.map(m => m.s)) / 60) * 60, to = Math.ceil(Math.max(...all.map(m => m.e)) / 60) * 60;
+  const H = 52, px = t => ((t - from) / 60) * H;
+  const hours = []; for (let t = from; t <= to; t += 60) hours.push(t);
+  return `<div class="week" style="--h:${((to - from) / 60) * H}px" role="img" aria-label="Weekly timetable: ${esc(o.picks.map(p => p.code + ' ' + meetText(p.section)).join('. '))}">
+    <div class="wk-times" aria-hidden="true">${hours.map(t => `<span style="top:${px(t)}px">${I.hhmm(t).replace(':00', '')}</span>`).join('')}</div>
+    ${days.map(d => `<div class="wk-day" aria-hidden="true"><b>${I.DAY_NAMES[d]}</b><div class="wk-col">${hours.map(t => `<i style="top:${px(t)}px"></i>`).join('')}
+      ${all.filter(m => m.d === d).map(m => `<div class="wk-c" style="top:${px(m.s)}px;height:${px(m.e) - px(m.s) - 2}px;--c:${prog.courses.has(m.p.code) ? colorOf(m.p.code) : '#5E6672'}"><b>${esc(m.p.code)}</b><span>${I.hhmm(m.s)}</span></div>`).join('')}</div></div>`).join('')}
+  </div>`;
+}
+
 /* ---------- start ---------- */
 function renderAll() {
-  renderControls(); renderAnswer(); renderScenario(); renderLegend(); renderRoute(); renderDetail(); renderInsights(); renderAudit(); renderGpa(); renderDegree();
+  renderControls(); renderAnswer(); renderScenario(); renderLegend(); renderRoute(); renderDetail(); renderInsights(); renderAudit(); renderGpa(); renderDegree(); renderNext();
+  $('introNote').hidden = !!S.degree;
 }
 compute();
 renderAll();

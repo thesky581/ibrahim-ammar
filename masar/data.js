@@ -62,6 +62,28 @@ root.MASAR_EXAMPLE = {
   ],
 };
 
+/* Made-up class times for the example degree, written the way a registration page lists them,
+   so the timetable planner has something to work on. Two sections for most courses, one for a few. */
+root.MASAR_EXAMPLE_TIMES = function () {
+  const slots = [
+    ['Mon Wed', '8:00 AM - 9:15 AM'], ['Mon Wed', '9:30 AM - 10:45 AM'], ['Mon Wed', '11:00 AM - 12:15 PM'], ['Mon Wed', '12:30 PM - 1:45 PM'], ['Mon Wed', '2:00 PM - 3:15 PM'],
+    ['Tue Thu', '8:00 AM - 9:15 AM'], ['Tue Thu', '9:30 AM - 10:45 AM'], ['Tue Thu', '11:00 AM - 12:15 PM'], ['Tue Thu', '12:30 PM - 1:45 PM'], ['Tue Thu', '2:00 PM - 3:15 PM'],
+    ['Mon', '5:00 PM - 7:45 PM'], ['Fri', '9:00 AM - 11:45 AM'],
+  ];
+  const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
+  // a few fixed on purpose so the example has a real clash: every section of MIS 340 meets with MIS 220 or MIS 360
+  const fixed = { 'MIS 220': [2], 'MIS 340': [2, 7], 'MIS 360': [7] };
+  const lines = [];
+  for (const c of root.MASAR_EXAMPLE.courses) {
+    if (fixed[c.code]) { fixed[c.code].forEach((k, n) => lines.push(`${c.code}  ${c.name}  Sec ${n + 1}  ${slots[k][0]}  ${slots[k][1]}`)); continue; }
+    const h = hash(c.code), a = h % 12, b = (a + 3 + (h >> 4) % 7) % 12;
+    const one = h % 5 === 0;                     // a few courses have a single section
+    lines.push(`${c.code}  ${c.name}  Sec 1  ${slots[a][0]}  ${slots[a][1]}`);
+    if (!one) lines.push(`${c.code}  ${c.name}  Sec 2  ${slots[b][0]}  ${slots[b][1]}`);
+  }
+  return lines.join('\n');
+};
+
 /* Two made-up students to start from. */
 root.MASAR_STUDENTS = {
   sara: {
