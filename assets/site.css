@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root{
+  --fog:#E6ECEF;
+  --paper:#F7F9FA;
+  --ink:#1B2A41;
+  --muted:#56657A;
+  --palm:#2F6B4F;
+  --palm-soft:#D3E5DA;
+  --date:#E8A33D;
+  --water:#3A6FF2;
+  --water-soft:#D6E1FD;
+  --line:#C5D0D8;
+  --danger:#B4443B;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fog);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:4px}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+
+/* small top bar shared by project pages */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--paper)}
+.topbar .home{font-family:var(--display);font-weight:700;font-size:19px;text-decoration:none;font-variation-settings:'wdth' 80}
+.topbar .home span{color:var(--water)}
+.topbar nav{display:flex;gap:18px;font-size:15px}
+.topbar nav a{text-decoration:none;color:var(--muted)}
+.topbar nav a:hover,.topbar nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px}
+.btn:hover{background:var(--water);border-color:var(--water)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ibrahim Ammar — systems, data and the screens on top</title>
+<meta name="description" content="Portfolio of Ibrahim Ammar, MIS student at Al Ain University: a CRM for influencer marketing, a chess engine, and two original games.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.page{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px);display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:clamp(14px,3vw,40px)}
+.channel{grid-row:1 / span 20;position:relative}
+.channel svg{position:sticky;top:0;height:100vh;width:56px;overflow:visible}
+.masthead{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
+.masthead .me{font-family:var(--display);font-weight:700;font-variation-settings:'wdth' 80;font-size:19px}
+.masthead nav{display:flex;gap:20px;font-size:15px}
+.masthead nav a{text-decoration:none;color:var(--muted)}
+.masthead nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+.hero{padding:clamp(40px,9vh,110px) 0 clamp(60px,10vh,120px)}
+.hero h1{font-size:clamp(64px,13.5vw,196px);font-variation-settings:'wdth' 75,'opsz' 96;font-weight:800;letter-spacing:-.035em;line-height:.82}
+.hero h1 .l2{display:block;color:var(--water);padding-left:.42em}
+.hero p{font-size:clamp(19px,2.1vw,24px);max-width:31ch;margin:36px 0 0;line-height:1.4}
+.hero .facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:15px}
+.hero .facts b{color:var(--ink)}
+
+.work h2{font-size:clamp(36px,5vw,56px);font-variation-settings:'wdth' 80;margin-bottom:8px}
+.work > p{color:var(--muted);margin:0 0 40px;max-width:52ch}
+.proj{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding:44px 0;border-top:2px solid var(--ink)}
+.proj::before{content:'';position:absolute;left:calc(-1 * (clamp(14px,3vw,40px) + 28px));top:72px;width:calc(clamp(14px,3vw,40px) + 28px);height:6px;background:var(--water-soft);border-radius:3px}
+.proj.lit::before{background:var(--water)}
+.proj.flip .copy{order:2}
+@media (max-width:860px){.proj{grid-template-columns:1fr}.proj.flip .copy{order:0}}
+.proj h3{font-size:clamp(40px,6vw,76px);font-variation-settings:'wdth' 78;letter-spacing:-.02em;line-height:.92}
+.proj .kind{font-weight:700;color:var(--palm);margin:0 0 10px}
+.proj p{max-width:46ch}
+.proj ul{padding-left:1.1em;margin:14px 0 22px;color:#2E3D55}
+.proj ul li{margin:4px 0}
+.shot{display:block;border-radius:14px;overflow:hidden;background:var(--paper);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transition:transform .2s ease,box-shadow .2s ease}
+.shot:hover{transform:translate(-3px,-3px);box-shadow:13px 13px 0 var(--water)}
+.shot img{display:block;width:100%;height:auto}
+.proj.lead h3{font-size:clamp(48px,8vw,104px)}
+.proj .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.proj .tags li{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);background:var(--paper)}
+
+.about{border-top:2px solid var(--ink);padding:56px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media (max-width:860px){.about{grid-template-columns:1fr}}
+.about h2{font-size:clamp(34px,4.6vw,52px);font-variation-settings:'wdth' 80}
+.about dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:10px 18px}
+.about dt{font-weight:700}
+.about dd{margin:0;color:#2E3D55}
+.contact{padding:30px 0 80px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.contact p{width:100%;margin:0 0 8px;font-size:20px;max-width:40ch}
+footer{padding:0 0 40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="channel" aria-hidden="true">
+    <svg viewBox="0 0 56 1000" preserveAspectRatio="none">
+      <line x1="28" y1="0" x2="28" y2="1000" stroke="var(--water-soft)" stroke-width="14" stroke-linecap="round"/>
+      <line id="water" x1="28" y1="0" x2="28" y2="1000" stroke="var(--water)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+    </svg>
+  </div>
+
+  <header class="masthead">
+    <span class="me">Ibrahim Ammar</span>
+    <nav aria-label="Page"><a href="#work">Work</a><a href="#about">About</a><a href="Ibrahim-Ammar-CV.pdf">CV</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1>Ibrahim<span class="l2">Ammar</span></h1>
+    <p>I study Management Information Systems in Abu Dhabi. I design the database, the workflow, and the screen people use on top of them.</p>
+    <div class="facts"><span><b>BSc MIS</b>, Al Ain University, 2027</span><span><b>Arabic</b> and <b>English</b></span><span>Based in <b>Abu Dhabi</b></span></div>
+  </section>
+
+  <section class="work" id="work">
+    <h2>Things I built</h2>
+    <p>Each one opens and runs in your browser. Nothing to install.</p>
+
+    <article class="proj lead">
+      <div class="copy">
+        <p class="kind">Business system</p>
+        <h3>Reachbook CRM</h3>
+        <p>A working version of the CRM I used to run an influencer-marketing brokerage: thousands of creator and brand records, rules that screen them, and a pipeline from first message to signed deal.</p>
+        <ul>
+          <li>Screening rules re-check 5,700 records live and show why each one fails</li>
+          <li>Drag-and-drop pipeline across six stages, with notes and touch history</li>
+          <li>Funnel, reply rate, weekly outreach and overdue follow-ups on one screen</li>
+        </ul>
+        <ul class="tags"><li>Data modelling</li><li>Workflow design</li><li>KPI reporting</li><li>JavaScript</li></ul>
+        <a class="btn" href="crm/">Open the CRM</a>
+      </div>
+      <a class="shot" href="crm/" tabindex="-1" aria-hidden="true"><img src="assets/shot-crm.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+
+    <article class="proj flip">
+      <div class="copy">
+        <p class="kind">Game, with a chess engine</p>
+        <h3>Chess</h3>
+        <p>Play against an engine I wrote from scratch. It knows every rule, including castling, en passant and promotion, and searches ahead with alpha-beta pruning.</p>
+        <ul class="tags"><li>Algorithms</li><li>Search and evaluation</li><li>JavaScript</li></ul>
+        <a class="btn" href="chess/">Play chess</a>
+      </div>
+      <a class="shot" href="chess/" tabindex="-1" aria-hidden="true"><img src="assets/shot-chess.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+
+    <article class="proj">
+      <div class="copy">
+        <p class="kind">Original puzzle</p>
+        <h3>Falaj</h3>
+        <p>Turn channel stones until spring water reaches every palm, a nod to the old aflaj of Al Ain. Every level is generated from a seed and is always solvable.</p>
+        <ul class="tags"><li>Procedural generation</li><li>Graph search</li><li>SVG</li></ul>
+        <a class="btn" href="falaj/">Play Falaj</a>
+      </div>
+      <a class="shot" href="falaj/" tabindex="-1" aria-hidden="true"><img src="assets/shot-falaj.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+
+    <article class="proj flip">
+      <div class="copy">
+        <p class="kind">Game</p>
+        <h3>XO, fading</h3>
+        <p>Tic-tac-toe where each player keeps only three marks, so the board never fills and someone has to make a mistake. The computer plays it with minimax search.</p>
+        <ul class="tags"><li>Game theory</li><li>Minimax</li><li>JavaScript</li></ul>
+        <a class="btn" href="xo/">Play XO</a>
+      </div>
+      <a class="shot" href="xo/" tabindex="-1" aria-hidden="true"><img src="assets/shot-xo.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="about" id="about">
+    <h2>What I work with</h2>
+    <dl>
+      <dt>Databases</dt><dd>Relational design, SQL, data modelling</dd>
+      <dt>Analytics</dt><dd>Dashboards, KPI tracking, Excel, descriptive statistics</dd>
+      <dt>Systems analysis</dt><dd>Requirements, process models, use cases, UML</dd>
+      <dt>Business systems</dt><dd>CRM administration, pipelines, data screening</dd>
+      <dt>Web</dt><dd>HTML, CSS, JavaScript, C++ fundamentals</dd>
+      <dt>AI tools</dt><dd>Building and shipping software with Claude</dd>
+    </dl>
+  </section>
+
+  <section class="contact" id="contact">
+    <p>Looking for an internship in information systems, data or business analysis.</p>
+    <a class="btn" href="mailto:ibrahimoeammar@gmail.com">Email me</a>
+    <a class="btn ghost" href="Ibrahim-Ammar-CV.pdf">Download my CV</a>
+  </section>
+  <footer>Built by Ibrahim Ammar, 2026.</footer>
+</div>
+<script>
+const w=document.getElementById('water');
+const projs=[...document.querySelectorAll('.proj')];
+function fill(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?Math.min(1,scrollY/max):1;
+  w.setAttribute('stroke-dashoffset',1000-1000*Math.max(.04,p));
+  projs.forEach(el=>el.classList.toggle('lit',el.getBoundingClientRect().top<innerHeight*.55));
+}
+addEventListener('scroll',fill,{passive:true});addEventListener('resize',fill);fill();
+</script>
+</body>
+</html>

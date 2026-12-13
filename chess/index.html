@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess against a hand-written engine</title>
+<meta name="description" content="Play chess against a small engine written from scratch in JavaScript: full rules, three strengths.">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+body{background:#DCE6E0}
+.topbar{background:#EEF3F0}
+.wrap{max-width:1120px;margin:0 auto;padding:28px clamp(12px,4vw,40px) 64px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:24px}}
+.board-frame{background:#1F4A36;padding:clamp(8px,1.6vw,18px);border-radius:6px;max-width:640px;margin:0 auto;position:relative}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:2px solid #10291D}
+.sq{all:unset;position:relative;display:grid;place-items:center;cursor:pointer;aspect-ratio:1}
+.sq.l{background:#E9EFE6}.sq.d{background:#7FA58E}
+.sq.last.l{background:#F3E1A8}.sq.last.d{background:#C9B266}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--water)}
+.sq.check{background:radial-gradient(circle,#F28B7D 0 45%,transparent 72%),#E9EFE6}
+.sq.d.check{background:radial-gradient(circle,#F28B7D 0 45%,transparent 72%),#7FA58E}
+.sq:focus-visible{outline:3px solid var(--water);outline-offset:-3px;z-index:1}
+.sq .dot{width:26%;height:26%;border-radius:50%;background:rgba(27,42,65,.35);position:absolute}
+.sq .ring{position:absolute;inset:6%;border-radius:50%;border:5px solid rgba(27,42,65,.35)}
+.pc{font-size:clamp(28px,6.4vw,58px);line-height:1;user-select:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+.pc.w{color:#FBFCFA;-webkit-text-stroke:1.6px #1B2A41;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pc.b{color:#1B2A41;-webkit-text-stroke:.6px #1B2A41}
+.coord{position:absolute;font-size:11px;font-weight:700;opacity:.7;pointer-events:none}
+.coord.f{bottom:2px;right:4px}.coord.r{top:2px;left:4px}
+.sq.l .coord{color:#4C7360}.sq.d .coord{color:#EEF3F0}
+h1{font-size:clamp(42px,6vw,64px);font-variation-settings:'wdth' 85;letter-spacing:-.02em}
+.side p{margin:.4em 0}
+.status{font-family:var(--display);font-size:22px;margin:10px 0 14px;min-height:1.3em}
+.label{font-size:14px;color:var(--muted);margin-top:14px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;padding:3px;gap:3px;margin:6px 0}
+.seg button{all:unset;flex:1;text-align:center;padding:6px 8px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:3px solid var(--water)}
+.moves{background:var(--paper);border-radius:8px;height:230px;overflow:auto;margin-top:14px;padding:8px 12px;display:grid;grid-template-columns:2.4em 1fr 1fr;row-gap:2px;align-content:start;font-variant-numeric:tabular-nums;font-size:15px}
+.moves .n{color:var(--muted)}
+.caps{min-height:26px;font-size:22px;letter-spacing:-2px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.promo{position:absolute;inset:0;background:rgba(27,42,65,.72);display:none;place-items:center;border-radius:6px}
+.promo.show{display:grid}
+.promo div{background:var(--paper);padding:16px;border-radius:12px;text-align:center}
+.promo button{all:unset;cursor:pointer;font-size:52px;padding:4px 10px;border-radius:8px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif}
+.promo button:hover,.promo button:focus-visible{background:var(--water-soft)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="../crm/">CRM</a><a href="./" aria-current="page">Chess</a><a href="../xo/">XO</a><a href="../falaj/">Falaj</a></nav>
+</header>
+<main class="wrap">
+  <div class="board-frame">
+    <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+    <div class="promo" id="promo" role="dialog" aria-label="Choose a piece"><div><p style="margin:0 0 6px">Promote your pawn to</p><span id="promoBtns"></span></div></div>
+  </div>
+  <aside class="side">
+    <h1>Chess</h1>
+    <p>The opponent is a small engine I wrote from scratch: move generation, alpha-beta search and a hand-tuned evaluation. No chess library.</p>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="caps" id="capB" aria-label="Pieces you captured"></div>
+    <div class="caps" id="capW" aria-label="Pieces the computer captured"></div>
+    <div class="label">Computer strength</div>
+    <div class="seg" id="lvl">
+      <button data-v="easy" aria-pressed="false">Gentle</button>
+      <button data-v="medium" aria-pressed="true">Steady</button>
+      <button data-v="hard" aria-pressed="false">Sharp</button>
+    </div>
+    <div class="label">You play</div>
+    <div class="seg" id="side">
+      <button data-v="w" aria-pressed="true">White</button>
+      <button data-v="b" aria-pressed="false">Black</button>
+    </div>
+    <div class="moves" id="moves" aria-label="Moves played"></div>
+    <div class="row">
+      <button class="btn" id="newg">New game</button>
+      <button class="btn ghost" id="undo">Take back</button>
+    </div>
+  </aside>
+</main>
+<script src="engine.js"></script>
+<script>
+const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const glyph=p=>G[p.toUpperCase()]+'︎';
+let s,history,sans,you='w',level='medium',sel=-1,targets=[],last=null,thinking=false,pending=null;
+const $=id=>document.getElementById(id);
+const board=$('board');
+for(let k=0;k<64;k++){const b=document.createElement('button');b.className='sq';b.onclick=()=>click(b._sq);board.appendChild(b)}
+
+function render(){
+  const flip=you==='b';const st=Chess.status(s);
+  const ks=(st==='check'||st==='checkmate')?Chess.kingSq(s.b,s.turn):-1;
+  [...board.children].forEach((el,k)=>{
+    const i=flip?63-k:k;el._sq=i;const r=i>>3,c=i&7,p=s.b[i];
+    el.className='sq '+((r+c)%2?'d':'l')+(last&&(last.from===i||last.to===i)?' last':'')+(i===sel?' sel':'')+(i===ks?' check':'');
+    const t=targets.find(m=>m.to===i);
+    let h=p?`<span class="pc ${Chess.colorOf(p)}">${glyph(p)}</span>`:'';
+    if(t)h+=p||t.ep?'<span class="ring"></span>':'<span class="dot"></span>';
+    if((flip?r===0:r===7))h+=`<span class="coord f">${'abcdefgh'[c]}</span>`;
+    if((flip?c===7:c===0))h+=`<span class="coord r">${8-r}</span>`;
+    el.innerHTML=h;
+    el.setAttribute('aria-label',Chess.sqName(i)+(p?' '+(Chess.colorOf(p)==='w'?'white ':'black ')+{K:'king',Q:'queen',R:'rook',B:'bishop',N:'knight',P:'pawn'}[p.toUpperCase()]:''));
+  });
+  const msg={checkmate:s.turn===you?'Checkmate. The computer wins.':'Checkmate. You win.',stalemate:'Stalemate. A draw.',fifty:'Draw by the fifty-move rule.',material:'Draw: nobody can mate.',check:s.turn===you?'You are in check.':'Check.',play:thinking?'Computer is thinking…':(s.turn===you?'Your move.':'')}[st];
+  $('status').textContent=msg;
+  let ml='';for(let i=0;i<sans.length;i+=2)ml+=`<span class="n">${i/2+1}.</span><span>${sans[i]}</span><span>${sans[i+1]||''}</span>`;
+  $('moves').innerHTML=ml;$('moves').scrollTop=1e5;
+  const caps={w:'',b:''};history.forEach(h=>{if(h.after.captured)caps[Chess.colorOf(h.after.captured)]+=glyph(h.after.captured)});
+  $(you==='w'?'capB':'capW').textContent=caps.b;$(you==='w'?'capW':'capB').textContent=caps.w;
+}
+function over(){return!['play','check'].includes(Chess.status(s))}
+function click(i){
+  if(thinking||over()||s.turn!==you)return;
+  const t=targets.filter(m=>m.to===i);
+  if(t.length){
+    if(t[0].promo){pending=t;showPromo();return}
+    doMove(t[0]);return;
+  }
+  if(s.b[i]&&Chess.colorOf(s.b[i])===you){sel=i;targets=Chess.legal(s).filter(m=>m.from===i)}else{sel=-1;targets=[]}
+  render();
+}
+function showPromo(){
+  $('promoBtns').innerHTML='';
+  for(const q of'QRBN'){const b=document.createElement('button');b.textContent=glyph(q);b.setAttribute('aria-label',{Q:'Queen',R:'Rook',B:'Bishop',N:'Knight'}[q]);
+    b.onclick=()=>{$('promo').classList.remove('show');doMove(pending.find(m=>m.promo===q))};$('promoBtns').appendChild(b)}
+  $('promo').classList.add('show');$('promoBtns').firstChild.focus();
+}
+function doMove(m){
+  sans.push(Chess.san(s,m));const after=Chess.make(s,m);history.push({before:s,after,m});s=after;last=m;sel=-1;targets=[];
+  render();
+  if(!over()&&s.turn!==you){thinking=true;render();setTimeout(()=>{const r=Chess.best(s,level);thinking=false;if(r)doMove(r)},60)}
+}
+function newGame(){s=Chess.initial();history=[];sans=[];last=null;sel=-1;targets=[];thinking=false;render();if(you==='b'){thinking=true;render();setTimeout(()=>{thinking=false;doMove(Chess.best(s,level))},300)}}
+$('undo').onclick=()=>{if(thinking)return;let n=s.turn===you?2:1;while(n--&&history.length){s=history.pop().before;sans.pop()}last=history.length?history[history.length-1].m:null;sel=-1;targets=[];render()};
+$('newg').onclick=newGame;
+function seg(id,set){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)})}
+seg('lvl',v=>level=v);seg('side',v=>{you=v;newGame()});
+newGame();
+</script>
+</body>
+</html>

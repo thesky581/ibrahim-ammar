@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XO, with a memory limit</title>
+<meta name="description" content="Tic-tac-toe in two modes: classic, and Fading, where each player keeps only three marks.">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+body{background:var(--ink);color:var(--paper)}
+.topbar{background:#15223A;border-color:#2C3D5B}
+.topbar .home{color:var(--paper)}
+.topbar nav a{color:#A9B6C8}
+.topbar nav a:hover,.topbar nav a[aria-current]{color:#fff}
+.wrap{max-width:1040px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 64px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;gap:28px}}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:540px;width:100%;aspect-ratio:1;margin:0 auto;position:relative}
+.cell{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;border-color:#3B4E70;border-style:solid;border-width:0}
+.cell:nth-child(-n+6){border-bottom-width:3px}
+.cell:not(:nth-child(3n)){border-right-width:3px}
+.cell:hover:empty{background:#21314F}
+.cell:focus-visible{outline:3px solid var(--date);outline-offset:-6px}
+.cell svg{width:68%;height:68%;overflow:visible}
+.cell.oldest svg{opacity:.32}
+.cell.win svg .stroke{stroke-width:15}
+.x{stroke:var(--date)}.o{stroke:#7FA2FF}
+.stroke{fill:none;stroke-linecap:round;stroke-width:12;stroke-dasharray:220;stroke-dashoffset:0;animation:draw .28s ease-out}
+@keyframes draw{from{stroke-dashoffset:220}}
+h1{font-size:clamp(70px,12vw,130px);font-variation-settings:'wdth' 75;letter-spacing:-.03em;line-height:.85}
+h1 .x1{color:var(--date)}h1 .o1{color:#7FA2FF}
+.side p{color:#C2CDDB}
+.seg{display:flex;border:2px solid #3B4E70;border-radius:999px;padding:3px;gap:3px;margin:6px 0 14px}
+.seg button{all:unset;flex:1;text-align:center;padding:7px 10px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px;color:#C2CDDB}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--date)}
+.label{font-size:14px;color:#8E9BB0;margin-top:6px}
+.score{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:18px 0;border-top:1px solid #2C3D5B;border-bottom:1px solid #2C3D5B;padding:12px 0}
+.score b{display:block;font-family:var(--display);font-size:34px;line-height:1}
+.score span{font-size:13px;color:#8E9BB0}
+.status{font-family:var(--display);font-size:24px;min-height:1.3em;margin:0 0 6px}
+.btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn:hover{background:var(--date);border-color:var(--date);color:var(--ink)}
+.rule{font-size:15px;color:#A9B6C8;border-left:3px solid var(--date);padding-left:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="../crm/">CRM</a><a href="../chess/">Chess</a><a href="./" aria-current="page">XO</a><a href="../falaj/">Falaj</a></nav>
+</header>
+<main class="wrap">
+  <div>
+    <div class="board" id="board" role="grid" aria-label="XO board"></div>
+  </div>
+  <aside class="side">
+    <h1><span class="x1">X</span><span class="o1">O</span></h1>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="label">Rules</div>
+    <div class="seg" id="mode">
+      <button aria-pressed="false" data-v="classic">Classic</button>
+      <button aria-pressed="true" data-v="fading">Fading</button>
+    </div>
+    <div class="label">Opponent</div>
+    <div class="seg" id="opp">
+      <button aria-pressed="true" data-v="hard">Sharp</button>
+      <button aria-pressed="false" data-v="easy">Relaxed</button>
+      <button aria-pressed="false" data-v="human">A friend</button>
+    </div>
+    <p class="rule" id="rule"></p>
+    <div class="score"><div><b id="sx">0</b><span>X wins</span></div><div><b id="sd">0</b><span>Draws</span></div><div><b id="so">0</b><span>O wins</span></div></div>
+    <button class="btn" id="again">New round</button>
+  </aside>
+</main>
+<script>
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let mode='fading',opp='hard',g,score={X:0,O:0,D:0},starter='X';
+const $=id=>document.getElementById(id);
+const RULES={classic:'Three in a row wins. A full board is a draw.',fading:'Each player keeps only three marks. Placing a fourth removes your oldest one, which is shown faded. The board never fills up, so somebody has to slip.'};
+
+function fresh(){return{b:Array(9).fill(null),q:{X:[],O:[]},turn:starter,over:false,win:null,plies:0}}
+function winner(b){for(const l of LINES){const[a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return{p:b[a],l}}return null}
+function apply(s,i){
+  const n={b:s.b.slice(),q:{X:s.q.X.slice(),O:s.q.O.slice()},turn:s.turn,plies:s.plies+1};
+  const p=s.turn;
+  if(mode==='fading'&&n.q[p].length===3){n.b[n.q[p].shift()]=null}
+  n.b[i]=p;n.q[p].push(i);n.turn=p==='X'?'O':'X';
+  const w=winner(n.b);n.win=w;n.over=!!w||(mode==='classic'&&n.b.every(Boolean))||(mode==='fading'&&n.plies>=120);
+  return n;
+}
+const empties=s=>s.b.map((v,i)=>v?null:i).filter(v=>v!==null);
+
+// negamax with memo; fading mode is searched to a depth limit
+const memo=new Map();
+function key(s){return mode+s.b.map(v=>v||'.').join('')+s.q.X.join('')+'|'+s.q.O.join('')+s.turn}
+function nega(s,depth){
+  if(s.win)return -(100-s.plies);       // previous mover won
+  if(s.over||depth===0)return 0;
+  const k=key(s)+depth;if(memo.has(k))return memo.get(k);
+  let best=-1e9;
+  for(const i of empties(s)){const v=-nega(apply(s,i),depth-1);if(v>best)best=v}
+  memo.set(k,best);return best;
+}
+function aiMove(s){
+  const moves=empties(s);
+  if(opp==='easy'&&Math.random()<.45)return moves[Math.floor(Math.random()*moves.length)];
+  const depth=mode==='classic'?9:9;
+  let best=-1e9,pick=[];
+  for(const i of moves){const v=-nega(apply(s,i),depth-1);if(v>best){best=v;pick=[i]}else if(v===best)pick.push(i)}
+  return pick[Math.floor(Math.random()*pick.length)];
+}
+
+const svgX=`<svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke x" d="M18 18 L82 82"/><path class="stroke x" style="animation-delay:.12s" d="M82 18 L18 82"/></svg>`;
+const svgO=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="stroke o" cx="50" cy="50" r="33"/></svg>`;
+function render(){
+  const cells=$('board').children;
+  const oldest=(mode==='fading'&&!g.over&&g.q[g.turn].length===3)?g.q[g.turn][0]:-1;
+  for(let i=0;i<9;i++){
+    const c=cells[i],v=g.b[i];
+    if(c.dataset.v!==(v||'')){c.innerHTML=v==='X'?svgX:v==='O'?svgO:'';c.dataset.v=v||''}
+    c.classList.toggle('oldest',i===oldest);
+    c.classList.toggle('win',!!(g.win&&g.win.l.includes(i)));
+    c.setAttribute('aria-label',`Square ${i+1}: ${v||'empty'}${i===oldest?', disappears on your next move':''}`);
+  }
+  let t;
+  if(g.win)t=(opp!=='human'&&g.win.p==='O')?'The computer wins this one.':`${g.win.p} wins.`;
+  else if(g.over)t='Draw.';
+  else if(opp!=='human'&&g.turn==='O')t='Computer is thinking…';
+  else t=`${g.turn} to play.`;
+  $('status').textContent=t;
+  $('sx').textContent=score.X;$('so').textContent=score.O;$('sd').textContent=score.D;
+}
+function play(i){
+  if(g.over||g.b[i]||(opp!=='human'&&g.turn==='O'))return;
+  g=apply(g,i);after();
+}
+function after(){
+  if(g.over){if(g.win)score[g.win.p]++;else score.D++}
+  render();
+  if(!g.over&&opp!=='human'&&g.turn==='O')setTimeout(()=>{g=apply(g,aiMove(g));after()},380);
+}
+function newRound(){memo.clear();g=fresh();render();if(opp!=='human'&&g.turn==='O')after();starter=starter==='X'?'O':'X'}
+for(let i=0;i<9;i++){const b=document.createElement('button');b.className='cell';b.dataset.v='';b.onclick=()=>play(i);$('board').appendChild(b)}
+function seg(id,set){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v);score={X:0,O:0,D:0};starter='X';$('rule').textContent=RULES[mode];newRound()})}
+seg('mode',v=>mode=v);seg('opp',v=>opp=v);
+$('again').onclick=newRound;
+$('rule').textContent=RULES[mode];
+newRound();
+if(location.hash==='#preview'){for(const i of[4,0,2,6,8,1])g=apply(g,i);render()}
+</script>
+</body>
+</html>
