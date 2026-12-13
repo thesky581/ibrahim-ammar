@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const VAR={steady:.3,normal:.6,wild:1};
 const VAR_LABEL={steady:'Steady',normal:'Normal',wild:'Unpredictable'};
-const COLORS=['#4F7BFF','#D98500','#12A070','#A27AEE','#E5484D','#1E9DC8']; // checked for colour-blind separation on the dark board
+const COLORS=['#3346F0','#D97F00','#0E9C73','#8A4FD0','#D2433A','#1F8FB5']; // checked for colour-blind separation on white
 
 const PRESETS={
   centre:{startHour:8,patience:40,arrivals:[35,60,70,65,45,50,40,25],stations:[
@@ -135,11 +135,11 @@ function renderChart(){
   const maxQ=Math.max(4,...res.samples.map(s=>Math.max(...s.q)));
   const x=m=>l+(W-l-r)*m/end,y=q=>top+(H-top-b)*(1-q/maxQ);
   let h='';
-  for(let k=0;k<=4;k++){const q=Math.round(maxQ*k/4),yy=y(q);h+=`<line x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}" stroke="#262E3A"/><text x="${l-6}" y="${yy+4}" text-anchor="end">${q}</text>`}
+  for(let k=0;k<=4;k++){const q=Math.round(maxQ*k/4),yy=y(q);h+=`<line x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}" stroke="#E6EAEA"/><text x="${l-6}" y="${yy+4}" text-anchor="end">${q}</text>`}
   for(let m=0;m<=end;m+=60)h+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle">${clock(m)}</text>`;
-  h+=`<line x1="${x(res.open)}" x2="${x(res.open)}" y1="${top}" y2="${H-b}" stroke="#8B96A5" stroke-dasharray="3 4"/><text x="${x(res.open)+4}" y="${top+10}">doors close</text>`;
+  h+=`<line x1="${x(res.open)}" x2="${x(res.open)}" y1="${top}" y2="${H-b}" stroke="#98A3A3" stroke-dasharray="3 4"/><text x="${x(res.open)-4}" y="${top+10}" text-anchor="end">doors close</text>`;
   res.stations.forEach((s,i)=>{h+=`<polyline fill="none" stroke="${COLORS[i]}" stroke-width="2" stroke-linejoin="round" points="${res.samples.map(p=>x(p.t).toFixed(1)+','+y(p.q[i]).toFixed(1)).join(' ')}"/>`});
-  h+=`<line id="playhead" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-b}" stroke="#F5B301" stroke-width="2"/>`;
+  h+=`<line id="playhead" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-b}" stroke="#0B3B3A" stroke-width="2"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;svg._x=x;
   $('chartKey').innerHTML=res.stations.map((s,i)=>`<span><span class="swatch" style="background:${COLORS[i]}"></span>${esc(s.name)}</span>`).join('');
 }
@@ -165,39 +165,39 @@ function draw(){
       if((v.start===null||v.start>t)&&(v.end===null||v.end>t)){queue[v.st].push(t-v.q);break}
     }
   }
-  ctx.font='600 12px "Fira Code", monospace';
+  ctx.font='600 12px "Public Sans", sans-serif';
   // door and exit
-  ctx.fillStyle='#8B96A5';ctx.textAlign='center';
-  ctx.fillText('door',left/2,46);ctx.font='700 24px Doto, monospace';ctx.fillStyle='#FFB020';ctx.fillText(arrived,left/2,70);
-  ctx.font='600 12px "Fira Code", monospace';ctx.fillStyle='#8B96A5';ctx.fillText('came in',left/2,86);
-  ctx.fillText('done',W-right/2,46);ctx.font='700 24px Doto, monospace';ctx.fillStyle='#22C55E';ctx.fillText(done,W-right/2,70);
-  ctx.font='600 12px "Fira Code", monospace';ctx.fillStyle='#F87171';ctx.fillText(gave+' gave up',W-right/2,90);
+  ctx.fillStyle='#5E6B6B';ctx.textAlign='center';
+  ctx.fillText('door',left/2,46);ctx.font='700 24px "Public Sans", sans-serif';ctx.fillStyle='#14201F';ctx.fillText(arrived,left/2,70);
+  ctx.font='600 12px "Public Sans", sans-serif';ctx.fillStyle='#5E6B6B';ctx.fillText('came in',left/2,86);
+  ctx.fillText('done',W-right/2,46);ctx.font='700 24px "Public Sans", sans-serif';ctx.fillStyle='#0E8A5F';ctx.fillText(done,W-right/2,70);
+  ctx.font='600 12px "Public Sans", sans-serif';ctx.fillStyle='#C8322B';ctx.fillText(gave+' gave up',W-right/2,90);
   const cfg=config();
   res.stations.forEach((s,i)=>{
     const x=x0+i*(bw+gap),y=26,per=Math.max(1,Math.floor((bw-16)/18)),rows=Math.ceil(s.servers/per),bh=30+rows*20+10;
     // connectors
-    ctx.strokeStyle='#3A4556';ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.strokeStyle='#CBD3D3';ctx.lineWidth=1.5;ctx.beginPath();
     const fromX=i===0?left-8:x-gap;ctx.moveTo(fromX,y+15);ctx.lineTo(x-4,y+15);ctx.stroke();
     ctx.beginPath();ctx.moveTo(x-9,y+10);ctx.lineTo(x-3,y+15);ctx.lineTo(x-9,y+20);ctx.stroke();
     if(i===n-1){ctx.beginPath();ctx.moveTo(x+bw,y+15);ctx.lineTo(W-right+8,y+15);ctx.stroke()}
     const back=cfg.stations[i].next.find(z=>z.to>=0&&z.to<i);
-    if(back){const bx=x0+back.to*(bw+gap)+bw/2,mx=x+bw/2;ctx.setLineDash([4,4]);ctx.strokeStyle='#F87171';ctx.beginPath();ctx.moveTo(mx,y);ctx.bezierCurveTo(mx,y-24,bx,y-24,bx,y);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle='#F87171';ctx.textAlign='center';ctx.font='500 11px "Fira Code", monospace';ctx.fillText(Math.round(back.p*100)+'% sent back',(mx+bx)/2,y-14)}
+    if(back){const bx=x0+back.to*(bw+gap)+bw/2,mx=x+bw/2;ctx.setLineDash([4,4]);ctx.strokeStyle='#C8322B';ctx.beginPath();ctx.moveTo(mx,y);ctx.bezierCurveTo(mx,y-24,bx,y-24,bx,y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#C8322B';ctx.textAlign='center';ctx.font='500 11px "Public Sans", sans-serif';ctx.fillText(Math.round(back.p*100)+'% sent back',(mx+bx)/2,y-14)}
     // entity box
-    ctx.fillStyle='#161B22';roundRect(x,y,bw,bh,8);ctx.fill();ctx.strokeStyle='#3A4556';ctx.lineWidth=1.5;ctx.stroke();
-    ctx.fillStyle='#232B37';roundRect(x,y,bw,26,8);ctx.fill();ctx.fillRect(x,y+14,bw,12);
+    ctx.fillStyle='#FFFFFF';roundRect(x,y,bw,bh,8);ctx.fill();ctx.strokeStyle='#CBD3D3';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#EEF3F2';roundRect(x,y,bw,26,8);ctx.fill();ctx.fillRect(x,y+14,bw,12);
     ctx.fillStyle=COLORS[i];ctx.fillRect(x+10,y+9,8,8);
-    ctx.fillStyle='#E6EDF3';ctx.textAlign='left';ctx.font='600 12px "Fira Code", monospace';
+    ctx.fillStyle='#14201F';ctx.textAlign='left';ctx.font='600 12px "Public Sans", sans-serif';
     let name=s.name;while(ctx.measureText(name).width>bw-34&&name.length>3)name=name.slice(0,-2);if(name!==s.name)name+='…';
     ctx.fillText(name,x+24,y+17);
     for(let k=0;k<s.servers;k++){const cx=x+10+(k%per)*18,cy=y+36+Math.floor(k/per)*20;
-      ctx.fillStyle=k<serving[i]?'#38BDF8':'#2A3340';roundRect(cx,cy,13,13,2);ctx.fill()}
+      ctx.fillStyle=k<serving[i]?'#0B6B66':'#DCE3E2';roundRect(cx,cy,13,13,2);ctx.fill()}
     // queue dots below
     const q=queue[i].sort((a,b)=>b-a),dy=y+bh+18,perRow=Math.max(1,Math.floor((bw-6)/13)),maxRows=Math.max(1,Math.floor((H-dy-14)/13));
     const show=Math.min(q.length,perRow*maxRows);
-    for(let k=0;k<show;k++){const w=q[k];ctx.fillStyle=w<5?'#22C55E':w<15?'#FFB020':'#F04438';
+    for(let k=0;k<show;k++){const w=q[k];ctx.fillStyle=w<5?'#12A070':w<15?'#E09600':'#D63B33';
       ctx.beginPath();ctx.arc(x+8+(k%perRow)*13,dy+Math.floor(k/perRow)*13,5,0,7);ctx.fill()}
-    ctx.fillStyle='#C9D1DB';ctx.textAlign='left';ctx.font='600 12px "Fira Code", monospace';
+    ctx.fillStyle='#2F3B3A';ctx.textAlign='left';ctx.font='600 12px "Public Sans", sans-serif';
     ctx.fillText(q.length?`${q.length} waiting${q.length>show?' (+'+(q.length-show)+' more)':''}`:'no line',x+2,dy-8);
   });
   $('clock').textContent=t>res.open?clock(t)+' after closing':clock(t);

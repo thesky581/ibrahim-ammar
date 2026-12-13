@@ -11,4 +11,4 @@ Live site: https://ibrahim-ammar.vercel.app/ (also mirrored at https://thesky581
 - `falaj/` — original water-channel puzzle with generated, always-solvable levels
 - `xo/` — tic-tac-toe with a three-mark "fading" mode and a minimax opponent
 
-Plain HTML, CSS and JavaScript. No build step, no libraries. Each project has its own look: Bauhaus home, a transit-map Masar, Swiss Marsad, a dark ticket-board Tabur, an old-library Sijill and a neubrutalist Reachbook.
+Plain HTML, CSS and JavaScript. No build step, no libraries. Each project has its own look: Bauhaus home, a transit-map Masar, a clean analytics-workspace Marsad, a light operations-board Tabur, an old-library Sijill and a neubrutalist Reachbook.

@@ -82,9 +82,9 @@ const unitNoun = c => { const b = c.name.replace(/_?(id|code|ref|no|number|uuid|
 
 function renderSummary() {
   const bits = [`<b>${DS.rows.length.toLocaleString('en-US')}</b> ${esc(DS.noun || 'rows')}`, `<b>${DS.cols.length}</b> columns`];
-  if (DS.date) bits.push(`from <b>${dateLong(DS.date.min)}</b> to <b>${dateLong(DS.date.max)}</b>`);
+  if (DS.date) { const [a, b] = [DS.date.min.slice(0, 7), DS.date.max.slice(0, 7)]; bits.push(`<b>${a.slice(0, 4) === b.slice(0, 4) ? MONTHS[+a.slice(5) - 1] + ' to ' + monthLong(b) : monthLong(a) + ' to ' + monthLong(b)}</b> dates covered`); }
   if (DS.idc) bits.push(`<b>${DS.idc.distinct.toLocaleString('en-US')}</b> different ${esc(unitNoun(DS.idc))}`);
-  bits.push(`loaded into a table called <code>${esc(DS.table)}</code> in ${Math.round(DS.ms)} ms`);
+  bits.push(`<b>${Math.max(1, Math.round(DS.ms))} ms</b> to read it all`);
   $('summary').innerHTML = bits.map(b => `<span>${b}</span>`).join('');
 }
 
@@ -175,7 +175,7 @@ function setupBuilder() {
   if (DS.idc) mOpts.push(['COUNTD|' + DS.idc.name, 'Number of ' + unitNoun(DS.idc)]);
   for (const c of DS.measures) for (const fn of ['SUM', 'AVG', 'MIN', 'MAX']) mOpts.push([fn + '|' + c.name, measureLabel({ fn, col: c.name })]);
   $('qMeasure').innerHTML = mOpts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
-  const dOpts = [['', 'nothing (one total)']];
+  const dOpts = [['', 'the whole data (one total)']];
   for (const c of DS.cols.filter(c => c.role === 'date')) for (const p of ['month', 'dow', 'date', 'year']) dOpts.push([c.name + '|' + p, `${PARTS[p][2].toLowerCase()} ${nice(c.name)}`.replace(/^each day of/, 'each day of')]);
   for (const c of DS.cats) dOpts.push([c.name + '|', nice(c.name)]);
   $('qDim').innerHTML = dOpts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
@@ -184,7 +184,7 @@ function setupBuilder() {
 }
 function splitOptions() {
   const d = Q.dim ? Q.dim.col : null;
-  const opts = [['', 'nothing']].concat(DS.cats.filter(c => c.name !== d).map(c => [c.name, nice(c.name)]));
+  const opts = [['', 'nothing (no breakdown)']].concat(DS.cats.filter(c => c.name !== d).map(c => [c.name, nice(c.name)]));
   $('qSplit').innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   $('qSplit').value = Q.split ? Q.split.col : '';
 }
@@ -462,12 +462,12 @@ function renderInsights() {
 
   $('insights').innerHTML = out.map((x, i) => `<article class="ins${x.warn ? ' warn' : ''}">
     <h3>${esc(x.title)}</h3><p>${x.text}</p>${x.mini ? `<div class="mini">${x.mini}</div>` : ''}
-    <div class="ins-foot"><button class="btn ghost sm" data-ins="${i}">${x.sqlOnly ? 'Run this query' : 'Explore this'}</button>
-    <details><summary>How this was found</summary><pre>${esc(x.sql)}</pre></details></div></article>`).join('');
+    <div class="ins-foot"><button class="btn ghost sm" data-ins="${i}">${x.sqlOnly ? 'See these rows' : 'See the chart'}</button>
+    <details><summary>How Marsad worked this out</summary><pre>${esc(x.sql)}</pre></details></div></article>`).join('');
   $('insights').querySelectorAll('[data-ins]').forEach(b => b.onclick = () => {
     const x = out[+b.dataset.ins];
     if (x.q) { selectTab('chart'); setQuestion(x.q, true); }
-    else { $('sql').value = x.sql.replace(/^--.*\n/, ''); $('runSql').click(); $('askTitle').scrollIntoView({ block: 'start' }); }
+    else { $('sqlBox').open = true; $('sql').value = x.sql.replace(/^--.*\n/, ''); $('runSql').click(); $('askTitle').scrollIntoView({ block: 'start' }); }
   });
 }
 

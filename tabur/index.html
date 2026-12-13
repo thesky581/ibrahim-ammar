@@ -17,13 +17,13 @@
 <main class="wrap">
   <section class="intro">
     <div>
-      <h1>Tabur <span lang="ar">طابور</span></h1>
-      <p class="lede">How many people should work at each counter so customers don't wait an hour? Tabur plays a whole working day, one customer at a time, and shows you where the line builds up and why.</p>
+      <h1>Tabur</h1>
+      <p class="lede">How many staff does each counter need so customers don't wait long? Tabur acts out a whole working day, one customer at a time, shows where the lines build up, and works out the right team.</p>
     </div>
     <ol class="how" aria-label="How it works">
-      <li><b>Describe the centre.</b> The counters, how many staff each has, and how long one customer takes.</li>
-      <li><b>Watch the day.</b> Customers arrive at random, like real ones, and queue where staff are busy.</li>
-      <li><b>Find the right team.</b> The optimiser adds and removes staff until waits meet your target.</li>
+      <li><b>Pick a place</b><span>A service centre, a clinic or a coffee shop. You can change any number.</span></li>
+      <li><b>Press "Play the day"</b><span>Watch customers arrive and wait where the staff are busy.</span></li>
+      <li><b>Press "Find the team"</b><span>Tabur tries different staff numbers until the waits are short.</span></li>
     </ol>
   </section>
 
@@ -35,7 +35,7 @@
   </div>
 
   <section class="box-entity floor-card" aria-labelledby="floorTitle">
-    <div class="entity-head"><span id="floorTitle">The floor</span><span id="clock" class="key">08:00</span></div>
+    <div class="entity-head"><span id="floorTitle">The day, live</span><span id="clock" class="key">08:00</span></div>
     <div class="floor-wrap"><canvas id="floor" role="img" aria-label="Animation of customers queueing at each counter"></canvas></div>
     <div class="floor-bar">
       <button class="btn" id="play">Play the day</button>
@@ -51,13 +51,13 @@
 
   <div class="grid">
     <section class="box-entity" aria-labelledby="setupTitle">
-      <div class="entity-head"><span id="setupTitle">Set up the centre</span><span>changes rerun the day</span></div>
+      <div class="entity-head"><span id="setupTitle">Set up the place</span><span class="aside">any change replays the day</span></div>
       <div class="pad">
         <div class="tablewrap"><table class="setup">
-          <thead><tr><th scope="col">Counter</th><th scope="col">Staff</th><th scope="col">Minutes per customer</th><th scope="col">How predictable</th><th scope="col">Go on to next</th><th scope="col">Sent back</th><th scope="col">Load at peak</th></tr></thead>
+          <thead><tr><th scope="col">Counter</th><th scope="col">Staff</th><th scope="col">Minutes per customer</th><th scope="col">How much it varies</th><th scope="col">Go on to</th><th scope="col">Sent back</th><th scope="col">Busy at peak</th></tr></thead>
           <tbody id="stations"></tbody>
         </table></div>
-        <p class="hint">"Load at peak" compares the work arriving in the busiest hour with what the staff can do. Above 100%, the line grows until the rush ends.</p>
+        <p class="hint">"Busy at peak" compares the work arriving in the busiest hour with what the staff there can handle. Over 100% means the line keeps growing until the rush ends.</p>
         <h3 class="sub">Customers arriving each hour</h3>
         <p class="hint">Drag a bar, or select it and use the arrow keys.</p>
         <svg id="arrivals" class="arrivals" aria-label="Customers per hour"></svg>
@@ -69,7 +69,7 @@
     </section>
 
     <section class="box-entity" aria-labelledby="resTitle">
-      <div class="entity-head"><span id="resTitle">How the day went</span><span>average of the simulated day</span></div>
+      <div class="entity-head"><span id="resTitle">How the day went</span><span class="aside">results of the day above</span></div>
       <div class="pad">
         <div class="kpis" id="kpis"></div>
         <ul class="insights" id="insights"></ul>
@@ -82,7 +82,7 @@
   </div>
 
   <section class="box-entity opt" aria-labelledby="optTitle">
-    <div class="entity-head"><span id="optTitle">Find the smallest team that works</span><span class="key">optimiser</span></div>
+    <div class="entity-head"><span id="optTitle">Find the smallest team that works</span></div>
     <div class="pad">
       <div class="target">
         <label><input type="number" id="tShare" min="50" max="99" value="90"> % of customers</label>
@@ -91,12 +91,12 @@
         <label>Staff cost <input type="number" id="tCost" min="0" max="1000" value="60"> AED per hour</label>
         <button class="btn" id="optimise">Find the team</button>
       </div>
-      <p class="hint">Each option is tested on five different simulated days, so one lucky day can't fool it. It adds one person where that helps most, then takes away anyone the target doesn't need.</p>
+      <p class="hint">Set your goal above and press the button. Tabur adds one person where it helps most, then removes anyone the goal doesn't need. Each team is tried on five different days, so one lucky day can't fool it.</p>
       <div id="optOut" aria-live="polite"></div>
     </div>
   </section>
 
-  <p class="foot-note">Built on a discrete-event simulation engine I wrote. <a href="tests.html">It matches queueing theory (Erlang C) within 2%</a>.</p>
+  <p class="foot-note">Runs on a simulation engine I wrote. <a href="tests.html">Its results match the standard queueing formula (Erlang C) within 2%</a>. The example places are made up.</p>
 </main>
 
 <script src="sim.js"></script>

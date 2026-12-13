@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&family=Overpass+Mono:wght@500;600;700&family=Noto+Kufi+Arabic:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&family=Overpass+Mono:wght@500;600;700&display=swap');
 
 /* Masar theme: a transit map and road signage. The degree is a route, each semester a station,
    graduation the interchange at the end. Overpass is modelled on highway sign lettering.
@@ -36,7 +36,6 @@ select:focus,input:focus{outline:none;border-color:var(--info-sign);box-shadow:0
 @media (max-width:900px){.intro{grid-template-columns:1fr}}
 .sign{display:inline-grid;grid-template-columns:auto auto;align-items:baseline;column-gap:18px;background:var(--sign);color:#fff;border-radius:14px;padding:16px 30px 14px;box-shadow:inset 0 0 0 4px var(--sign),inset 0 0 0 7px #fff;margin:0}
 .sign-en{font:900 clamp(54px,7vw,84px)/.95 var(--display);letter-spacing:-.02em}
-.sign-ar{font:700 clamp(36px,4.6vw,54px)/1 'Noto Kufi Arabic',var(--display)}
 .sign small{grid-column:1/-1;font:600 16px/1.3 var(--body);opacity:.9;margin-top:8px}
 .lede{font-size:20px;line-height:1.5;max-width:50ch;margin:22px 0 8px;color:var(--ink-2)}
 .note{color:var(--muted);font-size:15px;margin:0}

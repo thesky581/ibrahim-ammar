@@ -1,7 +1,7 @@
 // Hand-made SVG charts for Marsad. Styles are written as attributes so a downloaded SVG looks the same.
 (function (global) {
 const PALETTE = ['#3346F0', '#D97F00', '#0E9C73', '#8A4FD0', '#D2433A', '#1F8FB5']; // checked for colour-blind separation
-const OTHER = '#A8A8A8', INK = '#000000', MUTED = '#5C5C5C', GRID = '#E8E8E8', FONT = "Inter, 'Helvetica Neue', Arial, sans-serif";
+const OTHER = '#B3B9C4', INK = '#121826', MUTED = '#646C7B', GRID = '#EBEEF2', FONT = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function compact(v) {

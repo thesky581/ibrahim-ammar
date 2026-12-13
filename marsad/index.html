@@ -17,12 +17,16 @@
 <main class="wrap">
   <section class="intro">
     <div>
-      <h1>Marsad <span lang="ar">مرصد</span></h1>
-      <p class="lede">Give it a spreadsheet and it tells you what's inside: which numbers matter, what changed over time, and what looks wrong. Then ask your own questions by picking from menus. No formulas, no code.</p>
-      <p class="sub-lede">Behind every chart is a real database query, written for you and shown underneath, so you can check the answer or learn SQL from it.</p>
+      <h1>Marsad</h1>
+      <p class="lede">Understand a spreadsheet in a minute. Marsad reads it, writes down what stands out, and draws a chart for any question you pick from a menu.</p>
+      <ol class="how" aria-label="How it works">
+        <li><b>Pick some data</b><span>Use one of the examples, or your own CSV file.</span></li>
+        <li><b>Read what Marsad found</b><span>Short notes on the biggest numbers, trends and gaps.</span></li>
+        <li><b>Ask your own question</b><span>Choose from three menus and the chart redraws.</span></li>
+      </ol>
     </div>
     <div class="box-entity source">
-      <div class="entity-head"><span>Pick some data</span><span class="key" id="tableName">sales</span></div>
+      <div class="entity-head"><span>1. Pick some data</span><span class="key" id="tableName" hidden>sales</span></div>
       <div class="pad">
         <div class="samples" role="group" aria-label="Sample data">
           <button data-sample="cafe" aria-pressed="true"><b>Café chain sales</b><span>A year of orders at five branches</span></button>
@@ -30,8 +34,8 @@
         </div>
         <label class="drop" id="drop">
           <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
-          <b>Or use your own CSV file</b>
-          <span>Drop it here or click to choose. It stays in this browser and is never uploaded.</span>
+          <b>Or open your own CSV file</b>
+          <span>Drop it here or click to choose. Excel can save any sheet as CSV. The file stays on your device.</span>
         </label>
         <p class="load-msg" id="loadMsg" role="status"></p>
       </div>
@@ -41,48 +45,49 @@
   <div class="summary" id="summary" aria-live="polite"></div>
 
   <section aria-labelledby="insTitle" class="block">
-    <div class="block-head"><h2 id="insTitle">What stands out</h2><p>Found automatically by running a set of standard checks on the data.</p></div>
+    <div class="block-head"><h2 id="insTitle">2. What Marsad found</h2><p>Marsad ran a set of standard checks on the data and wrote down what it noticed. Press "See the chart" on any note to look closer.</p></div>
     <div class="insights" id="insights"><p class="hint">Looking for patterns…</p></div>
   </section>
 
   <section aria-labelledby="askTitle" class="block">
-    <div class="block-head"><h2 id="askTitle">Ask your own question</h2><p>Build a question from the menus. The chart and the SQL update as you go.</p></div>
+    <div class="block-head"><h2 id="askTitle">3. Ask your own question</h2><p>Change the menus to make a sentence, such as "Show total revenue for each month, broken down by branch". The chart redraws straight away.</p></div>
     <div class="box-entity ask">
-      <div class="entity-head"><span>Question</span><span id="runInfo"></span></div>
+      <div class="entity-head"><span>Your question</span><span id="runInfo"></span></div>
       <div class="pad">
         <div class="sentence">
           <span>Show</span>
           <select id="qMeasure" aria-label="What to measure"></select>
-          <span>by</span>
-          <select id="qDim" aria-label="Group by"></select>
-          <span>split by</span>
+          <span>for each</span>
+          <select id="qDim" aria-label="For each"></select>
+          <span>broken down by</span>
           <select id="qSplit" aria-label="Split by"></select>
         </div>
         <div class="filters" id="filters"></div>
-        <button class="btn ghost sm" id="addFilter">Add a filter</button>
+        <button class="btn ghost sm" id="addFilter">Only include some rows</button>
         <div class="view-tabs" role="tablist" aria-label="Result view">
           <button role="tab" id="tabChart" aria-selected="true" aria-controls="chartPane">Chart</button>
           <button role="tab" id="tabTable" aria-selected="false" aria-controls="tablePane">Table</button>
         </div>
         <div id="chartPane" role="tabpanel" aria-labelledby="tabChart"><div class="chart-box" id="chart"></div><div class="legend" id="legend"></div></div>
         <div id="tablePane" role="tabpanel" aria-labelledby="tabTable" hidden><div class="tablewrap" id="table"></div></div>
-        <div class="sql-box">
-          <div class="sql-head"><span>The SQL behind this answer. You can edit it and run it yourself.</span>
+        <details class="sql-box" id="sqlBox">
+          <summary>For people who know SQL: see the database query behind this chart</summary>
+          <div class="sql-head"><span>You can edit the query and run it yourself.</span>
             <span class="sql-actions"><button class="btn sm" id="runSql">Run SQL</button><button class="btn ghost sm" id="copySql">Copy</button></span></div>
           <textarea id="sql" spellcheck="false" aria-label="SQL query" rows="7"></textarea>
           <p class="sql-err" id="sqlErr" role="alert"></p>
-        </div>
+        </details>
         <div class="exports"><button class="btn ghost sm" id="dlCsv">Download result as CSV</button><button class="btn ghost sm" id="dlSvg">Download chart (SVG)</button></div>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="colTitle" class="block">
-    <div class="block-head"><h2 id="colTitle">Every column, checked</h2><p>What kind of values each column holds, how many are missing, and how they are spread.</p></div>
+    <div class="block-head"><h2 id="colTitle">What's in each column</h2><p>The kind of values each column holds, a few examples, and how many cells are empty.</p></div>
     <div class="columns" id="columns"></div>
   </section>
 
-  <p class="foot-note">The queries run on <a href="../sql/">Sijill</a>, the database engine I wrote, here in your browser. The sample data is generated, not real.</p>
+  <p class="foot-note">Every chart is worked out by <a href="../sql/">Sijill</a>, a small database engine I wrote, running in your browser. The example data is made up.</p>
 </main>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
