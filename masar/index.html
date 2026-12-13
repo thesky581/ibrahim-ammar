@@ -42,6 +42,19 @@
       </div>
       <div class="step">
         <h3><span class="num" aria-hidden="true">2</span> Courses you've taken</h3>
+        <div class="seg" role="tablist" aria-label="How to tell Masar">
+          <button role="tab" id="tabTranscript" aria-selected="true" aria-controls="paneTranscript">Paste my transcript</button>
+          <button role="tab" id="tabLeft" aria-selected="false" aria-controls="paneLeft">Say what's left</button>
+        </div>
+        <div id="paneLeft" role="tabpanel" aria-labelledby="tabLeft" hidden>
+          <p class="hint">In your own words. Name courses by code or name, and say how many electives are left. Masar counts everything else as done.</p>
+          <textarea id="leftText" rows="6" spellcheck="true" aria-label="What's left, in your own words" placeholder="I took everything except the internship, marketing, project management and quality management, and one elective other than data analytics and DSS"></textarea>
+          <div class="step-actions">
+            <button class="btn" id="readLeft">Plan from this</button>
+          </div>
+          <p class="msg" id="leftMsg" role="status"></p>
+        </div>
+        <div id="paneTranscript" role="tabpanel" aria-labelledby="tabTranscript">
         <p class="hint">Your transcript, or a list of courses with grades. Keep the semester headings, like "Fall 2026": courses with no grade in your newest semester count as in progress.</p>
         <textarea wrap="off" id="takenText" rows="6" spellcheck="false" aria-label="Courses you've taken" placeholder="Fall 2026&#10;MIS 101   Intro to Information Systems   3   A-&#10;CS 110    Programming I   3   B+&#10;Spring 2027&#10;MIS 210   Systems Analysis   3"></textarea>
         <div class="step-actions">
@@ -49,6 +62,7 @@
           <label class="btn ghost file">Choose a file<input type="file" id="takenFile" accept=".pdf,.txt,.csv,.tsv,application/pdf,text/plain,text/csv"></label>
         </div>
         <p class="msg" id="takenMsg" role="status"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -155,7 +169,7 @@
     <p class="msg" id="degMsg" role="status"></p>
   </section>
 
-  <p class="foot-note">Everything stays in this browser. Grades and plans are saved on this device only. <a href="tests.html">37 automated checks</a> test the planner and the readers, including 500 random degrees where the planner must match an exact search and 300 random weeks where the timetable must match the best combination.</p>
+  <p class="foot-note">Everything stays in this browser. Grades and plans are saved on this device only. <a href="tests.html">39 automated checks</a> test the planner and the readers, including 500 random degrees where the planner must match an exact search and 300 random weeks where the timetable must match the best combination.</p>
 </main>
 
 <dialog id="editor" aria-labelledby="edTitle">

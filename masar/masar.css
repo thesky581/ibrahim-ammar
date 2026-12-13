@@ -363,3 +363,8 @@ textarea::placeholder{color:#8A929D}
 }
 @media print{.setup,.times,.recs .hint,.tt-tabs,.skipped{display:none!important}.next{break-before:page}}
 .warn-t{color:var(--warn)}
+.seg{display:inline-flex;border:1px solid #BFC5CD;border-radius:10px;padding:3px;gap:3px;margin:8px 0 4px}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--info-sign);outline-offset:2px}
+#leftText{font-family:var(--body);font-size:15px}

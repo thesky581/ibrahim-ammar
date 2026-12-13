@@ -183,7 +183,10 @@ function prepare(prog, student, settings) {
   const outside = (student.outside || []).filter(o => o && o.code && !prog.courses.has(o.code) && o.grade && o.grade !== 'F');
   const outsideCr = { done: 0, ip: 0 };
   for (const o of outside) outsideCr[o.grade === 'IP' ? 'ip' : 'done'] += Math.max(0, +o.cr || 0);
-  const doneCredits = [...done].reduce((s, k) => s + cr(k), 0) + outsideCr.done + outsideCr.ip;
+  // credits a student says they've earned in a group without naming the courses ("I've done all my free electives")
+  const groupDone = {};
+  for (const g of prog.groups) if (g.type !== 'all') groupDone[g.id] = Math.max(0, Math.min(g.credits, +((student.groupDone || {})[g.id]) || 0));
+  const doneCredits = [...done].reduce((s, k) => s + cr(k), 0) + outsideCr.done + outsideCr.ip + Object.values(groupDone).reduce((a, b) => a + b, 0);
   const terms = Array.from({ length: MAX_TERMS }, (_, i) => termAt(student.start, i));
   const capOf = t => t.season === 'Summer' ? Math.max(0, +settings.summer || 0) : Math.max(0, +settings.cap || 0);
   terms.forEach(t => { t.cap = capOf(t); });
@@ -201,7 +204,8 @@ function prepare(prog, student, settings) {
         if (passed.has(k)) info.doneCr += cr(k); else if (inprog.has(k)) info.ipCr += cr(k); else info.planned.push(k);
       }
     } else if (g.type === 'pick') {
-      let have = 0;
+      let have = groupDone[g.id];
+      info.doneCr += groupDone[g.id];
       for (const k of gc) if (done.has(k)) { assigned.add(k); have += cr(k); if (passed.has(k)) info.doneCr += cr(k); else info.ipCr += cr(k); }
       if (have > g.credits) overflow += have - g.credits;
       let need = g.credits - have;
@@ -218,7 +222,8 @@ function prepare(prog, student, settings) {
   for (const g of freeG) {
     const info = ctx.groupInfo.find(x => x.group === g);
     info.overflowCr = overflow;          // extra credits from other elective groups count here
-    let have = overflow + outsideCr.done + outsideCr.ip; overflow = 0;
+    let have = overflow + outsideCr.done + outsideCr.ip + groupDone[g.id]; overflow = 0;
+    info.doneCr += groupDone[g.id];
     info.doneCr += outsideCr.done; info.ipCr += outsideCr.ip; outsideCr.done = outsideCr.ip = 0;
     for (const k of done) if (!assigned.has(k)) { assigned.add(k); have += cr(k); if (passed.has(k)) info.doneCr += cr(k); else info.ipCr += cr(k); }
     let need = g.credits - have, n = 1;

@@ -59,6 +59,8 @@ root.MASAR_EXAMPLE = {
     c('MIS 376', 'Digital Transformation', 'elec', 'MIS 101', F),
     c('MIS 377', 'ERP Lab', 'elec', 'MIS 360', F),
     c('MIS 378', 'Social Media Analytics', 'elec', 'MIS 330 or MKT 201', FS),
+    c('MIS 379', 'Decision Support Systems', 'elec', 'MIS 330', S),
+    c('MIS 380', 'Quality Management', 'elec', 'MGT 101 and STA 201', FS),
   ],
 };
 

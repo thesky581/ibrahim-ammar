@@ -606,8 +606,9 @@ dlg.addEventListener('close', () => {
   S.texts.times = S.texts.times === window.MASAR_EXAMPLE_TIMES() ? '' : S.texts.times;
   $('timesText').value = S.texts.times || '';
   update(); renderGroups();
-  say('planMsg', `Your study plan is loaded: ${plural(prog.courses.size, 'course')}, ${prog.totalCredits} credits. ${$('takenText').value.trim() ? 'Now press "Read my courses" again so they match it.' : 'Next, add the courses you\'ve taken.'}`);
-  if (S.texts.taken) readTaken(S.texts.taken, 'your text');
+  say('planMsg', `Your study plan is loaded: ${plural(prog.courses.size, 'course')}, ${prog.totalCredits} credits. ${S.texts.taken || S.texts.left ? 'Your courses were matched to it again.' : 'Next, add the courses you\'ve taken.'}`);
+  if (S.texts.step2 === 'left' && S.texts.left) readLeft(S.texts.left);
+  else if (S.texts.taken) readTaken(S.texts.taken, 'your text');
 }, { capture: false });
 
 function readTaken(text, from) {
@@ -638,6 +639,58 @@ $('takenFile').onchange = async () => {
   $('takenText').value = r.text;
   readTaken(r.text, r.name);
 };
+
+
+/* step 2, the other way: what's left, in plain words */
+function step2Tab(which) {
+  const left = which === 'left';
+  $('tabLeft').setAttribute('aria-selected', String(left)); $('tabTranscript').setAttribute('aria-selected', String(!left));
+  $('paneLeft').hidden = !left; $('paneTranscript').hidden = left;
+  S.texts.step2 = which; save();
+}
+$('tabLeft').onclick = () => step2Tab('left');
+$('tabTranscript').onclick = () => step2Tab('transcript');
+document.querySelector('.seg').addEventListener('keydown', e => {
+  if (!/Arrow(Left|Right)/.test(e.key)) return;
+  const next = $('tabLeft').getAttribute('aria-selected') === 'true' ? 'transcript' : 'left';
+  step2Tab(next); $(next === 'left' ? 'tabLeft' : 'tabTranscript').focus();
+});
+$('leftText').value = S.texts.left || '';
+if (S.texts.step2 === 'left') step2Tab('left');
+
+function readLeft(text) {
+  S.texts.left = text; save();
+  if (!text.trim()) { say('leftMsg', 'Write what you have left first, for example: "everything except the internship and one elective".', true); return; }
+  const r = I.parseLeft(text, prog);
+  if (!r.left.length && !r.taken.length && !r.electives.length) { say('leftMsg', `Masar couldn't find any course from your study plan in that. Use course names or codes as your plan writes them${S.degree ? '' : ', and load your own study plan in step 1 first'}.`, true); return; }
+  const start = S.studentId ? upcoming() : S.student.start;
+  const st = I.studentFromLeft(r, prog, start);
+  S.student = { start: st.start, grades: st.grades, picks: st.picks, groupDone: st.groupDone, outside: [] };
+  S.studentId = null; scenario = null; selected = null;
+  update(); renderGroups();
+  const name = k => `<b>${esc(k)}</b> ${esc(prog.courses.get(k).name)}`;
+  let msg;
+  if (r.mode === 'left') {
+    const items = r.left.map(name);
+    for (const gi of ctx.groupInfo) {
+      if (gi.group.type === 'all') continue;
+      const extra = gi.planned.filter(k => !r.left.includes(k));
+      if (extra.length) items.push(`${plural(extra.length, gi.group.type === 'free' ? 'free elective' : 'elective')} from ${esc(gi.group.name)}`);
+    }
+    const doneE = r.electives.flatMap(e => e.not).map(n => I.findCourse(n, prog)).filter(Boolean).map(f => f.code);
+    msg = `Understood. Left to take: ${items.join(', ') || 'nothing'}.${doneE.length ? ` Counted ${doneE.map(esc).join(' and ')} as done.` : ''} Everything else counts as passed.`;
+    const n = r.left.length;
+    if (r.said && r.said !== n) msg += ` You said ${r.said} courses are left; Masar found ${n} by name. Check the list below.`;
+  } else msg = `Understood. Counted ${plural(r.taken.length, 'course')} as passed: ${r.taken.map(esc).join(', ')}.`;
+  const unknown = [...new Set(r.unmatched)];
+  if (unknown.length) msg += ` <span class="bad-t">Couldn't find ${unknown.map(u => `"${esc(u)}"`).join(', ')} in ${S.degree ? 'your study plan' : 'the example degree'}.</span>`;
+  for (const t of r.ties) msg += ` "${esc(t.phrase)}" matches ${t.codes.map(esc).join(', ')}; Masar used ${esc(t.codes[0])}. Write the code to choose another.`;
+  st.notes.forEach(n => { msg += ' ' + esc(n); });
+  if (!S.degree) msg += ' This used the made-up example degree. Load your own study plan in step 1 and press "Plan from this" again.';
+  msg += ' No grades were given, so the grade point average stays empty.';
+  say('leftMsg', msg);
+}
+$('readLeft').onclick = () => readLeft($('leftText').value);
 
 /* ---------- your next semester: what to take, and a timetable ---------- */
 let unlocks = null, ttOption = 0, ttCache = null;
@@ -742,6 +795,15 @@ function buildTimetable() {
   }
   const cap = ctx.terms[i].cap || +S.settings.cap;
   const sol = T.solve(cands, { cap, earliest: +S.prefs.earliest || 0, latest: +S.prefs.latest || 0, daysOff: S.prefs.daysOff || [], fewerDays: !!S.prefs.fewerDays, slots: { free: freeSlots }, top: 6 });
+  // backups only stand in for planned courses that didn't fit; with nothing missing they are dropped
+  const plannedN = planTerm.courses.length;
+  const seenKeys = new Set();
+  sol.options = sol.options.map(o => {
+    const main = o.picks.filter(p => (cands.find(c => c.code === p.code) || {}).weight >= 100);
+    const extra = o.picks.filter(p => !main.includes(p)).sort((x, y) => cands.find(c => c.code === y.code).weight - cands.find(c => c.code === x.code).weight);
+    const picks = main.concat(extra.slice(0, Math.max(0, plannedN - main.length)));
+    return { ...o, picks, credits: picks.reduce((t, p) => t + p.cr, 0), weight: picks.reduce((t, p) => t + cands.find(c => c.code === p.code).weight, 0) };
+  }).filter(o => { const k = o.picks.map(p => p.code + '#' + p.section.id).sort().join(); if (seenKeys.has(k)) return false; seenKeys.add(k); return true; });
   const crOf = k => (cands.find(c => c.code === k) || {}).cr || 3;
   const closed = res.userClosed;
   const usedSummers = p => p.terms.filter(t => ctx.terms[t.i].season === 'Summer' && t.credits && t.i < p.grad + 1).map(t => t.i);

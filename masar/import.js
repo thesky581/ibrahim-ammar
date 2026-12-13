@@ -218,6 +218,106 @@ function parseTranscript(text, prog) {
   return { grades, outside: [...outside.values()], skipped, latest, start: start && { season: start.season, year: start.year }, termsSeen };
 }
 
+
+/* ---------- what's left, in the student's own words ----------
+   "I took everything except the internship, marketing, project management and quality management,
+    and one elective other than data analytics and DSS"
+   Courses are found by code, by name ("project management" finds "IT Project Management"),
+   or by initials ("DSS" finds "Decision Support Systems"). */
+const STOP = new Set(['the', 'a', 'an', 'my', 'of', 'in', 'for', 'to', 'and', 'with', 'on', 'i', 'course', 'courses', 'class', 'classes', 'subject', 'subjects', 'introduction', 'intro', 'principles', 'fundamentals', 'basics']);
+const NUM = { one: 1, a: 1, an: 1, single: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').split(/\s+/).filter(Boolean);
+const stem = w => w.replace(/(ies)$/, 'y').replace(/(?<=[a-z]{3})s$/, '');
+const sameWord = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+function findCourse(phrase, prog, prefer) {
+  const code = codesInLine(phrase.toUpperCase())[0];
+  if (code && prog.courses.has(M.normCode(code.code))) return { code: M.normCode(code.code), sure: true };
+  const ws = words(phrase).map(stem).filter(w => !STOP.has(w));
+  if (!ws.length) return null;
+  let best = null;
+  for (const c of prog.courses.values()) {
+    const nw = words(c.name).map(stem);
+    const key = nw.filter(w => !STOP.has(w));
+    const initials = key.map(w => w[0]).join('');
+    let score = 0;
+    if (ws.length === 1 && ws[0].length >= 2 && ws[0].length <= 5 && ws[0] === initials) score = 3;      // DSS, ERP, TQM
+    else if (ws.every(w => nw.some(n => sameWord(w, n)))) score = 2 + ws.length / Math.max(1, key.length);   // every word found in the name
+    if (!score) continue;
+    if (prefer && prefer(c)) score += 0.01;
+    if (!best || score > best.score) best = { code: c.code, score, sure: true };
+    else if (score === best.score) best.tie = (best.tie || [best.code]).concat(c.code);
+  }
+  return best;
+}
+
+function parseLeft(text, prog) {
+  let t = ' ' + String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/\b(i|we)'(ve|m|d|ll)\b/gi, '$1 $2').replace(/\s+/g, ' ') + ' ';
+  const out = { left: [], taken: [], electives: [], unmatched: [], ties: [], said: null, mode: null };
+  const said = /\b(?:only\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:courses?\s+|classes\s+|subjects\s+)?(?:are\s+)?(?:left|remaining|remain)\b/i.exec(t);
+  if (said) { out.said = NUM[said[1].toLowerCase()] || +said[1]; t = t.replace(said[0], ' , '); }
+  // "one elective other than X and Y", "two free electives", "an elective besides X"
+  const elecRe = /\b(\d+|one|a|an|two|three|four|five|six|single)\s+(more\s+)?(free\s+|major\s+|university\s+|college\s+)?electives?(?:\s+courses?)?(?:\s+(?:other than|besides|apart from|except(?: for)?|not|aside from)\s+((?:(?!\b(?:and (?:the|my|also)|plus)\b)[^.;])+?))?(?=\s*(?:[.;]|$|,\s*(?:and\s+)?(?:the|my|plus)\b|\band (?:the|my|also)\b))/ig;
+  let m;
+  while ((m = elecRe.exec(t))) {
+    const n = NUM[m[1].toLowerCase()] || +m[1];
+    const kind = (m[3] || '').trim().toLowerCase();
+    const notList = (m[4] || '').split(/\s*(?:,|\band\b|&|\/|\bor\b)\s*/).map(x => x.trim()).filter(Boolean);
+    out.electives.push({ n, free: kind === 'free', not: notList });
+  }
+  t = t.replace(elecRe, ' , ');
+  out.mode = /\b(left|remaining|except|apart from|other than|but|still need|need to take|didn'?t take|did not take|haven'?t taken|have not taken|missing|to go)\b/i.test(t) || /\b(all|everything)\b/i.test(t) ? 'left' : 'took';
+  // what remains is a list of courses
+  const body = t.replace(/\b(i|ve|m|i have|have|took|taken|take|passed|finished|completed|done|all of them|all|everything|every course|except(?: for)?|apart from|other than|but|only|left|remaining|still|need to|need|didn'?t|did not|haven'?t|have not|missing|to go|are|is|courses?|classes|subjects|the rest|plus|also)\b/gi, ' , ');
+  const parts = body.split(/\s*(?:,|;|\.|\band\b|&|\+|\/|\n)\s*/).map(x => x.trim()).filter(x => x && words(x).some(w => !STOP.has(w)));
+  for (const ph of parts) {
+    const f = findCourse(ph, prog);
+    if (!f) out.unmatched.push(ph);
+    else { (out.mode === 'left' ? out.left : out.taken).push(f.code); if (f.tie) out.ties.push({ phrase: ph, codes: f.tie }); }
+  }
+  out.left = [...new Set(out.left)]; out.taken = [...new Set(out.taken)];
+  return out;
+}
+
+// turn what was understood into a student record: grades, elective picks and credits done in each group
+function studentFromLeft(r, prog, start) {
+  const grades = {}, picks = {}, groupDone = {}, notes = [];
+  const leftSet = new Set(r.left);
+  const groupsOf = code => prog.courses.get(code).group;
+  const pickGroups = prog.groups.filter(g => g.type === 'pick'), freeGroups = prog.groups.filter(g => g.type === 'free');
+  // electives: which group each "N electives other than ..." talks about
+  const elecFor = new Map();
+  for (const e of r.electives) {
+    let g = null;
+    const notCodes = e.not.map(n => { const f = findCourse(n, prog, c => prog.groups.find(x => x.id === c.group).type === 'pick'); if (!f) r.unmatched.push(n); return f && f.code; }).filter(Boolean);
+    if (e.free) g = freeGroups[0];
+    else if (notCodes.length) g = prog.groups.find(x => x.id === groupsOf(notCodes[0]));
+    if (!g) g = pickGroups.slice().sort((a, b) => b.credits - a.credits)[0] || freeGroups[0];
+    if (!g) { notes.push(`Your study plan has no elective group, so "${e.n} elective${e.n > 1 ? 's' : ''}" was left out.`); continue; }
+    const cur = elecFor.get(g.id) || { n: 0, not: [] };
+    cur.n += e.n; cur.not.push(...notCodes);
+    elecFor.set(g.id, cur);
+  }
+  if (r.mode === 'took') {
+    for (const k of r.taken) grades[k] = 'P';
+  } else {
+    for (const g of prog.groups) {
+      if (g.type === 'all') { for (const k of g.courses) if (!leftSet.has(k)) grades[k] = 'P'; continue; }
+      const e = elecFor.get(g.id);
+      const namedLeft = g.courses.filter(k => leftSet.has(k));
+      for (const k of namedLeft) picks[k] = true;
+      for (const k of e ? e.not : []) grades[k] = 'P';
+      const doneNamed = (e ? e.not : []).reduce((s, k) => s + prog.courses.get(k).cr, 0);
+      const avg = g.courses.length ? Math.round(g.courses.reduce((s, k) => s + prog.courses.get(k).cr, 0) / g.courses.length) : 3;
+      const leftCr = namedLeft.reduce((s, k) => s + prog.courses.get(k).cr, 0) + (e ? e.n * avg : 0);
+      const unnamed = Math.max(0, g.credits - leftCr - doneNamed);
+      if (unnamed) groupDone[g.id] = unnamed;
+      if (doneNamed + leftCr > g.credits && e) notes.push(`"${g.name}" needs ${g.credits} credits, but the electives you named and the ones left add up to ${doneNamed + leftCr}. Masar plans what the study plan asks for.`);
+    }
+  }
+  return { start, grades, picks, groupDone, outside: [], notes };
+}
+
 /* ---------- next semester's class times ---------- */
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_WORD = /^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|nesday|sday|rsday|urday)?\.?$/i;
@@ -331,5 +431,5 @@ async function pdfText(file) {
   return out.join('\n');
 }
 
-root.MasarImport = { parsePlan, parseTranscript, parseClassTimes, cleanPrereq, termIn, codesInLine, daysOf, pdfText, hhmm, DAY_NAMES };
+root.MasarImport = { parsePlan, parseTranscript, parseLeft, studentFromLeft, findCourse, parseClassTimes, cleanPrereq, termIn, codesInLine, daysOf, pdfText, hhmm, DAY_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);

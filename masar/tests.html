@@ -294,6 +294,29 @@ check('planning the rest of the degree from a chosen first semester', () => {
   return { ok: same.grad === res.G && (!risky || without.grad > res.G), note: `same courses: ${ctx.terms[same.grad].label}${risky ? `; without ${risky.code}: ${ctx.terms[without.grad].label}` : ''}` };
 });
 
+
+check('understands "everything except ..." in plain words', () => {
+  const prog = M.loadProgramme(window.MASAR_EXAMPLE);
+  const r = I.parseLeft("i took all of them only 4 left and the internship, marketing and project management and quality management, and one elective other than data analytics and dss", prog);
+  const st = I.studentFromLeft(r, prog, { season: 'Fall', year: 2027 });
+  const ctx = M.prepare(prog, st, { cap: 18, summer: 9 });
+  const req = ctx.required.slice().sort().join();
+  const ok = r.mode === 'left' && r.said === 4 && r.left.slice().sort().join() === 'MIS 340,MIS 380,MIS 490,MKT 201' && st.grades['MIS 379'] === 'P'
+    && ctx.required.length === 5 && ctx.required.filter(k => !r.left.includes(k)).every(k => prog.courses.get(k).group === 'elec') && r.unmatched.join() === 'data analytics';
+  return { ok, note: `left ${req}; not found: ${r.unmatched.join(', ')}` };
+});
+check('plain words: codes, initials, free electives, and "I passed ..."', () => {
+  const prog = M.loadProgramme(window.MASAR_EXAMPLE);
+  const a = I.parseLeft("I've done everything except MIS 499, ERP lab and 1 free elective", prog);
+  const sa = I.studentFromLeft(a, prog, { season: 'Fall', year: 2027 });
+  const ca = M.prepare(prog, sa, { cap: 18, summer: 9 });
+  const b = I.parseLeft('I passed ENG 101, MIS 101 and programming I', prog);
+  const okA = ca.required.filter(k => !ca.get(k).free).sort().join() === 'MIS 377,MIS 499' && ca.required.filter(k => ca.get(k).free).length === 1 && !a.unmatched.length;
+  const okB = b.mode === 'took' && b.taken.join() === 'ENG 101,MIS 101,CS 110';
+  const dss = I.findCourse('DSS', prog);
+  return { ok: okA && okB && dss && dss.code === 'MIS 379', note: `${ca.required.join(', ')} / ${b.taken.join(', ')}` };
+});
+
 document.getElementById('sum').textContent = `${pass} of ${pass + fail} checks passed`;
 document.getElementById('sum').className = fail ? 'no' : 'ok';
 })();
