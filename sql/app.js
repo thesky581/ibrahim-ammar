@@ -30,14 +30,14 @@ try { for (const s of JSON.parse(localStorage.getItem(LOG_KEY) || '[]')) { try {
 
 /* ---------- examples ---------- */
 const EXAMPLES = [
-  ['Brands that sponsor the most creators', `-- Which brands pay the most creators? These are the warmest leads.
+  ['Which brands pay the most creators?', `-- Which brands pay the most creators? These are the warmest leads.
 SELECT b.name, b.industry, COUNT(*) AS creators_sponsored, SUM(s.fee_aed) AS spent_aed
 FROM sponsorships s
 JOIN brands b ON b.id = s.brand_id
 GROUP BY b.name, b.industry
 ORDER BY creators_sponsored DESC
 LIMIT 15;`],
-  ['Hot leads among qualified Tech creators', `-- Brands already paying 2+ creators who pass our screening rules
+  ['Which brands should my Tech creators pitch to?', `-- Brands already paying 2+ creators who pass our screening rules
 SELECT b.name, COUNT(DISTINCT c.id) AS qualified_creators
 FROM sponsorships s
 JOIN creators c ON c.id = s.creator_id
@@ -49,7 +49,7 @@ WHERE c.niche = 'Tech'
 GROUP BY b.name
 HAVING COUNT(DISTINCT c.id) >= 2
 ORDER BY qualified_creators DESC;`],
-  ['Creators no brand has found yet', `-- Big, engaged creators with no sponsorship on record: a pitch nobody else is making
+  ['Which big creators has no brand sponsored yet?', `-- Big, engaged creators with no sponsorship on record: a pitch nobody else is making
 SELECT c.handle, c.niche, c.followers, c.engagement
 FROM creators c
 WHERE c.followers >= 100000
@@ -57,7 +57,7 @@ WHERE c.followers >= 100000
   AND NOT EXISTS (SELECT 1 FROM sponsorships s WHERE s.creator_id = c.id)
 ORDER BY c.engagement DESC
 LIMIT 20;`],
-  ['Big creators who beat their niche (correlated subquery)', `-- Large accounts usually have lower engagement, so compare each one
+  ['Which big creators beat others in their niche?', `-- Large accounts usually have lower engagement, so compare each one
 -- with other large accounts in the same niche
 SELECT c.handle, c.niche, c.followers, c.engagement,
   ROUND((SELECT AVG(x.engagement) FROM creators x
@@ -68,38 +68,38 @@ WHERE c.followers > 500000
                             WHERE x.niche = c.niche AND x.followers > 500000)
 ORDER BY c.engagement DESC
 LIMIT 15;`],
-  ['Engagement by platform and niche', `SELECT platform, niche, COUNT(*) AS creators,
+  ['Which platform gets the most engagement?', `SELECT platform, niche, COUNT(*) AS creators,
   ROUND(AVG(engagement), 2) AS avg_engagement,
   ROUND(AVG(followers)) AS avg_followers
 FROM creators
 GROUP BY platform, niche
 HAVING COUNT(*) >= 100
 ORDER BY avg_engagement DESC;`],
-  ['Outreach funnel', `SELECT stage, COUNT(*) AS contacts,
+  ['How far along is my outreach?', `SELECT stage, COUNT(*) AS contacts,
   SUM(CASE WHEN kind = 'brand' THEN 1 ELSE 0 END) AS brands,
   SUM(value_aed) AS pipeline_value_aed
 FROM outreach
 GROUP BY stage
 ORDER BY contacts DESC;`],
-  ['Watch an index change the plan', `-- 1) Run this with "Show the plan": the engine reads every sponsorship row.
+  ['How does an index make a search faster?', `-- 1) Run this with "Show the plan": the engine reads every sponsorship row.
 EXPLAIN SELECT COUNT(*) FROM sponsorships WHERE brand_id = 17;
 
 -- 2) Then run the next line, and run step 1 again. It becomes an index lookup.
 -- CREATE INDEX sponsorships_brand ON sponsorships(brand_id);`],
-  ['Try a transaction you can undo', `BEGIN;
+  ['Can I undo a change?', `BEGIN;
 DELETE FROM creators WHERE platform = 'TikTok';
 SELECT COUNT(*) AS left_after_delete FROM creators;
 -- Nothing is saved yet. Run the next line to bring every row back:
 -- ROLLBACK;`],
-  ['Create your own table', `CREATE TABLE notes (id INTEGER PRIMARY KEY, creator_id INTEGER NOT NULL, note TEXT, added TEXT DEFAULT '2026-12-13');
+  ['Can I make my own table?', `CREATE TABLE notes (id INTEGER PRIMARY KEY, creator_id INTEGER NOT NULL, note TEXT, added TEXT DEFAULT '2026-12-13');
 INSERT INTO notes (creator_id, note) VALUES (12, 'Asked for media kit'), (40, 'Rate is negotiable');
 SELECT n.id, c.handle, n.note, n.added FROM notes n JOIN creators c ON c.id = n.creator_id;`],
 ];
-EXAMPLES.forEach(([t], i) => { const o = document.createElement('option'); o.value = i; o.textContent = t; $('examples').appendChild(o); });
+$('asks').innerHTML = EXAMPLES.map(([t], i) => `<button data-ex="${i}" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
 
 /* ---------- editor with highlighting ---------- */
 const KWS = new Set('SELECT FROM WHERE GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET AS AND OR NOT NULL IS IN LIKE BETWEEN JOIN INNER LEFT OUTER CROSS ON DISTINCT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX DROP PRIMARY KEY CASE WHEN THEN ELSE END TRUE FALSE EXPLAIN BEGIN COMMIT ROLLBACK EXISTS CAST UNIQUE IF DEFAULT INTEGER REAL TEXT BOOLEAN'.split(' '));
-const FNS = new Set('COUNT SUM AVG MIN MAX UPPER LOWER LENGTH TRIM ROUND ABS COALESCE IFNULL NULLIF SUBSTR SUBSTRING REPLACE INSTR'.split(' '));
+const FNS = new Set('COUNT SUM AVG MIN MAX UPPER LOWER LENGTH TRIM ROUND ABS COALESCE IFNULL NULLIF SUBSTR SUBSTRING REPLACE INSTR STRFTIME DATE YEAR MONTH DAYNAME DAYS_BETWEEN'.split(' '));
 const ta = $('sql'), hl = $('hl');
 function highlight() {
   const s = ta.value; let out = '', i = 0;
@@ -219,7 +219,7 @@ function run(forcePlan) {
 }
 $('run').onclick = () => run(false);
 $('explain').onclick = () => run(true);
-$('examples').onchange = e => { const i = e.target.value; if (i === '') return; setSQL(EXAMPLES[i][1]); e.target.value = ''; run(false); ta.focus(); };
+$('asks').querySelectorAll('[data-ex]').forEach(btn => btn.onclick = () => { $('asks').querySelectorAll('[data-ex]').forEach(x => x.setAttribute('aria-pressed', x === btn)); setSQL(EXAMPLES[+btn.dataset.ex][1]); run(false); });
 $('reset').onclick = () => {
   if (!confirm('Reset the database? Tables you created and changes you made will be removed.')) return;
   localStorage.removeItem(LOG_KEY); seed(); renderSchema();

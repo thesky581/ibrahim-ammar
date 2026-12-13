@@ -397,6 +397,30 @@ const FN = {
   INSTR: [2, 2, (s, t) => s === null || t === null ? null : String(s).indexOf(String(t)) + 1],
 };
 FN.SUBSTRING = FN.SUBSTR;
+// dates are stored as ISO text ('2026-03-15' or '2026-03-15 14:30'); these read them
+function parseDate(v) {
+  if (v === null || v === undefined) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(String(v).trim());
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  return d.getUTCMonth() === +m[2] - 1 ? d : null;
+}
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const p2 = n => String(n).padStart(2, '0');
+FN.STRFTIME = [2, 2, (f, v) => {
+  const d = parseDate(v); if (!d || f === null) return null;
+  const start = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return String(f).replace(/%([YmdHMSwujaAbB%])/g, (_, c) => ({
+    Y: d.getUTCFullYear(), m: p2(d.getUTCMonth() + 1), d: p2(d.getUTCDate()), H: p2(d.getUTCHours()), M: p2(d.getUTCMinutes()), S: p2(d.getUTCSeconds()),
+    w: d.getUTCDay(), u: d.getUTCDay() || 7, j: String(Math.floor((d - start) / 864e5) + 1).padStart(3, '0'),
+    a: DAYS[d.getUTCDay()].slice(0, 3), A: DAYS[d.getUTCDay()], b: MONTHS[d.getUTCMonth()].slice(0, 3), B: MONTHS[d.getUTCMonth()], '%': '%' })[c]);
+}];
+FN.DATE = [1, 1, v => { const d = parseDate(v); return d ? d.toISOString().slice(0, 10) : null; }];
+FN.YEAR = [1, 1, v => { const d = parseDate(v); return d ? d.getUTCFullYear() : null; }];
+FN.MONTH = [1, 1, v => { const d = parseDate(v); return d ? d.getUTCMonth() + 1 : null; }];
+FN.DAYNAME = [1, 1, v => { const d = parseDate(v); return d ? DAYS[d.getUTCDay()] : null; }];
+FN.DAYS_BETWEEN = [2, 2, (a, b) => { const x = parseDate(a), y = parseDate(b); return x && y ? Math.round((y - x) / 864e5) : null; }];
 
 /* ---------------- name resolution ---------------- */
 function resolve(scope, table, name, pos) {

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marsad — ask a spreadsheet questions without writing code</title>
+<meta name="description" content="Drop in a CSV and Marsad checks every column, finds what stands out, and answers your questions with charts. Every answer comes with the SQL it ran.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="marsad.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="./" aria-current="page">Marsad</a><a href="../tabur/">Tabur</a><a href="../sql/">SQL engine</a><a href="../crm/">CRM</a><a href="../chess/">Chess</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1>Marsad <span lang="ar">مرصد</span></h1>
+      <p class="lede">Give it a spreadsheet and it tells you what's inside: which numbers matter, what changed over time, and what looks wrong. Then ask your own questions by picking from menus. No formulas, no code.</p>
+      <p class="sub-lede">Behind every chart is a real database query, written for you and shown underneath, so you can check the answer or learn SQL from it.</p>
+    </div>
+    <div class="box-entity source">
+      <div class="entity-head"><span>Pick some data</span><span class="key" id="tableName">sales</span></div>
+      <div class="pad">
+        <div class="samples" role="group" aria-label="Sample data">
+          <button data-sample="cafe" aria-pressed="true"><b>Café chain sales</b><span>A year of orders at five branches</span></button>
+          <button data-sample="creators" aria-pressed="false"><b>Creators from my CRM</b><span>Influencers with followers and rates</span></button>
+        </div>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
+          <b>Or use your own CSV file</b>
+          <span>Drop it here or click to choose. It stays in this browser and is never uploaded.</span>
+        </label>
+        <p class="load-msg" id="loadMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="summary" id="summary" aria-live="polite"></div>
+
+  <section aria-labelledby="insTitle" class="block">
+    <div class="block-head"><h2 id="insTitle">What stands out</h2><p>Found automatically by running a set of standard checks on the data.</p></div>
+    <div class="insights" id="insights"><p class="hint">Looking for patterns…</p></div>
+  </section>
+
+  <section aria-labelledby="askTitle" class="block">
+    <div class="block-head"><h2 id="askTitle">Ask your own question</h2><p>Build a question from the menus. The chart and the SQL update as you go.</p></div>
+    <div class="box-entity ask">
+      <div class="entity-head"><span>Question</span><span id="runInfo"></span></div>
+      <div class="pad">
+        <div class="sentence">
+          <span>Show</span>
+          <select id="qMeasure" aria-label="What to measure"></select>
+          <span>by</span>
+          <select id="qDim" aria-label="Group by"></select>
+          <span>split by</span>
+          <select id="qSplit" aria-label="Split by"></select>
+        </div>
+        <div class="filters" id="filters"></div>
+        <button class="btn ghost sm" id="addFilter">Add a filter</button>
+        <div class="view-tabs" role="tablist" aria-label="Result view">
+          <button role="tab" id="tabChart" aria-selected="true" aria-controls="chartPane">Chart</button>
+          <button role="tab" id="tabTable" aria-selected="false" aria-controls="tablePane">Table</button>
+        </div>
+        <div id="chartPane" role="tabpanel" aria-labelledby="tabChart"><div class="chart-box" id="chart"></div><div class="legend" id="legend"></div></div>
+        <div id="tablePane" role="tabpanel" aria-labelledby="tabTable" hidden><div class="tablewrap" id="table"></div></div>
+        <div class="sql-box">
+          <div class="sql-head"><span>The SQL behind this answer. You can edit it and run it yourself.</span>
+            <span class="sql-actions"><button class="btn sm" id="runSql">Run SQL</button><button class="btn ghost sm" id="copySql">Copy</button></span></div>
+          <textarea id="sql" spellcheck="false" aria-label="SQL query" rows="7"></textarea>
+          <p class="sql-err" id="sqlErr" role="alert"></p>
+        </div>
+        <div class="exports"><button class="btn ghost sm" id="dlCsv">Download result as CSV</button><button class="btn ghost sm" id="dlSvg">Download chart (SVG)</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="colTitle" class="block">
+    <div class="block-head"><h2 id="colTitle">Every column, checked</h2><p>What kind of values each column holds, how many are missing, and how they are spread.</p></div>
+    <div class="columns" id="columns"></div>
+  </section>
+
+  <p class="foot-note">The queries run on <a href="../sql/">Sijill</a>, the database engine I wrote, here in your browser. The sample data is generated, not real.</p>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="../sql/engine.js"></script>
+<script src="../crm/data.js"></script>
+<script src="sample-cafe.js"></script>
+<script src="csv.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

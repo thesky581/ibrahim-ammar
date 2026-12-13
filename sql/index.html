@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sijill — a SQL database engine written from scratch</title>
+<title>Sijill — a database I built from scratch</title>
 <meta name="description" content="A relational database engine built from scratch in JavaScript: SQL parser, query planner with indexes and hash joins, transactions. Query an influencer-marketing dataset in your browser.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="sql.css">
@@ -11,37 +11,46 @@
 <body>
 <header class="topbar">
   <a class="home" href="../">Ibrahim <span>Ammar</span></a>
-  <nav aria-label="Projects"><a href="./" aria-current="page">SQL engine</a><a href="../crm/">CRM</a><a href="../chess/">Chess</a><a href="../falaj/">Falaj</a><a href="../xo/">XO</a></nav>
+  <nav aria-label="Projects"><a href="../marsad/">Marsad</a><a href="../tabur/">Tabur</a><a href="./" aria-current="page">SQL engine</a><a href="../crm/">CRM</a><a href="../chess/">Chess</a></nav>
 </header>
 
 <main class="wrap">
   <section class="intro">
     <div>
-      <h1>Sijill</h1>
-      <p>A relational database engine I wrote from scratch. It reads your SQL, plans how to run it, and runs it, all inside this page. No database library is used.</p>
+      <h1>Sijill <span lang="ar">سجل</span></h1>
+      <p class="lede">Every app you use keeps its data in a database: your bank, your phone contacts, every online shop. A database is like a huge set of spreadsheets that you can ask questions. I built one from nothing, and it runs right here on this page.</p>
+      <p class="sub">The questions are written in SQL, the language businesses use to talk to their data. Don't know SQL? Pick a question below and read the SQL it turns into.</p>
     </div>
-    <ul class="facts" aria-label="What the engine does">
-      <li><b>Parser</b> for SELECT, joins, subqueries, GROUP BY, INSERT, UPDATE, DELETE, CREATE</li>
-      <li><b>Planner</b> that uses indexes, hash joins and filter pushdown</li>
-      <li><b>Transactions</b> with BEGIN, COMMIT and ROLLBACK</li>
-      <li><a href="tests.html"><b id="testCount">71 automated tests</b></a>, all passing</li>
-    </ul>
+    <div class="box-entity steps-card">
+      <div class="entity-head"><span>How it answers you</span><span class="key">like a librarian</span></div>
+      <ol class="steps">
+        <li><b>Read the question.</b> It splits your SQL into words and checks the grammar, like a librarian reading your request slip.</li>
+        <li><b>Check it makes sense.</b> Do those tables and columns exist? Misspell one and it suggests the right name.</li>
+        <li><b>Plan the fastest way.</b> Use the index, the way a librarian uses the catalogue instead of walking every shelf. Press <i>Show the plan</i> to see its choice.</li>
+        <li><b>Fetch the answer.</b> It collects the rows, joins tables, counts, sorts and hands you the result.</li>
+      </ol>
+      <p class="proof"><a href="tests.html" id="testCount">73 automated tests</a> check that every answer is right.</p>
+    </div>
+  </section>
+
+  <section class="asks-wrap" aria-labelledby="asksTitle">
+    <h2 id="asksTitle">Ask a question</h2>
+    <p class="hint">The data is from my CRM project: creators, brands, who sponsors whom, and outreach. All generated, none of it is real people.</p>
+    <div class="asks" id="asks" role="group" aria-labelledby="asksTitle"></div>
   </section>
 
   <div class="ide">
-    <aside class="glass schema" aria-labelledby="schemaTitle">
+    <aside class="box-entity schema" aria-labelledby="schemaTitle">
       <h2 id="schemaTitle">Tables</h2>
       <p class="hint">Click a table to look inside.</p>
       <div id="schema"></div>
     </aside>
 
     <div class="work">
-      <section class="glass editor-card" aria-label="Query editor">
+      <section class="box-entity editor-card" aria-label="Query editor">
         <div class="toolbar">
           <button class="btn" id="run" aria-keyshortcuts="Control+Enter">Run query</button>
           <button class="btn ghost" id="explain">Show the plan</button>
-          <label class="sr" for="examples">Example queries</label>
-          <select id="examples" class="select"><option value="">Try an example…</option></select>
           <span class="spacer"></span>
           <span id="txn" class="badge amber" hidden>Transaction open</span>
           <button class="btn ghost small" id="reset">Reset database</button>
@@ -53,7 +62,7 @@
         <p class="keys">Ctrl + Enter runs the query. Select part of it to run only that part.</p>
       </section>
 
-      <section class="glass out" aria-label="Output">
+      <section class="box-entity out" aria-label="Output">
         <div class="tabs" role="tablist">
           <button role="tab" id="tab-res" aria-selected="true" aria-controls="pane-res">Results</button>
           <button role="tab" id="tab-plan" aria-selected="false" aria-controls="pane-plan">Query plan</button>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabur simulator checks</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+main{max-width:900px;margin:0 auto;padding:30px 20px}
+h1{font-size:40px;font-variation-settings:'wdth' 115}
+p{max-width:65ch}
+#sum{font-size:20px;font-weight:700;margin:14px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border:1.5px solid var(--ink);font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pass{color:var(--mint);font-weight:700}.fail{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Does the simulator tell the truth?</h1>
+<p>Queueing theory has exact formulas for simple queues. Each check runs the simulator for thousands of hours on one of those queues and compares its average wait with the formula. A check passes when they are within 6%.</p>
+<div id="sum">Running…</div>
+<table><thead><tr><th>Check</th><th class="n">Simulated</th><th class="n">Theory</th><th class="n">Difference</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script src="sim.js"></script>
+<script>
+const rows=[];let pass=0,total=0;
+function add(name,sim,theory,tol,unit){total++;const diff=Math.abs(sim-theory)/Math.max(Math.abs(theory),1e-9);const ok=diff<=tol;if(ok)pass++;rows.push(`<tr><td>${name}</td><td class="n">${sim.toFixed(3)}${unit||''}</td><td class="n">${theory.toFixed(3)}${unit||''}</td><td class="n">${(100*diff).toFixed(1)}%</td><td class="${ok?'pass':'fail'}">${ok?'Pass':'Fail'}</td></tr>`)}
+let served=0;function queue(lam,mean,c,cv,seed){const hours=4000;const r=Tabur.simulate({openMinutes:hours*60,arrivals:Array(hours).fill(lam*60),stations:[{name:'A',servers:c,mean,cv,next:[]}],patience:null,seed});served+=r.total.arrived;return r}
+setTimeout(()=>{
+  const t0=performance.now();
+  [['One clerk, 80% busy (M/M/1)',0.8,1,1,1],['Two clerks, 75% busy (M/M/2)',1.5,1,2,1],['Three clerks, 90% busy (M/M/3)',2.7,1,3,1],['Five clerks, 85% busy (M/M/5)',4.25,1,5,1],['Fixed service time, one clerk (M/D/1)',0.8,1,1,0]].forEach(([n,lam,mean,c,cv],i)=>{
+    const r=queue(lam,mean,c,cv,11+i);const th=Tabur.erlangC(lam,1/mean,c);
+    add(n+': average wait',r.stations[0].avgWait,th.wq*(1+cv*cv)/2,.06,' min');
+    if(i===1)add(n+': share of time clerks are busy',r.stations[0].utilization,th.rho,.02);
+  });
+  const v=Tabur.visitRatios([{next:[{to:1,p:1}]},{next:[{to:0,p:.2},{to:2,p:.8}]},{next:[]}]);
+  add('Routing: visits per customer when 20% are sent back',v[0],1.25,.001);
+  const r=Tabur.simulate({openMinutes:600,arrivals:Array(10).fill(30),stations:[{name:'A',servers:1,mean:4,cv:1,next:[]}],patience:10,seed:3});
+  add('Every customer is either served or gives up',r.total.served+r.total.gaveUp,r.total.arrived,0);
+  const a=Tabur.simulate({openMinutes:480,arrivals:Array(8).fill(40),stations:[{name:'A',servers:2,mean:3,cv:.5,next:[]}],seed:9}).total.avgWait;
+  const b=Tabur.simulate({openMinutes:480,arrivals:Array(8).fill(40),stations:[{name:'A',servers:2,mean:3,cv:.5,next:[]}],seed:9}).total.avgWait;
+  add('Same seed gives the same day',a,b,0);
+  document.getElementById('rows').innerHTML=rows.join('');
+  document.getElementById('sum').innerHTML=`<span class="${pass===total?'pass':'fail'}">${pass} of ${total} checks passed</span> <span style="color:var(--muted);font-weight:400;font-size:15px">in ${Math.round(performance.now()-t0)} ms, ${(served/1e6).toFixed(1)} million simulated customers</span>`;
+  window.TEST_RESULT={pass,total};
+},30);
+</script>
+</body>
+</html>
