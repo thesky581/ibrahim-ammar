@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Himma — an Instagram page that prepares its own posts</title>
+<meta name="description" content="An automated content pipeline: Python scripts turn lesson notes into finished Reels, and a scheduled GitHub Actions job hands each day's posts over for a final check.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="himma.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="../masar/">Masar</a><a href="../marsad/">Marsad</a><a href="../tabur/">Tabur</a><a href="../sql/">SQL engine</a><a href="../crm/">CRM</a><a href="./" aria-current="page">Himma</a><a href="../chess/">Chess</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Himma</h1>
+      <p class="lede">An Instagram page that prepares its own posts. Python scripts turn lesson notes into finished Reels, and a scheduled job hands each day's posts to me for a final check before they go out.</p>
+      <p class="context">The page shares short Arabic reflections on hadith. Every post is checked by a person, because a wrong word in religious content matters more than a missed day.</p>
+      <div class="row"><a class="btn" href="https://github.com/thesky581/himma-posts">See the code on GitHub</a></div>
+    </div>
+    <div class="reels" aria-label="Three of the generated Reel pictures">
+      <img src="reel-1.jpg" alt="Generated Reel picture: a gold moon icon above an Arabic title" width="360" height="640">
+      <img src="reel-2.jpg" alt="Generated Reel picture in another of the page's colour themes" width="360" height="640">
+      <img src="reel-3.jpg" alt="Generated Reel picture in a third colour theme" width="360" height="640">
+    </div>
+  </section>
+
+  <section class="facts" aria-label="In numbers">
+    <div><b>174</b><span>Reels made and queued</span></div>
+    <div><b>3 a day</b><span>sent at 14:00, posted in the evening</span></div>
+    <div><b>Every 15 min</b><span>the scheduler checks what is due</span></div>
+    <div><b>50</b><span>automated tests</span></div>
+    <div><b>0 AED</b><span>to run, on free GitHub Actions</span></div>
+  </section>
+
+  <section class="block" aria-labelledby="flowTitle">
+    <h2 id="flowTitle">How a post gets made</h2>
+    <ol class="flow">
+      <li><b>Lesson notes</b><span>A teacher's voice notes are written up as posts: the hadith, its source, and the lessons in it.</span><em>Markdown</em></li>
+      <li><b>Pictures, captions, sound</b><span>Scripts draw the Reel picture in one of six colour themes, write two caption versions, and add a recitation that continues verse by verse.</span><em>Python, ffmpeg</em></li>
+      <li><b>The queue</b><span>Each finished post goes into a GitHub repository with a manifest that sets the order.</span><em>Git, JSON</em></li>
+      <li><b>The scheduler</b><span>Every 15 minutes a job wakes up, checks the clock in Abu Dhabi time, and works out what is due. It remembers where it stopped.</span><em>GitHub Actions</em></li>
+      <li><b>The check</b><span>At 14:00 the day's three Reels arrive on Telegram with both captions and the time to post each one.</span><em>Telegram Bot API</em></li>
+      <li><b>Instagram</b><span>I post them at 19:00, 21:00 and 23:00. Publishing through the Instagram API is built in and switched on with one setting.</span><em>Instagram Graph API</em></li>
+    </ol>
+  </section>
+
+  <section class="block two" aria-labelledby="choicesTitle">
+    <h2 id="choicesTitle">Decisions that shaped it</h2>
+    <div class="choices">
+      <article><h3>A person stays in charge</h3><p>The bot does the repetitive work, but nothing is published without a human look first. A practice mode sends everything to Telegram without posting, so a change can be tried safely.</p></article>
+      <article><h3>Sound without the music library</h3><p>Instagram's API can't add tracks from its music library, so each post is sent as a short still video carrying its own audio.</p></article>
+      <article><h3>Keys kept out of the code</h3><p>The Telegram and Instagram keys live in GitHub's encrypted secrets, so the code can be public without giving anything away.</p></article>
+      <article><h3>Safe if a run stops halfway</h3><p>The bot records each step before it acts. If a run is cut off or GitHub starts it twice, it asks me instead of posting the same thing again.</p></article>
+    </div>
+  </section>
+
+  <p class="foot-note">The code is public at <a href="https://github.com/thesky581/himma-posts">github.com/thesky581/himma-posts</a>. Run its tests with <code>python -m unittest</code>.</p>
+</main>
+</body>
+</html>
