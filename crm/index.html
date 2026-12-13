@@ -3,30 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reachbook — influencer marketing CRM</title>
-<meta name="description" content="A CRM for an influencer-marketing brokerage: creator and brand records, screening rules, an outreach pipeline and reporting.">
+<title>Reachbook — influencer brokerage cockpit</title>
+<meta name="description" content="A cockpit for an influencer-marketing brokerage: qualify creators, find brands that already pay them, generate pitch emails, pair creators with brands and track outreach.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="crm.css">
 </head>
 <body>
-<div class="app">
-  <aside class="rail">
-    <a class="brand" href="../" title="Back to the portfolio">Reach<span>book</span></a>
-    <nav id="nav" aria-label="Sections">
-      <button data-view="overview">Overview</button>
-      <button data-view="pipeline">Pipeline</button>
-      <button data-view="rules">Screening rules</button>
-      <button data-view="creators">Creators</button>
-      <button data-view="brands">Brands</button>
-    </nav>
-    <div class="rail-foot">
-      <p>All records are generated demo data. Your changes are saved in this browser.</p>
-      <button class="link" id="reset">Reset demo data</button>
-      <a class="link" href="../">Back to portfolio</a>
-    </div>
-  </aside>
-  <main id="view" tabindex="-1"></main>
-</div>
+<header class="cockpit-head">
+  <div class="title">
+    <a class="brand" href="../" title="Back to Ibrahim's portfolio">Reach<span>book</span></a>
+    <p>Influencer brokerage cockpit. Every record is generated demo data, and your changes stay in this browser.</p>
+  </div>
+  <nav id="nav" class="pills" aria-label="Sections">
+    <button data-view="overview">Overview</button>
+    <button data-view="playbook">Playbook</button>
+    <button data-view="creators">Creators</button>
+    <button data-view="brands">Brands</button>
+    <button data-view="pairings">Pairings</button>
+    <button data-view="pipeline">Pipeline</button>
+    <button data-view="rules">Rules</button>
+  </nav>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot"><a href="../">Back to the portfolio</a><button class="link" id="reset">Reset demo data</button></footer>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>

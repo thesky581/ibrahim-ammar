@@ -3,159 +3,258 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ibrahim Ammar — systems, data and the screens on top</title>
-<meta name="description" content="Portfolio of Ibrahim Ammar, MIS student at Al Ain University: a CRM for influencer marketing, a chess engine, and two original games.">
+<title>Ibrahim Ammar — information systems, data and the software on top</title>
+<meta name="description" content="Portfolio of Ibrahim Ammar, MIS student at Al Ain University: a SQL database engine written from scratch, an influencer-brokerage CRM, a chess engine and two original games.">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-.page{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px);display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:clamp(14px,3vw,40px)}
-.channel{grid-row:1 / span 20;position:relative}
-.channel svg{position:sticky;top:0;height:100vh;width:56px;overflow:visible}
-.masthead{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
-.masthead .me{font-family:var(--display);font-weight:700;font-variation-settings:'wdth' 80;font-size:19px}
-.masthead nav{display:flex;gap:20px;font-size:15px}
-.masthead nav a{text-decoration:none;color:var(--muted)}
-.masthead nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 0}
+.me{font-family:var(--display);font-weight:800;font-size:20px;font-variation-settings:'wdth' 82}
+.me span{color:var(--green)}
+.pill-nav{display:flex;gap:4px;background:rgba(255,255,255,.7);padding:4px;border-radius:999px;box-shadow:0 0 0 1px var(--line) inset}
+.pill-nav a{padding:7px 15px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;color:var(--muted)}
+.pill-nav a:hover{background:#fff;color:var(--ink)}
+.pill-nav a.on{background:linear-gradient(180deg,#3DB257,var(--green));color:#fff}
 
-.hero{padding:clamp(40px,9vh,110px) 0 clamp(60px,10vh,120px)}
-.hero h1{font-size:clamp(64px,13.5vw,196px);font-variation-settings:'wdth' 75,'opsz' 96;font-weight:800;letter-spacing:-.035em;line-height:.82}
-.hero h1 .l2{display:block;color:var(--water);padding-left:.42em}
-.hero p{font-size:clamp(19px,2.1vw,24px);max-width:31ch;margin:36px 0 0;line-height:1.4}
-.hero .facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:15px}
-.hero .facts b{color:var(--ink)}
+/* hero: name on the left, a live database on the right */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:stretch;padding:18px 0 22px}
+@media (max-width:980px){.hero{grid-template-columns:1fr}}
+.intro{padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.intro h1{font-size:clamp(58px,8.6vw,118px);font-variation-settings:'wdth' 75,'opsz' 96;font-weight:800;letter-spacing:-.035em;line-height:.84}
+.intro h1 span{display:block;color:var(--green-d)}
+.intro p{font-size:clamp(18px,1.7vw,21px);max-width:34ch;margin:18px 0 0;line-height:1.45}
+.intro .row{display:flex;gap:10px;flex-wrap:wrap}
+.facts{display:flex;gap:8px 22px;flex-wrap:wrap;color:var(--muted);font-size:14.5px;margin:0;padding:0;list-style:none}
+.facts b{color:var(--ink)}
 
-.work h2{font-size:clamp(36px,5vw,56px);font-variation-settings:'wdth' 80;margin-bottom:8px}
-.work > p{color:var(--muted);margin:0 0 40px;max-width:52ch}
-.proj{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding:44px 0;border-top:2px solid var(--ink)}
-.proj::before{content:'';position:absolute;left:calc(-1 * (clamp(14px,3vw,40px) + 28px));top:72px;width:calc(clamp(14px,3vw,40px) + 28px);height:6px;background:var(--water-soft);border-radius:3px}
-.proj.lit::before{background:var(--water)}
-.proj.flip .copy{order:2}
-@media (max-width:860px){.proj{grid-template-columns:1fr}.proj.flip .copy{order:0}}
-.proj h3{font-size:clamp(40px,6vw,76px);font-variation-settings:'wdth' 78;letter-spacing:-.02em;line-height:.92}
-.proj .kind{font-weight:700;color:var(--palm);margin:0 0 10px}
-.proj p{max-width:46ch}
-.proj ul{padding-left:1.1em;margin:14px 0 22px;color:#2E3D55}
-.proj ul li{margin:4px 0}
-.shot{display:block;border-radius:14px;overflow:hidden;background:var(--paper);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transition:transform .2s ease,box-shadow .2s ease}
-.shot:hover{transform:translate(-3px,-3px);box-shadow:13px 13px 0 var(--water)}
+.console{padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.console-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.console-head h2{font-size:20px}
+.console-head p{margin:0;color:var(--muted);font-size:13.5px}
+.asks{display:flex;gap:6px;flex-wrap:wrap}
+.asks button{all:unset;cursor:pointer;font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;color:var(--muted)}
+.asks button[aria-pressed=true]{background:var(--green-soft);color:var(--green-d);box-shadow:0 0 0 1.5px var(--green) inset}
+.asks button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.q{margin:0;font:13px/1.6 var(--mono);background:#FBFDF9;border-radius:12px;padding:12px 14px;white-space:pre-wrap;box-shadow:0 0 0 1px var(--line) inset;min-height:118px}
+.q .k{color:var(--green-d);font-weight:600}.q .s{color:#A0620A}.q .n{color:var(--blue)}.q .f{color:#7A3EB1}
+.res{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line) inset;overflow:auto;max-height:230px;flex:1;min-height:150px}
+.res table{border-collapse:collapse;width:100%;font-size:13px}
+.res th,.res td{padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(29,80,45,.07)}
+.res th{position:sticky;top:0;background:#F7FBF3;font:600 11.5px var(--mono);color:var(--muted)}
+.res td.num{text-align:right;font-variant-numeric:tabular-nums}
+.console-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.console-foot a{color:var(--green-d);font-weight:700}
+
+/* numbers strip, in the cockpit style */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:4px 0 46px}
+@media (max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--glass-strong);border-radius:16px;padding:14px 18px;border-left:5px solid var(--green);box-shadow:var(--shadow)}
+.kpi b{display:block;font-family:var(--display);font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:14px}
+.kpi.amber{border-left-color:var(--amber)}.kpi.blue{border-left-color:var(--blue)}.kpi.ink{border-left-color:var(--ink)}
+
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{font-size:clamp(34px,4.4vw,52px);font-variation-settings:'wdth' 80}
+.sec-head p{margin:0;color:var(--muted);max-width:48ch}
+
+/* projects */
+.feature{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:center;padding:clamp(18px,2.6vw,30px);margin-bottom:18px;border-left:6px solid var(--green)}
+.feature.alt{border-left-color:var(--amber)}
+@media (max-width:900px){.feature{grid-template-columns:1fr}}
+.kind{margin:0 0 6px;font-weight:700;color:var(--green-d);font-size:14.5px}
+.feature.alt .kind{color:#8A5D06}
+.feature h3{font-size:clamp(38px,5vw,64px);font-variation-settings:'wdth' 78;letter-spacing:-.02em;line-height:.95}
+.feature p{max-width:48ch}
+.feature ul.points{padding-left:1.1em;margin:12px 0 18px}
+.feature ul.points li{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.tags li{font-size:12.5px;border-radius:999px;padding:3px 10px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.shot{display:block;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 40px -18px rgba(29,80,45,.45);background:#fff}
 .shot img{display:block;width:100%;height:auto}
-.proj.lead h3{font-size:clamp(48px,8vw,104px)}
-.proj .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
-.proj .tags li{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);background:var(--paper)}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:56px}
+@media (max-width:900px){.games{grid-template-columns:1fr}}
+.game{padding:14px;display:flex;flex-direction:column;gap:12px}
+.game h3{font-size:30px;font-variation-settings:'wdth' 80}
+.game p{margin:0;font-size:15px;color:#2C4535}
+.game .row{margin-top:auto}
 
-.about{border-top:2px solid var(--ink);padding:56px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
-@media (max-width:860px){.about{grid-template-columns:1fr}}
-.about h2{font-size:clamp(34px,4.6vw,52px);font-variation-settings:'wdth' 80}
-.about dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:10px 18px}
-.about dt{font-weight:700}
-.about dd{margin:0;color:#2E3D55}
-.contact{padding:30px 0 80px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.contact p{width:100%;margin:0 0 8px;font-size:20px;max-width:40ch}
+/* skills and contact */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:56px}
+@media (max-width:900px){.skills{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.skills{grid-template-columns:1fr}}
+.skill{padding:16px 18px}
+.skill h3{font-size:18px;margin-bottom:4px}
+.skill p{margin:0;color:#2C4535;font-size:15px}
+.skill .where{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.contact{padding:clamp(22px,3vw,34px);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:30px;border-left:6px solid var(--green)}
+.contact h2{font-size:clamp(28px,3.4vw,40px);font-variation-settings:'wdth' 82;max-width:22ch}
 footer{padding:0 0 40px;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<div class="page">
-  <div class="channel" aria-hidden="true">
-    <svg viewBox="0 0 56 1000" preserveAspectRatio="none">
-      <line x1="28" y1="0" x2="28" y2="1000" stroke="var(--water-soft)" stroke-width="14" stroke-linecap="round"/>
-      <line id="water" x1="28" y1="0" x2="28" y2="1000" stroke="var(--water)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"/>
-    </svg>
-  </div>
-
-  <header class="masthead">
-    <span class="me">Ibrahim Ammar</span>
-    <nav aria-label="Page"><a href="#work">Work</a><a href="#about">About</a><a href="Ibrahim-Ammar-CV.pdf">CV</a><a href="#contact">Contact</a></nav>
+<div class="wrap">
+  <header class="top">
+    <span class="me">Ibrahim <span>Ammar</span></span>
+    <nav class="pill-nav" aria-label="Page"><a href="#work" class="on">Work</a><a href="#skills">Skills</a><a href="Ibrahim-Ammar-CV.pdf">CV</a><a href="#contact">Contact</a></nav>
   </header>
 
   <section class="hero">
-    <h1>Ibrahim<span class="l2">Ammar</span></h1>
-    <p>I study Management Information Systems in Abu Dhabi. I design the database, the workflow, and the screen people use on top of them.</p>
-    <div class="facts"><span><b>BSc MIS</b>, Al Ain University, 2027</span><span><b>Arabic</b> and <b>English</b></span><span>Based in <b>Abu Dhabi</b></span></div>
+    <div class="glass intro">
+      <div>
+        <h1>Ibrahim <span>Ammar</span></h1>
+        <p>I study Management Information Systems in Abu Dhabi, and I build the systems behind the screen: the database, the rules, and the workflow people use every day.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="row"><a class="btn" href="#work">See what I built</a><a class="btn ghost" href="Ibrahim-Ammar-CV.pdf">Download my CV</a></div>
+        <ul class="facts"><li><b>BSc MIS</b>, Al Ain University</li><li><b>Arabic</b> and <b>English</b></li><li>Based in <b>Abu Dhabi</b></li></ul>
+      </div>
+    </div>
+
+    <section class="glass console" aria-labelledby="askTitle">
+      <div class="console-head"><h2 id="askTitle">Ask my database</h2><p>This runs on a SQL engine I wrote, inside your browser.</p></div>
+      <div class="asks" role="group" aria-label="Questions">
+        <button data-q="0" aria-pressed="true">Warmest brand leads</button>
+        <button data-q="1" aria-pressed="false">Untapped creators</button>
+        <button data-q="2" aria-pressed="false">Engagement by platform</button>
+      </div>
+      <pre class="q" id="q" aria-label="SQL query"></pre>
+      <div class="res" id="res" tabindex="0" aria-label="Query result"></div>
+      <div class="console-foot"><span id="stat" aria-live="polite"></span><a href="sql/">Write your own query</a></div>
+    </section>
   </section>
 
-  <section class="work" id="work">
-    <h2>Things I built</h2>
-    <p>Each one opens and runs in your browser. Nothing to install.</p>
+  <div class="kpis">
+    <div class="kpi"><b>5</b><span>working projects you can open</span></div>
+    <div class="kpi amber"><b>71</b><span>automated tests on the SQL engine</span></div>
+    <div class="kpi blue"><b>5,712</b><span>creator records in the CRM demo</span></div>
+    <div class="kpi ink"><b>12</b><span>steps in the brokerage playbook</span></div>
+  </div>
 
-    <article class="proj lead">
-      <div class="copy">
-        <p class="kind">Business system</p>
-        <h3>Reachbook CRM</h3>
-        <p>A working version of the CRM I used to run an influencer-marketing brokerage: thousands of creator and brand records, rules that screen them, and a pipeline from first message to signed deal.</p>
-        <ul>
-          <li>Screening rules re-check 5,700 records live and show why each one fails</li>
-          <li>Drag-and-drop pipeline across six stages, with notes and touch history</li>
-          <li>Funnel, reply rate, weekly outreach and overdue follow-ups on one screen</li>
+  <section id="work">
+    <div class="sec-head"><h2>Things I built</h2><p>Each one opens and runs in your browser. No sign-up, nothing to install.</p></div>
+
+    <article class="glass feature">
+      <div>
+        <p class="kind">Database engine, the hardest one</p>
+        <h3>Sijill</h3>
+        <p>A relational database I wrote from scratch, with no library. It reads SQL, plans the fastest way to run it, and shows you the plan.</p>
+        <ul class="points">
+          <li>Parser for joins, subqueries, GROUP BY, HAVING, CASE, INSERT, UPDATE, DELETE</li>
+          <li>Query planner with indexes, hash joins and filter pushdown</li>
+          <li>Transactions with rollback, and 71 automated tests that all pass</li>
         </ul>
-        <ul class="tags"><li>Data modelling</li><li>Workflow design</li><li>KPI reporting</li><li>JavaScript</li></ul>
-        <a class="btn" href="crm/">Open the CRM</a>
+        <ul class="tags"><li>SQL</li><li>Database internals</li><li>Algorithms</li><li>JavaScript</li></ul>
+        <div class="row"><a class="btn" href="sql/">Open the SQL workbench</a><a class="btn ghost" href="sql/tests.html">Run the tests</a></div>
+      </div>
+      <a class="shot" href="sql/" tabindex="-1" aria-hidden="true"><img src="assets/shot-sql.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+
+    <article class="glass feature alt">
+      <div>
+        <p class="kind">Business system, from my own brokerage work</p>
+        <h3>Reachbook</h3>
+        <p>The cockpit I wished I had when I ran influencer-marketing outreach. It finds the brands that already pay your creators and writes the pitch for you.</p>
+        <ul class="points">
+          <li>Screening rules re-check 5,712 creators live and show why each one fails</li>
+          <li>Hot-lead brands ranked by how many roster creators they already pay</li>
+          <li>Fit scores that explain each creator-brand pairing, plus ready emails</li>
+          <li>A 12-step playbook and a drag-and-drop pipeline</li>
+        </ul>
+        <ul class="tags"><li>CRM design</li><li>Matching algorithm</li><li>KPI reporting</li><li>Workflow</li></ul>
+        <div class="row"><a class="btn" href="crm/">Open the cockpit</a><a class="btn ghost" href="crm/#playbook">Read the playbook</a></div>
       </div>
       <a class="shot" href="crm/" tabindex="-1" aria-hidden="true"><img src="assets/shot-crm.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
 
-    <article class="proj flip">
-      <div class="copy">
-        <p class="kind">Game, with a chess engine</p>
-        <h3>Chess</h3>
-        <p>Play against an engine I wrote from scratch. It knows every rule, including castling, en passant and promotion, and searches ahead with alpha-beta pruning.</p>
-        <ul class="tags"><li>Algorithms</li><li>Search and evaluation</li><li>JavaScript</li></ul>
-        <a class="btn" href="chess/">Play chess</a>
-      </div>
-      <a class="shot" href="chess/" tabindex="-1" aria-hidden="true"><img src="assets/shot-chess.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="proj">
-      <div class="copy">
-        <p class="kind">Original puzzle</p>
-        <h3>Falaj</h3>
-        <p>Turn channel stones until spring water reaches every palm, a nod to the old aflaj of Al Ain. Every level is generated from a seed and is always solvable.</p>
-        <ul class="tags"><li>Procedural generation</li><li>Graph search</li><li>SVG</li></ul>
-        <a class="btn" href="falaj/">Play Falaj</a>
-      </div>
-      <a class="shot" href="falaj/" tabindex="-1" aria-hidden="true"><img src="assets/shot-falaj.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="proj flip">
-      <div class="copy">
-        <p class="kind">Game</p>
-        <h3>XO, fading</h3>
-        <p>Tic-tac-toe where each player keeps only three marks, so the board never fills and someone has to make a mistake. The computer plays it with minimax search.</p>
-        <ul class="tags"><li>Game theory</li><li>Minimax</li><li>JavaScript</li></ul>
-        <a class="btn" href="xo/">Play XO</a>
-      </div>
-      <a class="shot" href="xo/" tabindex="-1" aria-hidden="true"><img src="assets/shot-xo.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
+    <div class="games">
+      <article class="glass game">
+        <a class="shot" href="chess/" tabindex="-1" aria-hidden="true"><img src="assets/shot-chess.png" alt="" width="1280" height="800" loading="lazy"></a>
+        <p class="kind" style="margin:0">Game with an engine</p><h3>Chess</h3>
+        <p>Every rule of chess, and an engine with alpha-beta search that I checked against standard move-count tests.</p>
+        <div class="row"><a class="btn sm" href="chess/">Play chess</a></div>
+      </article>
+      <article class="glass game">
+        <a class="shot" href="falaj/" tabindex="-1" aria-hidden="true"><img src="assets/shot-falaj.png" alt="" width="1280" height="800" loading="lazy"></a>
+        <p class="kind" style="margin:0">Original puzzle</p><h3>Falaj</h3>
+        <p>Turn channel stones until spring water reaches every palm, after the aflaj of Al Ain. Twelve generated levels, all solvable.</p>
+        <div class="row"><a class="btn sm" href="falaj/">Play Falaj</a></div>
+      </article>
+      <article class="glass game">
+        <a class="shot" href="xo/" tabindex="-1" aria-hidden="true"><img src="assets/shot-xo.png" alt="" width="1280" height="800" loading="lazy"></a>
+        <p class="kind" style="margin:0">Game</p><h3>XO, fading</h3>
+        <p>Each player keeps only three marks, so the board never fills and someone has to slip. The computer plays with minimax.</p>
+        <div class="row"><a class="btn sm" href="xo/">Play XO</a></div>
+      </article>
+    </div>
   </section>
 
-  <section class="about" id="about">
-    <h2>What I work with</h2>
-    <dl>
-      <dt>Databases</dt><dd>Relational design, SQL, data modelling</dd>
-      <dt>Analytics</dt><dd>Dashboards, KPI tracking, Excel, descriptive statistics</dd>
-      <dt>Systems analysis</dt><dd>Requirements, process models, use cases, UML</dd>
-      <dt>Business systems</dt><dd>CRM administration, pipelines, data screening</dd>
-      <dt>Web</dt><dd>HTML, CSS, JavaScript, C++ fundamentals</dd>
-      <dt>AI tools</dt><dd>Building and shipping software with Claude</dd>
-    </dl>
+  <section id="skills">
+    <div class="sec-head"><h2>What I work with</h2><p>Where each skill shows up in the work above.</p></div>
+    <div class="skills">
+      <div class="glass skill"><h3>Databases and SQL</h3><p>Relational design, SQL queries, indexing, transactions.</p><span class="where">Sijill, Reachbook</span></div>
+      <div class="glass skill"><h3>Business systems</h3><p>CRM design, pipelines, screening rules, outreach workflow.</p><span class="where">Reachbook, my brokerage work</span></div>
+      <div class="glass skill"><h3>Analytics</h3><p>KPIs, funnels, dashboards, Excel, descriptive statistics.</p><span class="where">Reachbook overview</span></div>
+      <div class="glass skill"><h3>Systems analysis</h3><p>Requirements, process models, use cases, UML.</p><span class="where">MIS coursework</span></div>
+      <div class="glass skill"><h3>Algorithms</h3><p>Search, game trees, graph traversal, matching and scoring.</p><span class="where">Chess, XO, Falaj, pairings</span></div>
+      <div class="glass skill"><h3>Web and AI tools</h3><p>HTML, CSS, JavaScript, Git, C++ basics, building with Claude.</p><span class="where">Everything on this page</span></div>
+    </div>
   </section>
 
-  <section class="contact" id="contact">
-    <p>Looking for an internship in information systems, data or business analysis.</p>
-    <a class="btn" href="mailto:ibrahimoeammar@gmail.com">Email me</a>
-    <a class="btn ghost" href="Ibrahim-Ammar-CV.pdf">Download my CV</a>
+  <section class="glass contact" id="contact">
+    <h2>Looking for an internship in information systems, data or business analysis.</h2>
+    <div class="row"><a class="btn" href="mailto:ibrahimoeammar@gmail.com">Email me</a><a class="btn ghost" href="Ibrahim-Ammar-CV.pdf">Download my CV</a></div>
   </section>
-  <footer>Built by Ibrahim Ammar, 2026.</footer>
+  <footer>Built by Ibrahim Ammar, 2026. All CRM records are generated demo data.</footer>
 </div>
+
+<script src="crm/data.js"></script>
+<script src="sql/engine.js"></script>
 <script>
-const w=document.getElementById('water');
-const projs=[...document.querySelectorAll('.proj')];
-function fill(){
-  const max=document.documentElement.scrollHeight-innerHeight;
-  const p=max>0?Math.min(1,scrollY/max):1;
-  w.setAttribute('stroke-dashoffset',1000-1000*Math.max(.04,p));
-  projs.forEach(el=>el.classList.toggle('lit',el.getBoundingClientRect().top<innerHeight*.55));
-}
-addEventListener('scroll',fill,{passive:true});addEventListener('resize',fill);fill();
+(function(){
+  const D=window.CRMData,db=new Sijill.Database();
+  const cid=s=>+s.slice(1);
+  db.exec(`CREATE TABLE creators (id INTEGER PRIMARY KEY, handle TEXT, platform TEXT, niche TEXT, country TEXT, followers INTEGER, engagement REAL);
+    CREATE TABLE brands (id INTEGER PRIMARY KEY, name TEXT, industry TEXT);
+    CREATE TABLE sponsorships (id INTEGER PRIMARY KEY, brand_id INTEGER, creator_id INTEGER, fee_aed INTEGER);
+    CREATE INDEX sp_creator ON sponsorships(creator_id);`);
+  db.bulkLoad('creators',D.creators.map(c=>({id:cid(c.id),handle:c.handle,platform:c.platform,niche:c.niche,country:c.country,followers:c.followers,engagement:c.er})));
+  db.bulkLoad('brands',D.brands.map(b=>({id:cid(b.id),name:b.name,industry:b.industry})));
+  db.bulkLoad('sponsorships',D.sponsorships.map(s=>({id:s.id,brand_id:cid(s.brand),creator_id:cid(s.creator),fee_aed:s.fee})));
+  const Q=[
+`SELECT b.name, COUNT(*) AS creators_paid,
+       SUM(s.fee_aed) AS spent_aed
+FROM sponsorships s
+JOIN brands b ON b.id = s.brand_id
+GROUP BY b.name
+ORDER BY creators_paid DESC
+LIMIT 8;`,
+`SELECT handle, niche, followers, engagement
+FROM creators c
+WHERE followers >= 100000 AND engagement >= 2
+  AND NOT EXISTS (SELECT 1 FROM sponsorships s
+                  WHERE s.creator_id = c.id)
+ORDER BY engagement DESC
+LIMIT 8;`,
+`SELECT platform, COUNT(*) AS creators,
+       ROUND(AVG(engagement), 2) AS avg_engagement
+FROM creators
+GROUP BY platform
+ORDER BY avg_engagement DESC;`];
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const KW=/\b(SELECT|FROM|WHERE|GROUP|BY|ORDER|DESC|LIMIT|JOIN|ON|AS|AND|NOT|EXISTS)\b/g;
+  const hl=s=>esc(s).replace(/(\b\d+\b)/g,'<span class="n">$1</span>').replace(KW,'<span class="k">$1</span>').replace(/\b(COUNT|SUM|AVG|ROUND)\b/g,'<span class="f">$1</span>');
+  const cell=v=>typeof v==='number'?`<td class="num">${Number.isInteger(v)?v.toLocaleString('en-US'):v.toFixed(2)}</td>`:`<td>${esc(v)}</td>`;
+  function run(i){
+    document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q==i));
+    document.getElementById('q').innerHTML=hl(Q[i]);
+    const t=performance.now();const r=db.exec(Q[i])[0];const ms=performance.now()-t;
+    document.getElementById('res').innerHTML=`<table><thead><tr>${r.columns.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
+    document.getElementById('stat').textContent=`${r.rows.length} rows from ${D.creators.length.toLocaleString('en-US')} creators and ${D.sponsorships.length.toLocaleString('en-US')} sponsorships in ${ms.toFixed(1)} ms`;
+  }
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>run(+b.dataset.q));
+  run(0);
+})();
 </script>
 </body>
 </html>

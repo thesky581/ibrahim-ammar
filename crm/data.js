@@ -28,6 +28,9 @@ for(let i=0;i<5712;i++){
   });
 }
 
+// handles are unique on every platform, so number any repeats
+const seen={};creators.forEach(c=>{if(seen[c.handle]){let k=2;while(seen[c.handle+k])k++;c.handle+=k}seen[c.handle]=1});
+
 const B1=['Saf','Najm','Dar','Bahr','Rimal','Qamar','Sahab','Nakhla','Lulu','Murjan','Wadi','Jazeera','Falak','Sidra','Burj','Ghaf','Areej','Zahra','Thuraya','Oud'];
 const B2=['Foods','Labs','Studio','Trading','Cosmetics','Motors','Fitness Club','Electronics','Travel','Boutique','Coffee','Bank','Games','Perfumes','Kids','Home'];
 const B2N={Foods:'Food',Labs:'Tech',Studio:'Fashion',Trading:'Family',Cosmetics:'Beauty',Motors:'Cars','Fitness Club':'Fitness',Electronics:'Tech',Travel:'Travel',Boutique:'Fashion',Coffee:'Food',Bank:'Finance',Games:'Gaming',Perfumes:'Beauty',Kids:'Family',Home:'Family'};
@@ -38,6 +41,21 @@ while(brands.length<964){
   brands.push({id:'B'+String(brands.length+1).padStart(3,'0'),name,industry:B2N[b],country:weighted(COUNTRY),
     budget:weighted([['Under 10k AED',35],['10k to 50k AED',40],['50k+ AED',25]]),
     contact:pick(['Marketing manager','Brand manager','Founder','Social media lead','PR agency'])});
+}
+
+// sponsorships: which brands already pay which creators (the "sponsor mining" data)
+const byNiche={};creators.forEach(c=>{(byNiche[c.niche]=byNiche[c.niche]||[]).push(c)});
+const sponsorships=[];
+const active=brands.filter(()=>r()<.16);
+for(const b of active){
+  const count=Math.max(1,Math.round(Math.exp(r()*3.1)));           // a few brands sponsor many creators
+  for(let k=0;k<count;k++){
+    const pool=r()<.78?byNiche[b.industry]:creators;
+    let c=pool[Math.floor(r()*pool.length)];
+    for(let t=0;t<4&&(c.followers<20000||c.followers>2500000);t++)c=pool[Math.floor(r()*pool.length)];
+    const d=new Date('2026-01-05');d.setDate(d.getDate()+Math.floor(r()*335));
+    sponsorships.push({id:sponsorships.length+1,brand:b.id,creator:c.id,date:d.toISOString().slice(0,10),fee:Math.round(c.rate*(.8+r()*.6)/50)*50});
+  }
 }
 
 const STAGES=['Screened','Contacted','Replied','Negotiating','Signed','Lost'];
@@ -55,5 +73,5 @@ for(const[stage,count]of plan)for(let k=0;k<count;k++){
     channel:pick(CHANNEL),touched:d.toISOString().slice(0,10),
     value:isBrand?Math.round((2+r()*28))*1000:0,notes:[]});
 }
-global.CRMData={creators,brands,deals,STAGES,NICHE,COUNTRY:COUNTRY.map(c=>c[0]),PLATFORM:PLATFORM.map(p=>p[0]),today};
+global.CRMData={creators,brands,deals,sponsorships,STAGES,NICHE,COUNTRY:COUNTRY.map(c=>c[0]),PLATFORM:PLATFORM.map(p=>p[0]),today};
 })(window);

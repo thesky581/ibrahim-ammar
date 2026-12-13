@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sijill — a SQL database engine written from scratch</title>
+<meta name="description" content="A relational database engine built from scratch in JavaScript: SQL parser, query planner with indexes and hash joins, transactions. Query an influencer-marketing dataset in your browser.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="sql.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="./" aria-current="page">SQL engine</a><a href="../crm/">CRM</a><a href="../chess/">Chess</a><a href="../falaj/">Falaj</a><a href="../xo/">XO</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1>Sijill</h1>
+      <p>A relational database engine I wrote from scratch. It reads your SQL, plans how to run it, and runs it, all inside this page. No database library is used.</p>
+    </div>
+    <ul class="facts" aria-label="What the engine does">
+      <li><b>Parser</b> for SELECT, joins, subqueries, GROUP BY, INSERT, UPDATE, DELETE, CREATE</li>
+      <li><b>Planner</b> that uses indexes, hash joins and filter pushdown</li>
+      <li><b>Transactions</b> with BEGIN, COMMIT and ROLLBACK</li>
+      <li><a href="tests.html"><b id="testCount">71 automated tests</b></a>, all passing</li>
+    </ul>
+  </section>
+
+  <div class="ide">
+    <aside class="glass schema" aria-labelledby="schemaTitle">
+      <h2 id="schemaTitle">Tables</h2>
+      <p class="hint">Click a table to look inside.</p>
+      <div id="schema"></div>
+    </aside>
+
+    <div class="work">
+      <section class="glass editor-card" aria-label="Query editor">
+        <div class="toolbar">
+          <button class="btn" id="run" aria-keyshortcuts="Control+Enter">Run query</button>
+          <button class="btn ghost" id="explain">Show the plan</button>
+          <label class="sr" for="examples">Example queries</label>
+          <select id="examples" class="select"><option value="">Try an example…</option></select>
+          <span class="spacer"></span>
+          <span id="txn" class="badge amber" hidden>Transaction open</span>
+          <button class="btn ghost small" id="reset">Reset database</button>
+        </div>
+        <div class="editor">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL query"></textarea>
+        </div>
+        <p class="keys">Ctrl + Enter runs the query. Select part of it to run only that part.</p>
+      </section>
+
+      <section class="glass out" aria-label="Output">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-res" aria-selected="true" aria-controls="pane-res">Results</button>
+          <button role="tab" id="tab-plan" aria-selected="false" aria-controls="pane-plan">Query plan</button>
+          <button role="tab" id="tab-hist" aria-selected="false" aria-controls="pane-hist">History</button>
+          <span class="status" id="status" aria-live="polite"></span>
+        </div>
+        <div role="tabpanel" id="pane-res" aria-labelledby="tab-res"></div>
+        <div role="tabpanel" id="pane-plan" aria-labelledby="tab-plan" hidden></div>
+        <div role="tabpanel" id="pane-hist" aria-labelledby="tab-hist" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="../crm/data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

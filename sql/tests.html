@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sijill engine tests</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;color:#14281D;background:#F3F9EE}
+h1{margin:0 0 6px}
+#sum{font-size:20px;font-weight:700;margin:6px 0 18px}
+.pass{color:#1F7A35}.fail{color:#B4443B}
+li{margin:3px 0;font-size:14px}
+code{background:#fff;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Sijill engine tests</h1>
+<p>Each test runs SQL against a fresh database and checks the exact result.</p>
+<div id="sum"></div>
+<ol id="list"></ol>
+<script src="engine.js"></script>
+<script>
+const T=[];
+const test=(name,fn)=>T.push({name,fn});
+function fresh(){
+  const db=new Sijill.Database();
+  db.exec(`CREATE TABLE emp (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept_id INTEGER, salary REAL, active BOOLEAN DEFAULT TRUE);
+  CREATE TABLE dept (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+  INSERT INTO dept VALUES (1,'Sales'),(2,'Tech'),(3,'Legal');
+  INSERT INTO emp (id,name,dept_id,salary) VALUES (1,'Noor',1,9000),(2,'Omar',2,12000),(3,'Sara',2,15000),(4,'Ali',NULL,7000),(5,'Huda',1,11000);`);
+  return db;
+}
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function expect(db,q,rows){const got=db.query(q);if(!eq(got,rows))throw new Error(`got ${JSON.stringify(got)}, expected ${JSON.stringify(rows)}`)}
+function expectErr(db,q,part){try{db.exec(q)}catch(e){if(!(e instanceof Sijill.SQLError))throw new Error('wrong error type: '+e);if(part&&!e.message.toLowerCase().includes(part.toLowerCase()))throw new Error(`message "${e.message}" lacks "${part}"`);return}throw new Error('expected an error')}
+
+test('select constant without FROM',()=>expect(fresh(),'SELECT 1+2*3, \'a\'||\'b\'',[[7,'ab']]));
+test('operator precedence and parentheses',()=>expect(fresh(),'SELECT (1+2)*3, 10-4-3, 2*3%4',[[9,3,2]]));
+test('select star in insert order',()=>expect(fresh(),'SELECT * FROM dept',[[1,'Sales'],[2,'Tech'],[3,'Legal']]));
+test('where with AND / OR',()=>expect(fresh(),'SELECT name FROM emp WHERE dept_id=2 OR salary<8000 ORDER BY id',[['Omar'],['Sara'],['Ali']]));
+test('NULL comparisons are unknown',()=>expect(fresh(),'SELECT COUNT(*) FROM emp WHERE dept_id = NULL',[[0]]));
+test('IS NULL / IS NOT NULL',()=>expect(fresh(),'SELECT name FROM emp WHERE dept_id IS NULL',[['Ali']]));
+test('three-valued NOT IN with NULL',()=>expect(fresh(),'SELECT COUNT(*) FROM emp WHERE 5 NOT IN (1, NULL)',[[0]]));
+test('IN list',()=>expect(fresh(),"SELECT name FROM emp WHERE name IN ('Sara','Ali') ORDER BY name",[['Ali'],['Sara']]));
+test('BETWEEN inclusive',()=>expect(fresh(),'SELECT COUNT(*) FROM emp WHERE salary BETWEEN 9000 AND 12000',[[3]]));
+test('LIKE is case-insensitive with % and _',()=>expect(fresh(),"SELECT name FROM emp WHERE name LIKE 's_r%'",[['Sara']]));
+test('ORDER BY DESC then name',()=>expect(fresh(),'SELECT name FROM emp ORDER BY dept_id DESC, name',[['Omar'],['Sara'],['Huda'],['Noor'],['Ali']]));
+test('NULLs sort first ascending',()=>expect(fresh(),'SELECT name FROM emp ORDER BY dept_id LIMIT 1',[['Ali']]));
+test('ORDER BY alias and position',()=>{const db=fresh();expect(db,'SELECT name, salary*2 AS dbl FROM emp ORDER BY dbl DESC LIMIT 1',[['Sara',30000]]);expect(db,'SELECT name, salary FROM emp ORDER BY 2 LIMIT 1',[['Ali',7000]])});
+test('LIMIT and OFFSET',()=>expect(fresh(),'SELECT id FROM emp ORDER BY id LIMIT 2 OFFSET 2',[[3],[4]]));
+test('DISTINCT',()=>expect(fresh(),'SELECT DISTINCT dept_id FROM emp ORDER BY 1',[[null],[1],[2]]));
+test('COUNT(*) vs COUNT(col)',()=>expect(fresh(),'SELECT COUNT(*), COUNT(dept_id), COUNT(DISTINCT dept_id) FROM emp',[[5,4,2]]));
+test('SUM, AVG, MIN, MAX',()=>expect(fresh(),'SELECT SUM(salary), AVG(salary), MIN(name), MAX(salary) FROM emp',[[54000,10800,'Ali',15000]]));
+test('aggregate over empty table returns one row',()=>expect(fresh(),'SELECT COUNT(*), SUM(salary) FROM emp WHERE id > 99',[[0,null]]));
+test('GROUP BY with HAVING',()=>expect(fresh(),'SELECT dept_id, COUNT(*) AS n FROM emp GROUP BY dept_id HAVING COUNT(*) > 1 ORDER BY dept_id',[[1,2],[2,2]]));
+test('GROUP BY alias',()=>expect(fresh(),"SELECT CASE WHEN salary >= 11000 THEN 'high' ELSE 'low' END AS band, COUNT(*) FROM emp GROUP BY band ORDER BY band",[['high',3],['low',2]]));
+test('ORDER BY an aggregate not in SELECT',()=>expect(fresh(),'SELECT dept_id FROM emp WHERE dept_id IS NOT NULL GROUP BY dept_id ORDER BY SUM(salary) DESC',[[2],[1]]));
+test('inner join',()=>expect(fresh(),'SELECT e.name, d.name FROM emp e JOIN dept d ON e.dept_id = d.id ORDER BY e.id',[['Noor','Sales'],['Omar','Tech'],['Sara','Tech'],['Huda','Sales']]));
+test('left join keeps unmatched rows',()=>expect(fresh(),'SELECT d.name, COUNT(e.id) FROM dept d LEFT JOIN emp e ON e.dept_id = d.id GROUP BY d.name ORDER BY d.name',[['Legal',0],['Sales',2],['Tech',2]]));
+test('join with extra ON condition',()=>expect(fresh(),'SELECT e.name FROM emp e JOIN dept d ON d.id = e.dept_id AND e.salary > 10000 ORDER BY e.name',[['Huda'],['Omar'],['Sara']]));
+test('cross join via comma',()=>expect(fresh(),'SELECT COUNT(*) FROM emp, dept',[[15]]));
+test('self join',()=>expect(fresh(),'SELECT a.name, b.name FROM emp a JOIN emp b ON a.dept_id = b.dept_id AND a.id < b.id ORDER BY a.id',[['Noor','Huda'],['Omar','Sara']]));
+test('hash join is chosen for equality',()=>{const r=fresh().exec('EXPLAIN SELECT * FROM emp e JOIN dept d ON e.dept_id = d.id')[0];if(r.plan.op!=='Project'||r.plan.children[0].op!=='Hash join')throw new Error(r.plan.children[0].op)});
+test('nested loop for non-equality join',()=>{const r=fresh().exec('EXPLAIN SELECT * FROM emp a JOIN emp b ON a.salary < b.salary')[0];if(r.plan.children[0].op!=='Nested loop join')throw new Error(r.plan.children[0].op);if(r.rows.length!==10)throw new Error(r.rows.length)});
+test('scalar subquery',()=>expect(fresh(),'SELECT name FROM emp WHERE salary = (SELECT MAX(salary) FROM emp)',[['Sara']]));
+test('IN subquery',()=>expect(fresh(),"SELECT name FROM emp WHERE dept_id IN (SELECT id FROM dept WHERE name = 'Tech') ORDER BY name",[['Omar'],['Sara']]));
+test('correlated subquery',()=>expect(fresh(),'SELECT e.name FROM emp e WHERE e.salary > (SELECT AVG(x.salary) FROM emp x WHERE x.dept_id = e.dept_id) ORDER BY e.name',[['Huda'],['Sara']]));
+test('EXISTS / NOT EXISTS',()=>expect(fresh(),'SELECT name FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.dept_id = d.id)',[['Legal']]));
+test('derived table in FROM',()=>expect(fresh(),'SELECT t.n FROM (SELECT dept_id, COUNT(*) AS n FROM emp GROUP BY dept_id) t WHERE t.dept_id = 2',[[2]]));
+test('subquery returning two rows as a value is an error',()=>expectErr(fresh(),'SELECT (SELECT id FROM dept)','more than one row'));
+test('CASE with base value',()=>expect(fresh(),"SELECT CASE dept_id WHEN 1 THEN 'S' WHEN 2 THEN 'T' ELSE '?' END FROM emp ORDER BY id",[['S'],['T'],['T'],['?'],['S']]));
+test('string functions',()=>expect(fresh(),"SELECT UPPER('ab'), LOWER('AB'), LENGTH('hello'), SUBSTR('abcdef',2,3), REPLACE('a-b','-','+'), TRIM('  x '), INSTR('hello','l')",[['AB','ab',5,'bcd','a+b','x',3]]));
+test('number functions and COALESCE',()=>expect(fresh(),'SELECT ROUND(2.567,2), ABS(-3), COALESCE(NULL,NULL,4), NULLIF(5,5), IFNULL(NULL,1)',[[2.57,3,4,null,1]]));
+test('CAST',()=>expect(fresh(),"SELECT CAST('42' AS INTEGER) + 1, CAST(3.9 AS INTEGER), CAST(7 AS TEXT) || 'x', CAST('abc' AS INTEGER)",[[43,3,'7x',null]]));
+test('division by zero gives NULL',()=>expect(fresh(),'SELECT 5/0, 5%0',[[null,null]]));
+test('text and numbers compare numerically',()=>expect(fresh(),"SELECT '10' > 9, '10' > '9'",[[true,false]]));
+test('UPDATE changes only matching rows',()=>{const db=fresh();const r=db.exec('UPDATE emp SET salary = salary + 1000 WHERE dept_id = 1')[0];if(r.changes!==2)throw new Error(r.changes);expect(db,'SELECT salary FROM emp WHERE dept_id = 1 ORDER BY id',[[10000],[12000]])});
+test('DELETE',()=>{const db=fresh();db.exec('DELETE FROM emp WHERE salary < 10000');expect(db,'SELECT COUNT(*) FROM emp',[[3]])});
+test('INSERT ... SELECT',()=>{const db=fresh();db.exec("CREATE TABLE rich (name TEXT); INSERT INTO rich SELECT name FROM emp WHERE salary > 11000");expect(db,'SELECT name FROM rich ORDER BY name',[['Omar'],['Sara']])});
+test('INTEGER PRIMARY KEY auto-numbers',()=>{const db=fresh();db.exec("INSERT INTO dept (name) VALUES ('Ops')");expect(db,"SELECT id FROM dept WHERE name = 'Ops'",[[4]])});
+test('DEFAULT values',()=>expect(fresh(),'SELECT COUNT(*) FROM emp WHERE active = TRUE',[[5]]));
+test('PRIMARY KEY rejects duplicates and leaves table unchanged',()=>{const db=fresh();expectErr(db,"INSERT INTO dept VALUES (9,'X'),(1,'Y')",'unique');expect(db,'SELECT COUNT(*) FROM dept',[[3]])});
+test('UNIQUE enforced on UPDATE with full rollback',()=>{const db=fresh();expectErr(db,"UPDATE dept SET name = 'Sales'",'unique');expect(db,'SELECT name FROM dept ORDER BY id',[['Sales'],['Tech'],['Legal']])});
+test('NOT NULL enforced',()=>expectErr(fresh(),'INSERT INTO emp (id) VALUES (10)','cannot be NULL'));
+test('type checking on insert',()=>expectErr(fresh(),"INSERT INTO emp (name, salary) VALUES ('X','lots')",'holds numbers'));
+test('numeric text is converted on insert',()=>{const db=fresh();db.exec("INSERT INTO emp (name, salary) VALUES ('Zed','500')");expect(db,"SELECT salary + 1 FROM emp WHERE name='Zed'",[[501]])});
+test('CREATE INDEX turns a scan into an index lookup',()=>{const db=fresh();let p=db.exec('EXPLAIN SELECT * FROM emp WHERE dept_id = 2')[0].plan;while(p.children.length)p=p.children[0];if(p.op!=='Full table scan')throw new Error(p.op);db.exec('CREATE INDEX emp_dept ON emp(dept_id)');p=db.exec('EXPLAIN SELECT * FROM emp WHERE dept_id = 2')[0].plan;while(p.children.length)p=p.children[0];if(p.op!=='Index lookup'||p.rows!==2)throw new Error(p.op+' '+p.rows)});
+test('index stays correct after UPDATE and DELETE',()=>{const db=fresh();db.exec('CREATE INDEX emp_dept ON emp(dept_id); UPDATE emp SET dept_id = 3 WHERE id = 2; DELETE FROM emp WHERE id = 3');expect(db,'SELECT name FROM emp WHERE dept_id = 2',[]);expect(db,'SELECT name FROM emp WHERE dept_id = 3',[['Omar']])});
+test('predicate pushdown filters at the scan',()=>{const p=fresh().exec("EXPLAIN SELECT * FROM emp e JOIN dept d ON e.dept_id = d.id WHERE d.name = 'Tech'")[0].plan;const join=p.children[0];if(join.children[1].rows!==1)throw new Error('dept scan returned '+join.children[1].rows)});
+test('UNIQUE column gets an automatic index',()=>{let p=fresh().exec("EXPLAIN SELECT * FROM dept WHERE name = 'Tech'")[0].plan;while(p.children.length)p=p.children[0];if(p.op!=='Index lookup')throw new Error(p.op)});
+test('transaction ROLLBACK restores everything',()=>{const db=fresh();db.exec("BEGIN; DELETE FROM emp; INSERT INTO dept VALUES (7,'Temp'); CREATE TABLE tmp (x INTEGER); ROLLBACK");expect(db,'SELECT COUNT(*) FROM emp',[[5]]);expect(db,'SELECT COUNT(*) FROM dept',[[3]]);expectErr(db,'SELECT * FROM tmp','No table')});
+test('transaction COMMIT keeps changes',()=>{const db=fresh();db.exec("BEGIN; DELETE FROM emp WHERE id = 1; COMMIT");expect(db,'SELECT COUNT(*) FROM emp',[[4]])});
+test('statement log replays to the same state',()=>{const db=fresh();db.exec("UPDATE emp SET salary = 1 WHERE id = 1; BEGIN; DELETE FROM emp; ROLLBACK");const copy=new Sijill.Database();for(const s of db.log)copy.exec(s);expect(copy,'SELECT id, salary FROM emp ORDER BY id LIMIT 2',[[1,1],[2,12000]])});
+test('ambiguous column is reported',()=>expectErr(fresh(),'SELECT name FROM emp JOIN dept ON emp.dept_id = dept.id','more than one table'));
+test('unknown column suggests a fix',()=>expectErr(fresh(),'SELECT salery FROM emp','Did you mean salary'));
+test('unknown table suggests a fix',()=>expectErr(fresh(),'SELECT * FROM depts','Did you mean dept'));
+test('aggregate in WHERE is rejected',()=>expectErr(fresh(),'SELECT * FROM emp WHERE COUNT(*) > 1','HAVING'));
+test('syntax error names the problem',()=>expectErr(fresh(),'SELECT name FORM emp','but found'));
+test('unterminated string',()=>expectErr(fresh(),"SELECT 'abc",'closing quote'));
+test('comments are ignored',()=>expect(fresh(),'SELECT 1 -- first\n/* block */ + 1',[[2]]));
+test('quoted identifiers',()=>{const db=fresh();db.exec('CREATE TABLE "order" ("from" TEXT); INSERT INTO "order" VALUES (\'x\')');expect(db,'SELECT "from" FROM "order"',[['x']])});
+test('escaped quote in string',()=>expect(fresh(),"SELECT 'it''s'",[["it's"]]));
+test('multiple statements return one result each',()=>{const r=fresh().exec('SELECT 1; SELECT 2; SELECT 3');if(r.length!==3||r[2].rows[0][0]!==3)throw new Error('bad')});
+test('DROP TABLE IF EXISTS',()=>{const db=fresh();db.exec('DROP TABLE IF EXISTS nope; DROP TABLE dept');expectErr(db,'SELECT * FROM dept','No table')});
+test('correlated subquery uses an index with the outer value',()=>{const db=fresh();db.exec('CREATE INDEX emp_dept ON emp(dept_id)');expect(db,'SELECT d.name FROM dept d WHERE EXISTS (SELECT 1 FROM emp e WHERE e.dept_id = d.id AND e.salary > 11000) ORDER BY d.name',[['Tech']]);const p=db.exec('EXPLAIN SELECT * FROM emp e WHERE e.dept_id = 2')[0].plan;let n=p;while(n.children.length)n=n.children[0];if(n.op!=='Index lookup')throw new Error(n.op)});
+test('cached correlated subquery gives the same answers as uncached',()=>{const db=fresh();expect(db,'SELECT e.name, (SELECT COUNT(*) FROM emp x WHERE x.dept_id = e.dept_id) FROM emp e ORDER BY e.id',[['Noor',2],['Omar',2],['Sara',2],['Ali',0],['Huda',2]])});
+test('10,000-row join and group finishes quickly',()=>{const db=new Sijill.Database();db.exec('CREATE TABLE a (id INTEGER PRIMARY KEY, g INTEGER); CREATE TABLE b (id INTEGER PRIMARY KEY, a_id INTEGER)');db.bulkLoad('a',Array.from({length:10000},(_,i)=>({id:i+1,g:i%10})));db.bulkLoad('b',Array.from({length:10000},(_,i)=>({id:i+1,a_id:(i*7)%10000+1})));const t=performance.now();expect(db,'SELECT a.g, COUNT(*) FROM a JOIN b ON b.a_id = a.id GROUP BY a.g ORDER BY a.g LIMIT 2',[[0,1000],[1,1000]]);const ms=performance.now()-t;if(ms>800)throw new Error(Math.round(ms)+'ms')});
+
+let pass=0;const list=document.getElementById('list');
+for(const t of T){const li=document.createElement('li');try{t.fn();pass++;li.className='pass';li.textContent='Passed: '+t.name}catch(e){li.className='fail';li.textContent='Failed: '+t.name+'. '+e.message}list.appendChild(li)}
+document.getElementById('sum').innerHTML=`<span class="${pass===T.length?'pass':'fail'}">${pass} of ${T.length} tests passed</span>`;
+window.TEST_RESULT={pass,total:T.length};
+</script>
+</body>
+</html>
