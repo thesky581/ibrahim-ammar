@@ -4,6 +4,7 @@ Live site: https://ibrahim-ammar.vercel.app/ (also mirrored at https://thesky581
 
 - `masar/` — Masar, a graduation planner: mark the courses you've passed and it plans every semester to graduation, proves when no faster plan exists, and shows which failed course would delay you. It reads a student's own study plan and transcript (pasted text or PDF) and builds a clash-free timetable for next semester. `masar/tests.html` checks it against an exact search on 500 random degrees.
 - `marsad/` — Marsad, self-service analytics: load a CSV (or the generated café sample), get automatic findings and build charts from a plain-English sentence. Every chart is a SQL query run on Sijill.
+- `expiry/` — Expiry Keeper, a renewal tracker for family documents in the UAE: status by date, checklists, warnings when one document blocks another, and .ics calendar reminders. `expiry/tests.html` has 12 checks.
 - `himma/` — Himma, an automated Instagram content pipeline (code in thesky581/himma-posts): Python makes the Reels, GitHub Actions schedules them, Telegram delivers them for a final check.
 - `tabur/` — Tabur, a staffing simulator for service centres: discrete-event simulation of a full day plus an optimiser for the smallest team that meets a waiting target. `tabur/tests.html` checks it against queueing-theory formulas.
 - `sql/` — Sijill, a relational database engine written from scratch: SQL parser, query planner (indexes, hash joins, filter pushdown, cached correlated subqueries), transactions. `sql/tests.html` runs 73 automated tests.

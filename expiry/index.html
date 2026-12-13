@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expiry Keeper — every renewal date in one place</title>
+<meta name="description" content="Keep your family's Emirates IDs, visas, passports, licences, car registration and insurance dates in one place, see what to renew next, and add reminders to your phone's calendar.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="expiry.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Projects"><a href="../masar/">Masar</a><a href="../marsad/">Marsad</a><a href="../tabur/">Tabur</a><a href="../sql/">SQL engine</a><a href="../crm/">CRM</a><a href="../himma/">Himma</a><a href="./" aria-current="page">Expiry Keeper</a><a href="../chess/">Chess</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Expiry Keeper</h1>
+      <p class="lede">Every renewal date for your family in one place: Emirates IDs, visas, passports, licences, car registration and insurance. See what needs renewing next, what to bring, and get reminders on your phone.</p>
+      <p class="private">Your dates stay on this device. Nothing is uploaded, and there is no account.</p>
+    </div>
+    <div class="next" id="next" aria-live="polite"></div>
+  </section>
+
+  <div class="example" id="example" hidden>
+    <p><b>These are made-up examples</b> so you can see how it works.</p>
+    <button class="btn sm" id="startEmpty">Clear them and add my own</button>
+  </div>
+
+  <section class="counts" id="counts" aria-label="How many documents need attention"></section>
+
+  <div class="layout">
+    <section class="list-col" aria-labelledby="listTitle">
+      <div class="list-head">
+        <h2 id="listTitle">Your documents</h2>
+        <button class="btn sm jump" id="jumpAdd" type="button">Add a document</button>
+        <div class="seg" role="group" aria-label="Arrange by">
+          <button id="byDate" aria-pressed="true">By date</button>
+          <button id="byPerson" aria-pressed="false">By person</button>
+        </div>
+      </div>
+      <div id="warnings"></div>
+      <div id="list"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="addTitle">
+        <h2 id="addTitle">Add a document</h2>
+        <form id="addForm" novalidate>
+          <label>Whose is it?
+            <input id="fPerson" list="people" autocomplete="off" placeholder="For example: Me, Sara, Dad" maxlength="40" required>
+            <datalist id="people"></datalist>
+          </label>
+          <label>Document
+            <select id="fType"></select>
+          </label>
+          <label id="fLabelWrap" hidden>What is it?
+            <input id="fLabel" maxlength="60" placeholder="For example: Gym membership">
+          </label>
+          <label>Expires on
+            <input id="fDate" type="date" required>
+          </label>
+          <label>Remind me
+            <span class="inline"><input id="fRemind" type="number" min="0" max="365" inputmode="numeric"> days before</span>
+          </label>
+          <label>Note <span class="opt">(optional)</span>
+            <input id="fNote" maxlength="300" placeholder="For example: card number ends 4417">
+          </label>
+          <p class="form-msg" id="formMsg" role="alert"></p>
+          <div class="form-actions"><button class="btn" type="submit" id="fSave">Add</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancel</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="remTitle">
+        <h2 id="remTitle">Get reminders on your phone</h2>
+        <p>Download one file and open it on your phone. Every date goes into your own calendar, with an alert when it's time to start and another a week before.</p>
+        <button class="btn" id="dlIcs">Add all to my calendar</button>
+        <details class="how">
+          <summary>How to open it on my phone</summary>
+          <p><b>iPhone:</b> open this page in Safari, press the button, then tap "Add All".</p>
+          <p><b>Android:</b> press the button, open the downloaded file, and choose Google Calendar.</p>
+          <p><b>Computer:</b> double-click the file to add it to Outlook or Calendar.</p>
+          <p>When you add or change a date, download the file again.</p>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="bkTitle">
+        <h2 id="bkTitle">Keep a backup</h2>
+        <p>Save your list as a file, so you can move it to another phone or computer.</p>
+        <div class="form-actions">
+          <button class="btn ghost" id="dlBackup">Save a backup</button>
+          <label class="btn ghost file-btn">Restore a backup<input type="file" id="restore" accept=".json,application/json"></label>
+        </div>
+        <p class="form-msg" id="bkMsg" role="status"></p>
+      </section>
+    </aside>
+  </div>
+
+  <p class="foot-note">The renewal checklists are general guidance, not official advice: check the official service for the exact steps and fees. <a href="tests.html">See the automated checks</a>.</p>
+</main>
+
+<script src="keeper.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expiry Keeper checks</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="expiry.css">
+<style>
+.tests{max-width:860px;margin:0 auto;padding:40px 20px 60px}
+.tests h1{font-size:36px;font-weight:800;letter-spacing:-.02em}
+.tests>p{color:var(--ink-2)}
+#sum{font-size:20px;font-weight:800;margin:18px 0}
+#out{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#out li{background:#fff;border:1px solid var(--line);border-left:5px solid var(--fine);border-radius:10px;padding:10px 14px;font-size:15px}
+#out li.bad{border-left-color:var(--over)}
+#out li b{color:var(--fine)}#out li.bad b{color:var(--over)}
+#out small{display:block;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<main class="tests">
+  <h1>Expiry Keeper checks</h1>
+  <p>Each check runs the real code in <code>keeper.js</code> in your browser. Dates are the easiest thing to get subtly wrong, so most checks are about them. <a href="./">Back to Expiry Keeper</a></p>
+  <p id="sum">Running…</p>
+  <ul id="out"></ul>
+</main>
+<script src="keeper.js"></script>
+<script>
+const K = window.Keeper; let pass = 0, fail = 0;
+function check(name, fn) {
+  let r; try { r = fn(); } catch (e) { r = { ok: false, note: 'crashed: ' + e.message }; }
+  if (typeof r === 'boolean') r = { ok: r };
+  r.ok ? pass++ : fail++;
+  const li = document.createElement('li'); if (!r.ok) li.className = 'bad';
+  li.innerHTML = `<b>${r.ok ? 'Passed' : 'Failed'}:</b> ${name}${r.note ? `<small>${r.note}</small>` : ''}`;
+  document.getElementById('out').appendChild(li);
+}
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const doc = (o) => K.clean(Object.assign({ person: 'Me', type: 'eid' }, o));
+
+check('counts days across month ends, leap years and the end of the year', () => {
+  const cases = [['2028-02-28', '2028-03-01', 2], ['2027-02-28', '2027-03-01', 1], ['2026-12-31', '2027-01-01', 1], ['2026-03-01', '2027-03-01', 365], ['2028-01-01', '2029-01-01', 366], ['2027-03-27', '2027-03-29', 2]];
+  const bad = cases.filter(([a, b, n]) => K.daysBetween(a, b) !== n);
+  return { ok: !bad.length, note: bad.length ? 'wrong: ' + bad.map(c => c.join(' → ')).join(', ') : cases.map(c => `${c[0]} to ${c[1]} = ${c[2]}`).slice(0, 3).join('; ') };
+});
+check('adding a month never jumps past the end of the month', () => {
+  const cases = [['2027-01-31', 1, '2027-02-28'], ['2028-01-31', 1, '2028-02-29'], ['2028-02-29', 12, '2029-02-28'], ['2026-12-15', 1, '2027-01-15'], ['2027-03-31', -1, '2027-02-28'], ['2027-05-31', 13, '2028-06-30']];
+  const bad = cases.filter(([s, n, w]) => K.addMonths(s, n) !== w);
+  return { ok: !bad.length, note: bad.map(c => `${c[0]} + ${c[1]} gave ${K.addMonths(c[0], c[1])}`).join(', ') || '31 Jan + 1 month = 28 Feb (29 in a leap year)' };
+});
+check('rejects dates that do not exist', () => {
+  const no = ['2027-02-29', '2027-02-30', '2027-13-01', '2027-00-10', '2027-4-1', 'tomorrow', ''], yes = ['2028-02-29', '2027-12-31'];
+  return { ok: no.every(s => !K.isDate(s)) && yes.every(K.isDate), note: '29 Feb 2027 refused, 29 Feb 2028 accepted' };
+});
+check('20,000 random dates: going forward n days and counting back gives n', () => {
+  let bad = 0; const start = K.daysBetween('1970-01-01', '2020-01-01');
+  for (let i = 0; i < 20000; i++) {
+    const a = K.addDays('1970-01-01', start + Math.floor(Math.random() * 20000)), n = Math.floor(Math.random() * 4000) - 2000;
+    if (K.daysBetween(a, K.addDays(a, n)) !== n || !K.isDate(K.addDays(a, n))) bad++;
+  }
+  return { ok: bad === 0, note: `${bad} mismatches` };
+});
+check('status changes on exactly the right day', () => {
+  const t = '2027-01-10', lv = left => K.status(doc({ expires: K.addDays(t, left), remind: 30 }), t).level;
+  const want = { '-1': 'overdue', 0: 'now', 30: 'now', 31: 'soon', 60: 'soon', 61: 'fine' };
+  const bad = Object.entries(want).filter(([l, w]) => lv(+l) !== w);
+  return { ok: !bad.length, note: bad.length ? bad.map(([l]) => `${l} days left gave ${lv(+l)}`).join(', ') : 'with a 30-day reminder: 31 days left = coming up, 30 = start now, -1 = expired' };
+});
+check('each document type has its own reminder, and a custom one wins', () => {
+  const t = '2027-01-10', p = doc({ type: 'passport', expires: K.addDays(t, 150) }), p2 = doc({ type: 'passport', expires: K.addDays(t, 150), remind: 10 });
+  return { ok: K.status(p, t).level === 'now' && K.status(p2, t).level === 'fine' && K.status(p, t).startOn === K.addDays(t, -30), note: 'a passport 150 days out is "start now" (6-month rule); with a 10-day reminder it is "fine"' };
+});
+check('the most urgent document comes first', () => {
+  const t = '2027-01-10';
+  const docs = [doc({ person: 'A', expires: K.addDays(t, 300) }), doc({ person: 'B', expires: K.addDays(t, -2) }), doc({ person: 'C', expires: K.addDays(t, 5) }), doc({ person: 'D', expires: K.addDays(t, 45) })];
+  return eq(K.sortDocs(docs, t).map(r => r.doc.person), ['B', 'C', 'D', 'A']);
+});
+check('says how long is left in plain words', () => {
+  const cases = [[0, 'today'], [1, 'tomorrow'], [-1, 'yesterday'], [12, 'in 12 days'], [-5, '5 days ago'], [61, 'in 2 months'], [400, 'in 1 year and 1 month'], [730, 'in 2 years']];
+  const bad = cases.filter(([n, w]) => K.inWords(n) !== w);
+  return { ok: !bad.length, note: bad.map(([n]) => `${n} gave "${K.inWords(n)}"`).join(', ') || cases.map(c => `"${c[1]}"`).join(', ') };
+});
+check('spots documents that depend on each other', () => {
+  const t = '2027-01-10';
+  const car = [doc({ type: 'mulkiya', expires: K.addDays(t, 40) }), doc({ type: 'carins', expires: K.addDays(t, 20) })];
+  const visa = [doc({ type: 'visa', expires: K.addDays(t, 50) }), doc({ type: 'passport', expires: K.addDays(t, 150) }), doc({ type: 'eid', expires: K.addDays(t, 120) })];
+  const fine = [doc({ type: 'mulkiya', expires: K.addDays(t, 40) }), doc({ type: 'carins', expires: K.addDays(t, 60) }), doc({ type: 'visa', expires: K.addDays(t, 50) }), doc({ type: 'passport', expires: K.addDays(t, 900) }), doc({ type: 'eid', expires: K.addDays(t, 55) }), doc({ person: 'Sara', type: 'carins', expires: K.addDays(t, 5) })];
+  const a = K.links(car, t), b = K.links(visa, t), c = K.links(fine, t);
+  return { ok: a.length === 1 && b.length === 2 && c.length === 0, note: `insurance before registration: ${a.length}; passport too short and ID out of step with visa: ${b.length}; no false alarms: ${c.length}` };
+});
+check('the calendar file follows the calendar standard', () => {
+  const docs = [doc({ person: 'Sara, Omar; and Dad', type: 'other', label: 'سجل تجاري، رخصة 🚗 for the shop on the corner', expires: '2027-12-31', note: 'Line one\nline two' })];
+  const ics = K.toICS(docs, { now: new Date(Date.UTC(2027, 0, 1)) });
+  const lines = ics.split('\r\n'), long = lines.filter(l => new TextEncoder().encode(l).length > 75).length;
+  const unfolded = ics.replace(/\r\n /g, '');
+  const ok = !/[^\r]\n/.test(ics) && long === 0 && /DTSTART;VALUE=DATE:20271231/.test(ics) && /DTEND;VALUE=DATE:20280101/.test(ics)
+    && /SUMMARY:سجل تجاري، رخصة 🚗 for the shop on the corner expires \(Sara\\, Omar\\; and Dad\)/.test(unfolded)
+    && /Note: Line one\\nline two/.test(unfolded) && (ics.match(/TRIGGER:-P\d+D/g) || []).length === 2 && ics.startsWith('BEGIN:VCALENDAR') && ics.endsWith('END:VCALENDAR\r\n');
+  return { ok, note: `every line ends CRLF, ${long} lines over 75 bytes, Arabic and emoji folded safely, commas escaped, 31 Dec ends on 1 Jan of the next year` };
+});
+check('a backup comes back exactly, and a broken file is refused', () => {
+  const docs = [doc({ expires: '2027-05-01', note: 'x' }), doc({ person: 'Sara', type: 'passport', expires: '2029-01-01', remind: 90, done: [0, 2] })];
+  const back = K.fromBackup(JSON.stringify({ documents: docs })).docs;
+  const mixed = K.fromBackup(JSON.stringify({ documents: [docs[0], { person: '', expires: '2027-01-01' }, { person: 'X', expires: '2027-02-30' }] }));
+  let refused = 0; for (const bad of ['not json', '{"a":1}', '42']) { try { K.fromBackup(bad); } catch (e) { refused++; } }
+  return { ok: eq(back, docs) && mixed.docs.length === 1 && mixed.skipped === 2 && refused === 3, note: 'round trip identical; 2 broken entries skipped; 3 bad files refused' };
+});
+check('every document type has a name, a reminder and sensible guidance', () => {
+  const bad = K.TYPES.filter(t => !t.name || !(t.remind >= 7 && t.remind <= 365) || (t.id !== 'other' && (!t.needs.length || !t.where)));
+  return { ok: !bad.length, note: `${K.TYPES.length} types` };
+});
+document.getElementById('sum').textContent = `${pass} of ${pass + fail} checks passed`;
+</script>
+</body>
+</html>
