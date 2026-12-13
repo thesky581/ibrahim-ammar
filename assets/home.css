@@ -80,3 +80,22 @@ table.skills{border-collapse:collapse;width:100%;font-size:15.5px}
 .contact .btn:hover{background:#fff}
 .contact .btn.ghost{background:var(--paper)}
 footer{padding:0 0 40px;color:var(--muted);font-size:14px}
+
+/* Phones: picture first, less to read */
+@media (max-width:700px){
+  .poster{display:none}
+  .hero{padding-bottom:8px}
+  .project{gap:14px;padding:26px 0}
+  .project .shot{order:-1;box-shadow:6px 6px 0 var(--c)}
+  .project h3{font-size:34px;box-shadow:4px 4px 0 var(--ink)}
+  .project .what{font-size:16px;margin-bottom:14px}
+  .project .facts,.project .btn.ghost,.game .btn.ghost{display:none}
+  .games{gap:18px;padding:26px 0 40px}
+  .game{display:grid;grid-template-columns:42% 1fr;column-gap:14px;row-gap:6px;align-items:start}
+  .game .shot{grid-row:1/4;margin:0;box-shadow:4px 4px 0 var(--c)}
+  .game h3{font-size:22px}
+  .game p{font-size:14.5px}
+  .skills th:nth-child(2),.skills td:nth-child(2){display:none}
+  .skills th,.skills td{padding:10px 12px}
+  .skills tbody th{white-space:normal}
+}
