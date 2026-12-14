@@ -2,6 +2,7 @@
 // Drag to look around, tap a place to visit it. The normal site stays the main page.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const C = {
   sky: 0xBDE9F7, sea: 0x2FB5D6, sand: 0xF1D59B, sandD: 0xDDBB79, grass: 0x86C95C, grassL: 0x9AD66A, grassD: 0x6DB04E,
@@ -55,14 +56,16 @@ const phone = () => stage.clientWidth < 700;
 function webglOk() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
-if (!webglOk()) { $('loading').hidden = true; $('fallback').hidden = false; throw new Error('No WebGL'); }
+if (!webglOk()) { $('fallback').hidden = false; throw new Error('No WebGL'); }
 try { await document.fonts.load('800 40px Outfit'); } catch { /* signs fall back to the system font */ }
 
 // ---------- renderer, scene, light ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(C.sky);
 scene.fog = new THREE.Fog(C.sky, 75, 160);
@@ -72,7 +75,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8fb7c9, 1.5));
 const sun = new THREE.DirectionalLight(0xfff2dc, 2.4);
 sun.position.set(-20, 36, 22);
 sun.castShadow = true;
-const sm = phone() ? 2048 : 4096;
+const sm = 2048;
 sun.shadow.mapSize.set(sm, sm);
 Object.assign(sun.shadow.camera, { left: -29, right: 29, top: 29, bottom: -29, near: 1, far: 110 });
 sun.shadow.bias = -0.0006;
@@ -154,6 +157,23 @@ function textSprite(text, color = '#1E1E24') {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
 }
+// merge every mesh under root into one mesh per colour, keeping root where it is (far fewer things to draw)
+const _inv = new THREE.Matrix4(), _m = new THREE.Matrix4();
+function mergeStill(root, shadows = true) {
+  root.updateMatrixWorld(true); _inv.copy(root.matrixWorld).invert();
+  const byMat = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    let g = o.geometry.clone().applyMatrix4(_m.multiplyMatrices(_inv, o.matrixWorld));
+    if (g.index) g = g.toNonIndexed();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g);
+  });
+  root.clear();
+  byMat.forEach((list, mat) => { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = shadows; m.receiveShadow = true; root.add(m); });
+  return root;
+}
 const swayers = [];
 function palm(h = 3.2, lean = 0.25) {
   const g = new THREE.Group(); let x = 0;
@@ -165,7 +185,8 @@ function palm(h = 3.2, lean = 0.25) {
     const tilt = new THREE.Group(); tilt.rotation.x = 0.45 + rnd() * 0.25; tilt.add(leaf); pivot.add(tilt); crown.add(pivot);
   }
   crown.add(ball(0.14, C.trunk, 0.12, -0.12, 0.08), ball(0.14, C.trunk, -0.1, -0.14, -0.06));
-  g.add(crown); swayers.push({ o: crown, p: rnd() * 6 });
+  mergeStill(g); mergeStill(crown);
+  g.add(crown); swayers.push({ o: crown, p: rnd() * 6 }); g.userData.sways = true;
   return g;
 }
 function pine(h = 2.2) {
@@ -195,7 +216,7 @@ const beach = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(24.5, 0.08, 3
 beach.rotation.x = -Math.PI / 2; beach.position.y = -2.0 - 0.55; beach.receiveShadow = true;
 scene.add(beach);
 
-const seaGeo = new THREE.PlaneGeometry(220, 220, 64, 64);
+const seaGeo = new THREE.PlaneGeometry(220, 220, 40, 40);
 const seaBase = seaGeo.attributes.position.array.slice();
 const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: C.sea, flatShading: true, roughness: 0.5 }));
 sea.rotation.x = -Math.PI / 2; sea.position.y = -1.05;
@@ -208,6 +229,9 @@ scene.add(cyl(0.06, 0.06, 4.2, 5, C.ink, -2.9, 2.1, -1.9));
 const flag = box(1.1, 0.65, 0.04, C.red, -2.32, 3.85, -1.9);
 scene.add(flag);
 
+// things that never move go in here, and are merged into a few meshes at the end (much faster to draw)
+const decor = new THREE.Group();
+scene.add(decor);
 // stepping stones from the plaza to every place
 const paths = SPOTS.map((s) => { const v = new THREE.Vector2(s.at[0], s.at[1]); return { a: v.clone().setLength(3.95), b: v.clone().sub(v.clone().setLength(2.4)) }; });
 paths.forEach(({ a, b }) => {
@@ -215,7 +239,7 @@ paths.forEach(({ a, b }) => {
   for (let i = 0; i <= n; i++) {
     const p = a.clone().lerp(b, i / Math.max(1, n));
     const st = cyl(0.36, 0.4, 0.08, 6, C.stone, p.x + (rnd() - 0.5) * 0.25, 0.04, p.y + (rnd() - 0.5) * 0.25);
-    st.rotation.y = rnd(); scene.add(st);
+    st.rotation.y = rnd(); decor.add(st);
   }
 });
 const nearPath = (x, z, pad) => {
@@ -230,8 +254,9 @@ for (let tries = 0, placed = 0; tries < 900 && placed < 60; tries++) {
   if (nearPath(x, z, 1.3)) continue;
   const k = rnd(), o = k < 0.3 && z < 10 ? palm(2.6 + rnd() * 1.4, (rnd() - 0.5) * 0.8) : k < 0.5 && z < 12 ? pine(1.8 + rnd()) : k < 0.62 ? rock(0.35 + rnd() * 0.45) : k < 0.8 ? bush() : flowers();
   o.position.set(x, 0, z); o.rotation.y = rnd() * 6; o.scale.multiplyScalar(0.8 + rnd() * 0.4);
-  scene.add(o); placed++;
+  (o.userData.sways ? scene : decor).add(o); placed++;
 }
+mergeStill(decor); decor.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
 // palms on the beach
 for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.3, r = 22.6; if (Math.sin(a) > 0.45) continue; const p = palm(2.8, 0.6); p.position.set(Math.cos(a) * r, -0.55, Math.sin(a) * r); p.rotation.y = -a + Math.PI / 2; scene.add(p); }
 // clouds
@@ -240,7 +265,7 @@ for (let i = 0; i < 7; i++) {
   const g = new THREE.Group();
   for (let j = 0; j < 4; j++) { const b = ball(1 + rnd() * 0.8, C.white, j * 1.3 - 2, rnd() * 0.5, (rnd() - 0.5) * 1.2); b.castShadow = false; g.add(b); }
   { const a = Math.PI + rnd() * Math.PI, r = 34 + rnd() * 14; g.position.set(Math.cos(a) * r, 11 + rnd() * 6, Math.sin(a) * r - 6); } g.scale.setScalar(0.7 + rnd() * 0.6);
-  clouds.push({ g, v: 0.4 + rnd() * 0.5 }); scene.add(g);
+  mergeStill(g, false); clouds.push({ g, v: 0.4 + rnd() * 0.5 }); scene.add(g);
 }
 // a little boat
 const boat = group(box(2.2, 0.5, 0.9, C.red, 0, 0.25, 0), box(1.6, 0.12, 0.7, C.cream, 0, 0.52, 0), cyl(0.04, 0.04, 1.8, 4, C.trunk, 0, 1.4, 0), cone(0.6, 1.3, 3, C.white, 0.35, 1.5, 0));
@@ -746,11 +771,12 @@ if (reduce) camera.position.copy(homePos);
 else {
   const startPos = new THREE.Vector3(-42, 62, 46);
   camera.position.copy(startPos);
-  intro = { t: 0, start: performance.now() + 300, from: startPos, to: homePos };
+  intro = { t: 0, start: performance.now(), from: startPos, to: homePos };
 }
 controls.update();
-$('loading').hidden = true;
 window.__3dOk = true;
+window.__3dMs = Math.round(performance.now());
+window.__3dInfo = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled });
 
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 const v = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -804,7 +830,7 @@ function draw(now) {
 
   // camera moves
   if (intro) {
-    intro.t = THREE.MathUtils.clamp((now - intro.start) / 2600, 0, 1);
+    intro.t = THREE.MathUtils.clamp((now - intro.start) / 1500, 0, 1);
     camera.position.lerpVectors(intro.from, intro.to, ease(intro.t));
     if (intro.t >= 1) { intro = null; controls.autoRotate = sel < 0; }
   }
@@ -821,6 +847,8 @@ function draw(now) {
   camera.setViewOffset(viewGoal.w, viewGoal.h, viewOff.x, viewOff.y, viewGoal.w, viewGoal.h);
 
   controls.update();
+  // shadows only move a little, so redraw them every other frame (halves their cost)
+  frame.n = (frame.n || 0) + 1; renderer.shadowMap.needsUpdate = frame.n % 2 === 0;
   renderer.render(scene, camera);
 
   // labels above each place, and the speech bubble above whoever is talking
@@ -851,15 +879,14 @@ function draw(now) {
   }
 
   // a slow device: drop the shadows and the extra pixels once
-  if (!lowered && t > 4) {
+  // step 1: fewer pixels; step 2: no shadows
+  if (!lowered && t > 3) {
     frames++; slow += dt;
-    if (frames === 90) {
-      if (slow / frames > 0.04) {
-        renderer.shadowMap.enabled = false; sun.castShadow = false; renderer.setPixelRatio(1);
-        mats.forEach((m) => { m.needsUpdate = true; });
-        resize();
-      }
-      lowered = true;
+    if (frames === 60) {
+      const avg = slow / frames; frames = 0; slow = 0;
+      if (avg > 0.024 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); }
+      else if (avg > 0.024 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; mats.forEach((m) => { m.needsUpdate = true; }); lowered = true; }
+      else lowered = true;
     }
   }
 }

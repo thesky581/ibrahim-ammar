@@ -253,10 +253,12 @@ $('optimise').onclick=()=>{
 const ROBOTS={
   software:{speed:3,share:70,note:'Software robots do rule-based office work, like typing a form or checking a document against a list. Published reports put one robot at the work of <b>2 to 4 people</b> (Forrester 2 to 3.5, Capgemini about 4, a bank case about 2.4), so Tabur starts at 3. They can’t handle unusual cases, so it starts at 70% of visits.',
     src:'<a href="https://www.cio.com/article/3490239/4-surprising-rpa-research-findings-from-forrester.html">Forrester via CIO</a>, <a href="https://www.slideshare.net/slideshow/capgemini-consulting-rpa-the-next-revolution-of-corporate-functions/63812032">Capgemini</a>, <a href="https://www.walkme.com/blog/9-robotic-process-automation-statistics/">bank case via WalkMe</a>'},
-  kiosk:{speed:1.7,share:60,note:'A self-service kiosk serves the customer directly. Restaurant data puts a kiosk order at about 90 seconds against 2.5 to 3 minutes at a counter, so about <b>1.7 times</b> a person. Only simple visits suit a kiosk, so Tabur starts at 60%.',
+  kiosk:{speed:1.7,share:60,note:'A self-service kiosk serves the customer directly: ordering at a coffee shop, or checking in at a clinic. Restaurant data puts a kiosk order at about 90 seconds against 2.5 to 3 minutes at a counter, so about <b>1.7 times</b> a person. Only simple visits suit a kiosk, so Tabur starts at 60%.',
     src:'<a href="https://blog.petpooja.com/industry-business-guides/self-service-kiosk-vs-counter-billing-qsr/">Petpooja kiosk data</a> (a vendor)'},
   own:{speed:5,share:100,note:'Type your own numbers: how many people one robot is worth, and what share of the visits it can take.',src:''}
 };
+// which robot and counter each example place starts with
+const ROBOT_START={centre:{type:'software',counter:1},clinic:{type:'kiosk',counter:0},cafe:{type:'kiosk',counter:0}};
 function robotForm(keepNumbers){
   $('rCounter').innerHTML=S.stations.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
   if(!keepNumbers){const r=ROBOTS[$('rType').value];$('rSpeed').value=r.speed;$('rShare').value=r.share}
@@ -272,8 +274,12 @@ $('rGo').onclick=()=>{
   setTimeout(()=>{
     const t0=performance.now();
     const base=config();base.stations=base.stations.map(s=>({...s,robots:0}));   // start from people only
+    // the other counters get the team that meets the goal, so only this counter's robots are being judged
+    const o=T.optimise(base,target,{reps:5,costPerHour:cost,maxSteps:40}),others=o.met?o.staff:null;
+    if(others)base.stations=base.stations.map((s,i)=>i===si?s:{...s,servers:others[i]});
+    const changedOthers=others&&others.some((v,i)=>i!==si&&v!==S.stations[i].servers);
     const plan=T.robotPlan(base,si,robot,target,{reps:5,maxRobots:12});
-    const ms=performance.now()-t0,rows=plan.rows,first=rows[0],ok=rows.filter(r=>r.people!==null);
+    const ms=performance.now()-t0,otherNote=changedOthers?`<span class="sources">To judge ${esc(name)} fairly, the other counters use the team that meets your goal: ${S.stations.map((x,i)=>i===si?null:`${others[i]} at ${esc(x.name)}`).filter(Boolean).join(', ')}.</span>`:'',rows=plan.rows,first=rows[0],ok=rows.filter(r=>r.people!==null);
     const unit=n=>n===1?'robot':'robots',ppl=n=>n===1?'person':'people';
     let verdict,best=null;
     if(!ok.length){
@@ -286,18 +292,18 @@ $('rGo').onclick=()=>{
       if(humans===null){
         verdict=`<div class="verdict ok"><p>With people only, ${esc(name)} can’t meet your goal. <b>${best.robots} ${unit(best.robots)} and ${best.people} ${ppl(best.people)}</b> can.</p></div>`;
       }else if(best.robots===0){
-        verdict=`<div class="verdict no"><p><b>Robots don’t save anyone here.</b> ${esc(name)} needs ${humans} ${ppl(humans)} either way. Try a faster robot or a bigger share of visits.</p></div>`;
+        verdict=`<div class="verdict no"><p><b>No need to replace anyone here.</b> ${humans===plan.minPeople?`${esc(name)} already works with just ${humans} ${ppl(humans)}, and someone must still handle the ${100-Math.round(robot.share*100)}% of visits a robot can’t, so a robot wouldn’t save a job.`:`${esc(name)} needs ${humans} ${ppl(humans)} either way. Try a faster robot or a bigger share of visits.`} Try a busier counter from the list.</p></div>`;
       }else{
         const saved=humans-best.people,each=saved/best.robots;
         const stopped=best.people>plan.minPeople?` More robots don’t help after that, because ${100-Math.round(robot.share*100)}% of visits still need a person.`:'';
         verdict=`<div class="verdict ok"><p>With people only, ${esc(name)} needs <b>${humans} ${ppl(humans)}</b>. With <b>${best.robots} ${unit(best.robots)}</b> it needs <b>${best.people} ${ppl(best.people)}</b>, so each robot replaces about <b>${(Math.round(each*10)/10)} ${each===1?'person':'people'}</b> here.${stopped}${cost?` That is ${(saved*hours*cost).toLocaleString('en-US')} AED a day less in staff wages (the robots’ own cost is not included).`:''}
-          <span class="sources">Why not exactly ${robot.speed}? Robots only take ${Math.round(robot.share*100)}% of visits, and the line still has busy moments. Tested ${plan.runs.toLocaleString('en-US')} simulated days in ${(ms/1000).toFixed(1)} s.</span></p>
+          ${otherNote} <span class="sources">Why not exactly ${robot.speed}? Robots only take ${Math.round(robot.share*100)}% of visits, and the line still has busy moments. Tested ${plan.runs.toLocaleString('en-US')} simulated days in ${(ms/1000).toFixed(1)} s.</span></p>
           <button class="btn" id="rApply">Use ${best.robots} ${unit(best.robots)} and ${best.people} ${ppl(best.people)}</button></div>`;
       }
     }
     $('rOut').innerHTML=`<div class="tablewrap steps"><table><thead><tr><th scope="col" class="n">Robots</th><th scope="col" class="n">People still needed</th><th scope="col" class="n">Under ${target.limit} min</th><th scope="col" class="n">Avg wait</th><th scope="col" class="n">Gave up</th></tr></thead><tbody>
       ${rows.map(r=>`<tr class="${best&&r===best?'best':''}"><td class="n">${r.robots}</td>${r.people===null?`<td class="n" colspan="4" style="text-align:left;color:var(--muted)">goal not reachable with ${r.robots?'this many robots':'people only'}</td>`:`<td class="n">${r.people}</td><td class="n">${Math.round(r.res.within*100)}%</td><td class="n">${mins(r.res.avgWait)}</td><td class="n">${r.res.gaveUp.toFixed(1)}</td>`}</tr>`).join('')}</tbody></table></div>${verdict}`;
-    const a=$('rApply');if(a)a.onclick=()=>{const s=S.stations[si];s.robots=best.robots;s.servers=best.people;s.robotSpeed=robot.speed;s.robotShare=Math.round(robot.share*100);changed(true);t=0;$('floor').scrollIntoView({behavior:'smooth',block:'center'})};
+    const a=$('rApply');if(a)a.onclick=()=>{if(others)others.forEach((v,i)=>{if(i!==si)S.stations[i].servers=v});const s=S.stations[si];s.robots=best.robots;s.servers=best.people;s.robotSpeed=robot.speed;s.robotShare=Math.round(robot.share*100);changed(true);t=0;$('floor').scrollIntoView({behavior:'smooth',block:'center'})};
     $('rGo').disabled=false;
   },40);
 };
@@ -307,7 +313,7 @@ function load(key){
   presetKey=key;S=clone(PRESETS[key]);prev=null;res=null;t=0;playing=false;$('play').textContent='Play the day';
   scaleMax=Math.ceil(Math.max(...S.arrivals)*1.5/10)*10;
   document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===key));
-  $('patience').value=S.patience;$('optOut').innerHTML='';$('rOut').innerHTML='';robotForm(false);
+  $('patience').value=S.patience;$('optOut').innerHTML='';$('rOut').innerHTML='';$('rType').value=ROBOT_START[key].type;robotForm(false);$('rCounter').value=ROBOT_START[key].counter;
   renderSetup();renderArrivals();run();prev=null;renderResults();
 }
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load(b.dataset.preset));

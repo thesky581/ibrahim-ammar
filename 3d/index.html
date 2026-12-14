@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="3d.css">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="scene.js">
 </head>
 <body>
 <header class="topbar">
@@ -44,12 +47,11 @@
     <p>This browser can't show the 3D island.</p>
     <a class="btn" href="../">Open the normal site</a>
   </div>
-  <p class="loading" id="loading">Building the island…</p>
 </main>
 
 <noscript><div class="fallback"><p>The 3D island needs JavaScript.</p><a class="btn" href="../">Open the normal site</a></div></noscript>
 <script>
-  setTimeout(function(){ if(!window.__3dOk){ document.getElementById('loading').hidden=true; document.getElementById('fallback').hidden=false; } }, 12000);
+  setTimeout(function(){ if(!window.__3dOk){ document.getElementById('fallback').hidden=false; } }, 12000);
 </script>
 <script type="module" src="scene.js"></script>
 </body>
