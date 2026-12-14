@@ -84,7 +84,8 @@ footer{padding:0 0 40px;color:var(--muted);font-size:14px}
 /* Phones: picture first, less to read */
 @media (max-width:700px){
   .poster{display:none}
-  .topbar nav a{padding:6px 7px}
+  .topbar nav{gap:0;font-size:13px;justify-content:space-between}
+  .topbar nav a{padding:6px 5px}
   .hero{padding-bottom:8px}
   .project{gap:14px;padding:26px 0}
   .project .shot{order:-1;box-shadow:6px 6px 0 var(--c)}
