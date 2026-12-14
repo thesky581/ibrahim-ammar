@@ -259,7 +259,7 @@ const BUILD = {
     const pts = [new THREE.Vector3(1.0, 0, 3.0), ...sizes.map((s, i) => new THREE.Vector3(i % 2 ? -0.4 : 0.5, H * (i + 1), s / 2 - 0.35 - 0.3 * i))];
     tick((t) => {
       if (reduce) { kid.position.copy(pts[0]); return; }
-      const step = 0.85, n = pts.length, cyc = t % (step * n), i = Math.floor(cyc / step), k = Math.min(1, (cyc % step) / (step * 0.62));
+      const step = 0.85, n = pts.length, cyc = Math.max(0, t) % (step * n), i = Math.min(n - 1, Math.floor(cyc / step)), k = Math.min(1, (cyc % step) / (step * 0.62));
       const a = pts[i], b = pts[(i + 1) % n];
       kid.position.copy(hop(a, b, k, i === n - 1 ? 1.4 : 0.6));
       kid.rotation.y = i === n - 1 ? k * Math.PI * 2 : 0;
@@ -433,7 +433,7 @@ const items = SPOTS.map((s, i) => {
   scene.add(built.g);
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'lbl' + (s.game ? ' game' : '');
+  btn.className = 'lbl hide' + (s.game ? ' game' : '');
   btn.style.setProperty('--a', s.accent);
   btn.innerHTML = s.game ? s.name : `${s.name}<small>${s.kind}</small>`;
   btn.setAttribute('aria-label', `${s.name}, ${s.kind}`);
@@ -575,9 +575,13 @@ let last = performance.now(), slow = 0, frames = 0, lowered = false;
 const t0 = last;
 
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  const t = (now - t0) / 1000;
+  requestAnimationFrame(frame);
+  try { draw(now); } catch (err) { if (!frame.failed) { frame.failed = true; console.error(err); } }
+}
+function draw(now) {
+  const dt = THREE.MathUtils.clamp((now - last) / 1000, 0, 0.05);
+  last = Math.max(last, now);
+  const t = Math.max(0, (now - t0) / 1000);
 
   // the sea
   const pos = seaGeo.attributes.position;
@@ -673,6 +677,5 @@ function frame(now) {
       lowered = true;
     }
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
