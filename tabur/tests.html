@@ -42,6 +42,11 @@ setTimeout(()=>{
   const a=Tabur.simulate({openMinutes:480,arrivals:Array(8).fill(40),stations:[{name:'A',servers:2,mean:3,cv:.5,next:[]}],seed:9}).total.avgWait;
   const b=Tabur.simulate({openMinutes:480,arrivals:Array(8).fill(40),stations:[{name:'A',servers:2,mean:3,cv:.5,next:[]}],seed:9}).total.avgWait;
   add('Same seed gives the same day',a,b,0);
+  // robots: two robots three times as fast as a person behave like a queue with two fast clerks
+  {const hours=4000,rr=Tabur.simulate({openMinutes:hours*60,arrivals:Array(hours).fill(1.6*60),stations:[{name:'A',servers:0,robots:2,robotSpeed:3,robotShare:1,mean:3,cv:1,next:[]}],patience:null,seed:21});
+   const th=Tabur.erlangC(1.6,1,2);add('Robots: 2 robots, each 3 times as fast as a person, average wait',rr.stations[0].avgWait,th.wq,.06,' min');}
+  {const rr=Tabur.simulate({openMinutes:600,arrivals:Array(10).fill(40),stations:[{name:'A',servers:1,robots:2,robotSpeed:2,robotShare:.6,mean:3,cv:1,next:[]}],patience:15,seed:5});
+   add('Robots: every customer is either served or gives up when robots take only some visits',rr.total.served+rr.total.gaveUp,rr.total.arrived,0);}
   document.getElementById('rows').innerHTML=rows.join('');
   document.getElementById('sum').innerHTML=`<span class="${pass===total?'pass':'fail'}">${pass} of ${total} checks passed</span> <span style="color:var(--muted);font-weight:400;font-size:15px">in ${Math.round(performance.now()-t0)} ms, ${(served/1e6).toFixed(1)} million simulated customers</span>`;
   window.TEST_RESULT={pass,total};

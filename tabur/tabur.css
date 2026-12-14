@@ -123,3 +123,11 @@ tr.bottleneck td:first-child::after{content:'bottleneck';margin-left:8px;font-si
 .foot-note a{color:var(--accent);font-weight:600}
 @media print{.topbar,.floor-bar,.presets{display:none}}
 @media (max-width:600px){.floor-wrap{height:360px}}
+
+/* robots instead of people */
+.robots{margin-top:22px}
+.robots .target select{max-width:220px}
+.robots .verdict .sources{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.robot-tag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12.5px;font-weight:700;color:#6A3DB0;white-space:nowrap}
+.robot-tag button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 4px;line-height:1}
+.robots tr.best td{font-weight:700;background:#F3EDFB}
