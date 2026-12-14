@@ -60,4 +60,13 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background
   .card .row{grid-column:1/-1;margin-top:14px;gap:8px}
   .card .row .btn{flex:1 1 auto;padding:8px 12px;font-size:14px}
 }
+/* short windows (a phone on its side, a small laptop window): keep only the title */
+@media (max-height:560px){
+  .intro .hello,.intro .how{display:none}
+  .intro h1{font-size:26px}
+  .lbl small{display:none}
+  .lbl{padding:4px 9px 4px 21px;font-size:13px}
+  .card{max-height:calc(100% - 20px);padding:12px 14px 14px}
+  .card img{display:none}
+}
 @media (prefers-reduced-motion:no-preference){.intro{transition:opacity .2s}}

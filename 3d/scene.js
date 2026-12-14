@@ -637,11 +637,21 @@ function frame(now) {
   // labels above each place, and the speech bubble above whoever is talking
   const w = stage.clientWidth, h = stage.clientHeight;
   const toScreen = (p) => { p.project(camera); return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h, off: p.z > 1 }; };
-  items.forEach((it, i) => {
-    const sp = toScreen(v.set(it.s.at[0], it.label + it.g.position.y, it.s.at[1]));
-    const hide = sp.off || (intro && intro.t < 0.75) || i === bubbleFor;
+  // nearest places first; a label that would cover one already shown is hidden (its place can still be tapped)
+  const shown = [];
+  if (sel < 0) { const ir = $('intro').getBoundingClientRect(), sr = stage.getBoundingClientRect(); shown.push({ l: ir.left - sr.left, r: ir.right - sr.left, t: ir.top - sr.top, b: ir.bottom - sr.top }); }
+  items.map((it, i) => {
+    v.set(it.s.at[0], it.label + it.g.position.y, it.s.at[1]);
+    const d = v.distanceTo(camera.position);
+    return { it, i, d, sp: toScreen(v) };
+  }).sort((a, b) => (a.i === sel ? -1 : b.i === sel ? 1 : a.d - b.d)).forEach(({ it, i, sp }) => {
+    const bw = it.btn.offsetWidth || 90, bh = it.btn.offsetHeight || 30;
+    const r = { l: sp.x - bw / 2, r: sp.x + bw / 2, t: sp.y - bh, b: sp.y };
+    const clash = shown.some((o) => r.l < o.r + 4 && r.r > o.l - 4 && r.t < o.b + 2 && r.b > o.t - 2);
+    const hide = sp.off || (intro && intro.t < 0.75) || i === bubbleFor || clash || r.t < 0 || r.b > h;
+    if (!hide) shown.push(r);
     it.btn.classList.toggle('hide', hide);
-    if (!hide) it.btn.style.transform = `translate(${sp.x}px, ${sp.y}px) translate(-50%, -100%)`;
+    if (!hide) it.btn.style.transform = `translate(${Math.round(sp.x)}px, ${Math.round(sp.y)}px) translate(-50%, -100%)`;
   });
   if (bubbleFor >= 0) {
     const it = items[bubbleFor];
