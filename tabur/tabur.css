@@ -10,7 +10,7 @@
   --display:'Public Sans','Segoe UI',Arial,sans-serif;--body:'Public Sans','Segoe UI',Arial,sans-serif;--mono:'Public Sans','Segoe UI',Arial,sans-serif;
   --cobalt:var(--accent);--cobalt-soft:var(--accent-soft);--mint:var(--good);--saffron:#E09600;--red-soft:var(--bad-soft);--mint-soft:var(--good-soft);
 }
-body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+body{background:#E8F3F1;color:var(--ink);font-family:var(--body)}
 .topbar{background:rgba(255,255,255,.95);border-bottom:1px solid var(--rule);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .topbar .home{color:var(--ink);text-transform:none;font-weight:800;letter-spacing:-.01em}
 .topbar .home::before{background:var(--accent);box-shadow:none;width:12px;height:12px;border-radius:50%;margin-right:10px}

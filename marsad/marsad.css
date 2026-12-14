@@ -8,7 +8,7 @@
   --display:'IBM Plex Sans','Segoe UI',Arial,sans-serif;--body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;--mono:'IBM Plex Mono',Consolas,monospace;
   --cobalt:var(--accent);--cobalt-d:var(--accent-d);--cobalt-soft:var(--accent-soft);
 }
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+body{background:#ECF1FA;color:var(--ink);font-family:var(--body);font-size:16px}
 .topbar{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .topbar .home{text-transform:none;letter-spacing:-.01em;font-weight:700}
 .topbar .home::before{border-radius:4px;background:var(--accent);box-shadow:none;width:12px;height:12px}

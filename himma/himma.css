@@ -7,7 +7,7 @@
   --rule:var(--line);--line-w:1px;--shadow:none;--radius:14px;
   --display:'Figtree','Segoe UI',Arial,sans-serif;--body:'Figtree','Segoe UI',Arial,sans-serif;--mono:Consolas,monospace;
 }
-body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+body{background:#E9F2FB;color:var(--ink);font-family:var(--body)}
 .topbar{background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .topbar .home{text-transform:none;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
 .topbar .home::before{width:14px;height:6px;border-radius:0;background:none;box-shadow:none;border:2.5px solid var(--gold);border-bottom:0;border-right:0;transform:rotate(45deg) translate(2px,2px);margin-right:12px}
