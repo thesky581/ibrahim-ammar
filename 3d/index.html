@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ibrahim Ammar in 3D: every shape is a project</title>
-<meta name="description" content="A 3D version of Ibrahim Ammar's portfolio. Each Bauhaus shape on the table is a project: turn it, tap a shape and open the project.">
+<title>Ibrahim's island: my projects in 3D</title>
+<meta name="description" content="A 3D island where every place is one of Ibrahim Ammar's projects, each with a character who talks back. Tap a place to visit it.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="3d.css">
 <script type="importmap">
@@ -21,12 +21,13 @@
   <canvas id="scene" aria-hidden="true"></canvas>
 
   <div class="intro" id="intro">
-    <p class="hello">Hi, I'm</p>
-    <h1>Ibrahim Ammar</h1>
-    <p class="how">Every shape on this table is something I built. Drag to turn it, then tap a shape to open it.</p>
+    <p class="hello">Welcome to</p>
+    <h1>Ibrahim's island</h1>
+    <p class="how">Everything here is something I built, and most of it talks back. Drag to look around. Tap anything to visit it.</p>
   </div>
 
-  <nav class="labels" id="labels" aria-label="Projects"></nav>
+  <nav class="labels" id="labels" aria-label="Places on the island"></nav>
+  <p class="bubble" id="bubble" role="status" hidden></p>
 
   <aside class="card" id="card" aria-labelledby="cardName" hidden>
     <img id="cardShot" alt="" width="1280" height="800">
@@ -34,18 +35,19 @@
     <p id="cardText"></p>
     <div class="row">
       <a class="btn" id="cardOpen" href="#"></a>
-      <button class="btn ghost" id="cardClose" type="button">Back to all shapes</button>
+      <button class="btn ghost" id="cardNext" type="button">Next place</button>
+      <button class="btn ghost" id="cardClose" type="button">Back to the island</button>
     </div>
   </aside>
 
   <div class="fallback" id="fallback" hidden>
-    <p>This browser can't show the 3D table.</p>
+    <p>This browser can't show the 3D island.</p>
     <a class="btn" href="../">Open the normal site</a>
   </div>
-  <p class="loading" id="loading">Setting up the table…</p>
+  <p class="loading" id="loading">Building the island…</p>
 </main>
 
-<noscript><div class="fallback"><p>The 3D table needs JavaScript.</p><a class="btn" href="../">Open the normal site</a></div></noscript>
+<noscript><div class="fallback"><p>The 3D island needs JavaScript.</p><a class="btn" href="../">Open the normal site</a></div></noscript>
 <script>
   setTimeout(function(){ if(!window.__3dOk){ document.getElementById('loading').hidden=true; document.getElementById('fallback').hidden=false; } }, 12000);
 </script>

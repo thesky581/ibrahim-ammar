@@ -1,52 +1,63 @@
-/* The 3D table: the home page's Bauhaus poster, built as real shapes */
+/* Ibrahim's island: a low-poly cartoon island, one place per project */
 html,body{height:100%}
-body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--bg)}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#BDE9F7}
+.topbar{background:#BDE9F7}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #scene:active{cursor:grabbing}
 #scene.over{cursor:pointer}
 
-.intro{position:absolute;left:clamp(16px,4vw,40px);top:clamp(14px,3vw,32px);max-width:34ch;pointer-events:none}
-.intro .hello{margin:0 0 6px;font-weight:700;font-size:16px;display:inline-block;background:var(--yellow);border:2px solid var(--ink);padding:2px 10px}
-.intro h1{margin:0;font-size:clamp(34px,5vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.88}
-.intro .how{margin:12px 0 0;font-weight:500;font-size:16px;line-height:1.45;background:var(--bg);padding:2px 0}
+.intro{position:absolute;left:clamp(16px,4vw,40px);top:clamp(14px,3vw,32px);max-width:32ch;pointer-events:none}
+.intro .hello{margin:0 0 6px;font-weight:700;font-size:16px;display:inline-block;background:var(--yellow);border:2px solid var(--ink);padding:2px 10px;border-radius:999px}
+.intro h1{margin:0;font-size:clamp(34px,4.6vw,60px);font-weight:900;letter-spacing:-.04em;line-height:.92;color:var(--ink)}
+.intro .how{margin:12px 0 0;font-weight:600;font-size:16px;line-height:1.45}
 
-/* labels float over the shapes; they are real buttons, so the keyboard can reach every project */
+/* place names float over the island; they are real buttons, so the keyboard reaches every place */
 .labels{position:absolute;inset:0;pointer-events:none}
-.lbl{position:absolute;left:0;top:0;pointer-events:auto;font:inherit;font-weight:900;text-transform:uppercase;font-size:15px;letter-spacing:-.01em;line-height:1;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:6px 9px;white-space:nowrap;cursor:pointer;text-align:left;will-change:transform}
-.lbl small{display:block;font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px;color:#E0E0E0}
-.lbl.game{font-size:12.5px;padding:4px 7px}
-.lbl:hover,.lbl.on,.lbl:focus-visible{background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.lbl:hover small,.lbl.on small,.lbl:focus-visible small{color:var(--muted)}
+.lbl{--a:var(--red);position:absolute;left:0;top:0;pointer-events:auto;font:inherit;font-weight:800;font-size:15px;line-height:1.05;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:6px 11px 6px 24px;white-space:nowrap;cursor:pointer;text-align:left;box-shadow:3px 3px 0 var(--ink);will-change:transform}
+.lbl::before{content:'';position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--a);border:1.5px solid var(--ink)}
+.lbl small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.lbl.game{font-size:13px;padding:4px 9px 4px 22px;border-radius:12px}
+.lbl:hover,.lbl.on,.lbl:focus-visible{background:var(--a);color:#fff}
+.lbl:hover small,.lbl.on small,.lbl:focus-visible small{color:rgba(255,255,255,.85)}
 .lbl.hide{visibility:hidden}
 
+/* what a character says */
+.bubble{position:absolute;left:0;top:0;margin:0;max-width:min(280px,70vw);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700;font-size:15.5px;line-height:1.35;box-shadow:4px 4px 0 var(--ink);pointer-events:none;z-index:2}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.bubble[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.bubble:not([hidden]){animation:pop .28s cubic-bezier(.3,1.6,.5,1)}}
+@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+
 /* the project card */
-.card{--c:var(--red);--on:#fff;position:absolute;right:clamp(16px,3vw,32px);top:50%;transform:translateY(-50%);width:min(380px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--paper);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:16px 18px 20px}
-.card img{display:block;width:100%;height:auto;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--c);margin-bottom:18px}
-.card h2{display:inline-block;margin:0;font-size:38px;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.9;background:var(--c);color:var(--on);padding:7px 12px 5px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.card{--c:var(--red);--on:#fff;position:absolute;right:clamp(16px,3vw,32px);top:50%;transform:translateY(-50%);width:min(380px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);padding:16px 18px 20px;z-index:3}
+.card img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:12px;margin-bottom:16px}
+.card h2{display:inline-block;margin:0;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1;background:var(--c);color:var(--on);padding:7px 14px;border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
 .card h2:focus{outline:none}
-.card p{margin:16px 0 18px;font-size:16.5px;line-height:1.5;font-weight:500}
+.card p{margin:14px 0 18px;font-size:16.5px;line-height:1.5;font-weight:500}
 .card .row{display:flex;gap:10px;flex-wrap:wrap}
 .card[hidden]{display:none}
 .has-card .intro{opacity:0}
 
-.loading{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);margin:0;font-weight:700;background:var(--paper);border:2px solid var(--ink);padding:8px 14px}
-.fallback{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:var(--bg);padding:24px;font-weight:600;font-size:18px}
+.loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 16px}
+.fallback{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#BDE9F7;padding:24px;font-weight:600;font-size:18px}
 .fallback[hidden]{display:none}
 
 @media (max-width:700px){
   .intro .hello{display:none}
-  .intro h1{font-size:30px}
-  .intro .how{font-size:14.5px;margin-top:6px}
-  .lbl{font-size:12.5px;padding:4px 7px}
+  .intro h1{font-size:28px}
+  .intro .how{font-size:14px;margin-top:6px}
+  .lbl{font-size:12.5px;padding:4px 8px 4px 20px;border-radius:11px;box-shadow:2px 2px 0 var(--ink)}
+  .lbl::before{left:7px;width:7px;height:7px;margin-top:-4px}
   .lbl small{display:none}
-  .lbl.game{font-size:11px;padding:3px 6px}
-  /* the card becomes a sheet at the bottom, so the shape stays in view above it */
-  .card{left:0;right:0;bottom:0;top:auto;transform:none;width:auto;max-height:58%;border-width:2px 0 0;box-shadow:none;padding:14px 16px 18px;display:grid;grid-template-columns:38% 1fr;column-gap:14px;align-items:start}
-  .card img{grid-row:1/3;margin:0;box-shadow:4px 4px 0 var(--c)}
-  .card h2{font-size:26px;justify-self:start}
+  .lbl.game{font-size:11px;padding:3px 7px 3px 18px}
+  .bubble{font-size:14px;padding:8px 11px}
+  /* the card becomes a sheet at the bottom, so the place stays in view above it */
+  .card{left:0;right:0;bottom:0;top:auto;transform:none;width:auto;max-height:60%;border-width:2px 0 0;border-radius:22px 22px 0 0;box-shadow:none;padding:14px 16px 18px;display:grid;grid-template-columns:38% 1fr;column-gap:14px;align-items:start}
+  .card img{grid-row:1/3;margin:0}
+  .card h2{font-size:24px;justify-self:start}
   .card p{margin:10px 0 0;font-size:15px}
-  .card .row{grid-column:1/-1;margin-top:14px}
-  .card .row .btn{flex:1}
+  .card .row{grid-column:1/-1;margin-top:14px;gap:8px}
+  .card .row .btn{flex:1 1 auto;padding:8px 12px;font-size:14px}
 }
 @media (prefers-reduced-motion:no-preference){.intro{transition:opacity .2s}}
