@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ibrahim Ammar in 3D: every shape is a project</title>
+<meta name="description" content="A 3D version of Ibrahim Ammar's portfolio. Each Bauhaus shape on the table is a project: turn it, tap a shape and open the project.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="3d.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../">Ibrahim <span>Ammar</span></a>
+  <nav aria-label="Page"><a href="../">Normal view</a><a href="../Ibrahim-Ammar-CV.pdf">CV</a><a href="../#contact">Contact</a></nav>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="intro" id="intro">
+    <p class="hello">Hi, I'm</p>
+    <h1>Ibrahim Ammar</h1>
+    <p class="how">Every shape on this table is something I built. Drag to turn it, then tap a shape to open it.</p>
+  </div>
+
+  <nav class="labels" id="labels" aria-label="Projects"></nav>
+
+  <aside class="card" id="card" aria-labelledby="cardName" hidden>
+    <img id="cardShot" alt="" width="1280" height="800">
+    <h2 id="cardName" tabindex="-1"></h2>
+    <p id="cardText"></p>
+    <div class="row">
+      <a class="btn" id="cardOpen" href="#"></a>
+      <button class="btn ghost" id="cardClose" type="button">Back to all shapes</button>
+    </div>
+  </aside>
+
+  <div class="fallback" id="fallback" hidden>
+    <p>This browser can't show the 3D table.</p>
+    <a class="btn" href="../">Open the normal site</a>
+  </div>
+  <p class="loading" id="loading">Setting up the table…</p>
+</main>
+
+<noscript><div class="fallback"><p>The 3D table needs JavaScript.</p><a class="btn" href="../">Open the normal site</a></div></noscript>
+<script>
+  setTimeout(function(){ if(!window.__3dOk){ document.getElementById('loading').hidden=true; document.getElementById('fallback').hidden=false; } }, 12000);
+</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
