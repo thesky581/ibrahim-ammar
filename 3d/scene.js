@@ -683,6 +683,7 @@ function resize() {
   }
 }
 addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(() => { if (sel >= 0) setViewGoal(); }).observe(card); // card height can change after it opens
 
 function flyTo(target, dist, secs = 1.0) {
   const dir = camera.position.clone().sub(controls.target).normalize();
@@ -717,7 +718,7 @@ function select(i) {
   card.hidden = false;
   document.body.classList.add('has-card');
   setViewGoal();
-  if (first) flyTo(new THREE.Vector3(s.at[0], it.label * 0.42, s.at[1]), homeDistance() * (s.game ? 0.24 : 0.3) + it.label * 0.7);
+  if (first) flyTo(new THREE.Vector3(s.at[0], it.label * 0.42, s.at[1]), (homeDistance() * (s.game ? 0.24 : 0.3) + it.label * 0.7) * (phone() ? 1.3 : 1));
   say(i);
   if (first) $('cardName').focus({ preventScroll: true });
 }
