@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<script>
+/* size the page to the part of the screen you can really see, so phone browser bars never cover it */
+(function(){var r=document.documentElement,vv=window.visualViewport,last=0;
+function fit(){var h=Math.round(vv?vv.height*vv.scale:innerHeight);if(h&&h!==last){last=h;r.style.setProperty('--app-h',h+'px');if(document.body)dispatchEvent(new Event('resize'))}}
+fit();if(vv)vv.addEventListener('resize',fit);addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});addEventListener('pageshow',fit)})();
+</script>
 <title>Ibrahim's island: my projects in 3D</title>
 <meta name="description" content="A 3D island where every place is one of Ibrahim Ammar's projects, each with a character who talks back. Tap a place to visit it.">
 <link rel="stylesheet" href="../assets/site.css">
