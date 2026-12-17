@@ -667,7 +667,7 @@ let viewOff = { x: 0, y: 0 }, viewGoal = { x: 0, y: 0, w: 1, h: 1 };
 function setViewGoal() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (sel < 0) viewGoal = phone() ? { x: 0, y: -h * 0.05 } : { x: -w * 0.08, y: -h * 0.03 };
-  else if (phone()) viewGoal = { x: 0, y: -card.offsetHeight * 0.5 }; // card sits on top, so the place shows below it
+  else if (phone()) viewGoal = { x: 0, y: card.offsetHeight * 0.5 }; // card sits at the bottom, so the place shows above it
   else viewGoal = { x: (card.offsetWidth + 40) * 0.5, y: 0 };
   viewGoal.w = w; viewGoal.h = h;
 }

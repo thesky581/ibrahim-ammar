@@ -52,8 +52,11 @@ body{display:flex;flex-direction:column;box-sizing:border-box;height:100vh;heigh
   .lbl small{display:none}
   .lbl.game{font-size:11px;padding:3px 7px 3px 18px}
   .bubble{font-size:14px;padding:8px 11px}
-  /* the card becomes a sheet at the top: phone browsers lay their bottom bars over the page, so the top is the only edge that is always visible */
-  .card{left:0;right:0;top:0;bottom:auto;transform:none;width:auto;max-height:50%;border-width:0 0 2px;border-radius:0 0 22px 22px;box-shadow:0 4px 0 rgba(0,0,0,.08);padding:12px 14px 14px}
+  /* the card becomes a short sheet at the bottom, so the place stays in view above it */
+  .card{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:55%;border-width:2px 0 0;border-radius:22px 22px 0 0;box-shadow:none;padding:12px 14px max(14px,calc(env(safe-area-inset-bottom,0px) + 10px))}
+  /* iPhone browsers (Safari, Chrome) lay a see-through toolbar over the bottom of the page and do not report its height,
+     so the white sheet runs underneath it and the buttons sit above it */
+  html.ios .card{padding-bottom:max(78px,calc(env(safe-area-inset-bottom,0px) + 14px))}
   /* on phones the card stays short (no screenshot), so the place itself shows below it */
   .card img{display:none}
   .card h2{font-size:22px;padding:5px 12px;border-radius:12px}
