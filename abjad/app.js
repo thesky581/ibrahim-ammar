@@ -54,7 +54,23 @@ ALL.forEach(l => (l.v || []).forEach(s => VOCAB.push(parseV(s))));
 const KIND = { letters: 'Letters', vocab: 'New words', grammar: 'Grammar', read: 'Reading', write: 'Writing', test: 'Unit test', sounds: 'Sounds' };
 
 /* ---------- audio ---------- */
-let voice = null;
+// Arabic sound: recorded clips (audio/<hash>.mp3) play as normal media, so they work on iPhone even
+// with the silent switch on. The phone's own speech engine is only a fallback for text with no clip.
+const sayClean = t => String(t || '').replace(/<[^>]+>/g, '').replace(/\s*(\.\.\.|…|←|→|\/|\|)\s*/g, '، ').replace(/[()«»"]/g, '').replace(/\s+/g, ' ').replace(/^[،\s]+|[،\s]+$/g, '').trim();
+const speakable = t => /[\u0621-\u063F\u0641-\u064A\u0671-\u06D3]/.test(t) && !/[A-Za-z]/.test(t);
+const clipId = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+let CLIPS = null;
+fetch('audio/index.json').then(r => r.ok ? r.json() : []).then(a => { CLIPS = new Set(a); }).catch(() => { CLIPS = new Set(); });
+const player = new Audio(); player.preload = 'auto';
+let voice = null, playing = null;
+// first tap: play a silent clip through the same player so later automatic plays are allowed on iPhone
+const unlock = () => {
+  removeEventListener('touchend', unlock, true); removeEventListener('click', unlock, true);
+  if (playing) return;
+  player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  const p = player.play(); if (p && p.catch) p.catch(() => {});
+};
+addEventListener('touchend', unlock, true); addEventListener('click', unlock, true);
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
   const vs = speechSynthesis.getVoices();
@@ -62,16 +78,38 @@ function pickVoice() {
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 let warned = false;
+function stopSound() {
+  playing = null;
+  try { player.onended = player.onerror = null; player.pause(); } catch (e) {}
+  try { if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
+}
 function speak(text, slow, onend) {
+  const t = sayClean(text);
+  if (!t || !speakable(t)) { if (onend) setTimeout(onend, 0); return; }
+  stopSound();
+  const token = playing = {};
+  const done = () => { if (playing === token) { playing = null; if (onend) onend(); } };
+  const id = clipId(t);
+  if (!CLIPS || CLIPS.has(id)) {
+    player.src = 'audio/' + id + '.mp3';
+    player.playbackRate = Math.max(0.5, (slow ? S.rate - 0.3 : S.rate) / 0.8);
+    if ('preservesPitch' in player) player.preservesPitch = true;
+    player.onended = done;
+    player.onerror = () => { if (playing === token) synth(t, slow, done); };
+    const p = player.play(); if (p && p.catch) p.catch(() => { if (playing === token) synth(t, slow, done); });
+    return;
+  }
+  synth(t, slow, done);
+}
+function synth(t, slow, done) {
   if (!('speechSynthesis' in window)) { toast('This browser cannot play Arabic speech.'); return; }
   if (!voice) pickVoice();
   if (!voice && !warned) { warned = true; toast('No Arabic voice found. On iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic.'); }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(t);
   u.lang = voice ? voice.lang : 'ar-SA';
   if (voice) u.voice = voice;
   u.rate = slow ? Math.max(0.45, S.rate - 0.3) : S.rate;
-  if (onend) u.onend = onend;
+  u.onend = done;
   speechSynthesis.speak(u);
 }
 let actx = null;
@@ -241,7 +279,7 @@ function startLesson(id, mode) {
   showEx();
 }
 function leave(go) {
-  speechSynthesis && speechSynthesis.cancel();
+  stopSound();
   R = null; document.body.classList.remove('in-lesson');
   location.hash = go || '#/';
   route();
@@ -684,7 +722,7 @@ function pageMe() {
     ${!document.documentElement.classList.contains('iosweb') ? '' : `<div class="install"><b>Use it like an app</b>In Safari tap the Share button, then “Add to Home Screen”. Abjad then opens full screen, without the browser bars.</div>`}
     <h2 class="page-h" style="font-size:21px">Settings</h2>
     <div class="set"><div><b>Speaking speed</b><small>How fast the Arabic voice reads.</small></div><div class="seg" id="rate">${[[0.6, 'Slow'], [0.8, 'Normal'], [1, 'Fast']].map(r => `<button data-r="${r[0]}" class="${Math.abs(S.rate - r[0]) < .01 ? 'on' : ''}">${r[1]}</button>`).join('')}</div></div>
-    <div class="set"><div><b>Test the voice</b><small>If you hear nothing on iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic.</small></div>${spkBtn('مَرْحَبًا، أَنَا أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ')}</div>
+    <div class="set"><div><b>Test the voice</b><small>If you hear nothing, turn up the media volume. The sound works with the silent switch on.</small></div>${spkBtn('مَرْحَبًا، أَنَا أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ')}</div>
     ${sw('swTr', S.translit, 'Show English sounds', 'Shows how new words sound in English letters, e.g. kitaab.')}
     ${sw('swTe', S.teacher, 'Teacher mode', 'Opens every lesson, so a teacher can jump to any unit.')}
     <div class="set"><div><b>Start again</b><small>Deletes all progress on this phone.</small></div><button class="btn ghost" id="reset" style="min-height:40px;padding:8px 14px">Reset</button></div>
@@ -698,7 +736,8 @@ function pageMe() {
 /* ---------- router ---------- */
 function route() {
   // inside a lesson, ignore our own hash; any other hash (e.g. the phone's Back gesture) leaves the lesson
-  if (R) { if (location.hash === R.hash) return; try { speechSynthesis.cancel(); } catch (e) {} R = null; }
+  if (R) { if (location.hash === R.hash) return; R = null; }
+  stopSound();
   const h = location.hash.replace(/^#\/?/, '').split('/');
   document.body.classList.remove('in-lesson');
   $$('.sheet-bg').forEach(x => x.remove());
@@ -713,5 +752,5 @@ function route() {
 addEventListener('hashchange', route);
 updateStats();
 route();
-window.__abjad = { ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
+window.__abjad = { sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
 })();
