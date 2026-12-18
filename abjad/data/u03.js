@@ -1,0 +1,160 @@
+ABJAD.units.push({
+  id: 'u3', title: 'First words', ar: 'كَلِمَاتِي الأُولَى', desc: 'Greetings, numbers, family, school, home, food, colours, body and time.',
+  lessons: [
+    { id: 'u3l1', kind: 'vocab', glyph: 'مَ', title: 'Greetings', desc: 'Say hello, goodbye, please and thank you.',
+      v: ['مَرْحَبًا|marḥaban|hello', 'السَّلَامُ عَلَيْكُمْ|as-salaamu ʿalaykum|peace be upon you (hello)', 'وَعَلَيْكُمُ السَّلَامُ|wa ʿalaykumu s-salaam|and upon you peace (reply)', 'صَبَاحُ الخَيْرِ|ṣabaaḥu l-khayr|good morning', 'صَبَاحُ النُّورِ|ṣabaaḥu n-noor|good morning (reply)', 'مَسَاءُ الخَيْرِ|masaaʾu l-khayr|good evening', 'كَيْفَ حَالُكَ؟|kayfa ḥaaluk?|how are you?', 'بِخَيْرٍ|bikhayr|fine, well', 'شُكْرًا|shukran|thank you', 'عَفْوًا|ʿafwan|you are welcome', 'مِنْ فَضْلِكَ|min faḍlik|please', 'مَعَ السَّلَامَةِ|maʿa s-salaama|goodbye', 'أَهْلًا وَسَهْلًا|ahlan wa sahlan|welcome', 'نَعَمْ|naʿam|yes', 'لَا|laa|no'],
+      teach: [['Polite replies', '<p>Many greetings have a fixed reply. When someone says <span class="ar">السَّلَامُ عَلَيْكُمْ</span>, reply <span class="ar">وَعَلَيْكُمُ السَّلَامُ</span>. When someone says <span class="ar">صَبَاحُ الخَيْرِ</span>, reply <span class="ar">صَبَاحُ النُّورِ</span>.</p><p>To a girl or woman, “how are you?” is <span class="ar">كَيْفَ حَالُكِ؟</span> (kasra at the end) and “please” is <span class="ar">مِنْ فَضْلِكِ</span>.</p>', [['كَيْفَ حَالُكَ؟', 'how are you? (to a boy)'], ['كَيْفَ حَالُكِ؟', 'how are you? (to a girl)'], ['بِخَيْرٍ، وَالحَمْدُ لِلَّهِ', 'fine, praise be to God']]]],
+      q: [
+        ['c', 'Someone says صَبَاحُ الخَيْرِ. What do you reply?', ['صَبَاحُ النُّورِ', 'مَسَاءُ الخَيْرِ', 'مَعَ السَّلَامَةِ', 'عَفْوًا']],
+        ['c', 'Someone says السَّلَامُ عَلَيْكُمْ. What do you reply?', ['وَعَلَيْكُمُ السَّلَامُ', 'شُكْرًا', 'نَعَمْ', 'مَرْحَبًا بِكَ']],
+        ['c', 'Someone says شُكْرًا. What do you reply?', ['عَفْوًا', 'شُكْرًا', 'لَا', 'مِنْ فَضْلِكَ']],
+        ['c', 'How do you ask a GIRL “how are you?”', ['كَيْفَ حَالُكِ؟', 'كَيْفَ حَالُكَ؟', 'كَيْفَ حَالُهُ؟', 'مَا اسْمُكَ؟']],
+        ['b', 'Build: good evening', 'مَسَاءُ الخَيْرِ', 'صَبَاحُ'],
+        ['b', 'Build: and upon you peace', 'وَعَلَيْكُمُ السَّلَامُ', 'صَبَاحُ'],
+        ['c', 'When do you say مَعَ السَّلَامَةِ?', ['When you leave', 'When you arrive', 'When you eat', 'When you say thank you']]
+      ] },
+    { id: 'u3l2', kind: 'vocab', glyph: 'أَنَا', title: 'About me', desc: 'Say your name, where you are from and who you are.',
+      v: ['أَنَا|anaa|I', 'اِسْمِي|ismee|my name is', 'مَا اسْمُكَ؟|maa smuk?|what is your name?', 'طَالِب|ṭaalib|student (boy)', 'طَالِبَة|ṭaaliba|student (girl)', 'مِنْ أَيْنَ أَنْتَ؟|min ayna anta?|where are you from?', 'أَنَا مِنَ الإِمَارَاتِ|anaa mina l-imaaraat|I am from the Emirates', 'عُمْرِي|ʿumree|my age is', 'سَنَة|sana|year (of age)', 'أَسْكُنُ فِي|askunu fee|I live in', 'صَدِيق|ṣadeeq|friend', 'تَشَرَّفْنَا|tasharrafnaa|nice to meet you', 'أُحِبُّ|uḥibbu|I love / I like', 'لُغَة|lugha|language'],
+      teach: [['Introducing yourself', '<p>Arabic has no word for “am / is / are” in the present. <span class="ar">أَنَا طَالِبٌ</span> is literally “I student” = I am a student.</p>', [['اِسْمِي آدَمُ', 'my name is Adam'], ['أَنَا طَالِبٌ', 'I am a student'], ['أَنَا مِنْ دُبَيّ', 'I am from Dubai'], ['عُمْرِي سِتَّ عَشْرَةَ سَنَةً', 'I am sixteen years old'], ['أَسْكُنُ فِي أَبُوظَبِي', 'I live in Abu Dhabi'], ['أُحِبُّ كُرَةَ القَدَمِ', 'I like football']]]],
+      q: [
+        ['b', 'Build: my name is Adam', 'اِسْمِي آدَمُ', 'أَنَا'],
+        ['b', 'Build: I am a student', 'أَنَا طَالِبٌ', 'اِسْمِي'],
+        ['b', 'Build: I live in Abu Dhabi', 'أَسْكُنُ فِي أَبُوظَبِي', 'مِنْ'],
+        ['c', 'What does مَا اسْمُكَ؟ mean?', ['What is your name?', 'Where are you from?', 'How are you?', 'How old are you?']],
+        ['c', 'A girl says “I am a student”. Which is right?', ['أَنَا طَالِبَةٌ', 'أَنَا طَالِبٌ', 'هِيَ طَالِبٌ', 'أَنْتِ طَالِبَةٌ']],
+        ['c', 'Which question asks where someone is from?', ['مِنْ أَيْنَ أَنْتَ؟', 'مَا اسْمُكَ؟', 'كَيْفَ حَالُكَ؟', 'كَمْ عُمْرُكَ؟']],
+        ['k', 'Type أَنَا (I)', 'انا|أنا'],
+        ['s', 'اِسْمِي آدَمُ، وَأَنَا طَالِبٌ', 'My name is Adam, and I am a student']
+      ] },
+    { id: 'u3l3', kind: 'vocab', glyph: '٣', title: 'Numbers 0 to 10', desc: 'Count from zero to ten, and read Arabic digits.',
+      v: ['صِفْر|ṣifr|zero ٠', 'وَاحِد|waaḥid|one ١', 'اِثْنَان|ithnaan|two ٢', 'ثَلَاثَة|thalaatha|three ٣', 'أَرْبَعَة|arbaʿa|four ٤', 'خَمْسَة|khamsa|five ٥', 'سِتَّة|sitta|six ٦', 'سَبْعَة|sabʿa|seven ٧', 'ثَمَانِيَة|thamaaniya|eight ٨', 'تِسْعَة|tisʿa|nine ٩', 'عَشَرَة|ʿashara|ten ١٠'],
+      teach: [['Arabic digits', '<p>In the Gulf you will see two sets of digits. The “Arabic” digits are <span class="ar">٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩</span>. Numbers are written <b>left to right</b>, even inside Arabic text: <span class="ar">٢٠٢٦</span> = 2026.</p>', [['٠ ١ ٢ ٣ ٤', '0 1 2 3 4'], ['٥ ٦ ٧ ٨ ٩', '5 6 7 8 9'], ['١٠', '10']]]],
+      q: [
+        ['c', 'Which digit is ٧?', ['7', '6', '8', '2']],
+        ['c', 'Which digit is ٤?', ['4', '3', '6', '5']],
+        ['c', 'Which digit is ٦?', ['6', '7', '9', '2']],
+        ['c', 'How do you write 25 in Arabic digits?', ['٢٥', '٥٢', '٢٤', '٣٥']],
+        ['c', 'What is ثَلَاثَة + اِثْنَان?', ['خَمْسَة', 'سِتَّة', 'أَرْبَعَة', 'سَبْعَة']],
+        ['c', 'What is سَبْعَة + ثَلَاثَة?', ['عَشَرَة', 'تِسْعَة', 'ثَمَانِيَة', 'سِتَّة']],
+        ['c', 'Which number comes after ثَمَانِيَة?', ['تِسْعَة', 'سَبْعَة', 'عَشَرَة', 'سِتَّة']],
+        ['m', [['٣', 'three'], ['٨', 'eight'], ['٥', 'five'], ['٩', 'nine'], ['١', 'one']]]
+      ] },
+    { id: 'u3l4', kind: 'vocab', glyph: 'أُ', title: 'My family', desc: 'Father, mother, brothers, sisters and more.',
+      v: ['أُسْرَة|usra|family', 'أَب|ab|father', 'أُمّ|umm|mother', 'أَخ|akh|brother', 'أُخْت|ukht|sister', 'اِبْن|ibn|son', 'بِنْت|bint|daughter, girl', 'جَدّ|jadd|grandfather', 'جَدَّة|jadda|grandmother', 'عَمّ|ʿamm|uncle (father’s brother)', 'خَال|khaal|uncle (mother’s brother)', 'عَمَّة|ʿamma|aunt (father’s sister)', 'خَالَة|khaala|aunt (mother’s sister)', 'زَوْج|zawj|husband', 'زَوْجَة|zawja|wife'],
+      teach: [['Two kinds of uncle', '<p>Arabic is exact about family. Your father’s brother is <span class="ar">عَمّ</span>, your mother’s brother is <span class="ar">خَال</span>. The same goes for aunts: <span class="ar">عَمَّة</span> and <span class="ar">خَالَة</span>.</p><p>“My” is the ending <span class="ar">ـِي</span>: <span class="ar">أُمِّي</span> my mother, <span class="ar">أَخِي</span> my brother. “Father” and “brother” become <span class="ar">أَبِي</span>, <span class="ar">أَخِي</span>.</p>', [['أَبِي', 'my father'], ['أُمِّي', 'my mother'], ['أَخِي', 'my brother'], ['أُخْتِي', 'my sister'], ['عِنْدِي أَخَوَانِ', 'I have two brothers']]]],
+      q: [
+        ['c', 'Your MOTHER’S brother is your…', ['خَال', 'عَمّ', 'جَدّ', 'اِبْن']],
+        ['c', 'Your FATHER’S sister is your…', ['عَمَّة', 'خَالَة', 'جَدَّة', 'أُخْت']],
+        ['c', 'How do you say “my sister”?', ['أُخْتِي', 'أُخْتُكَ', 'أُخْتُهُ', 'أُخْت']],
+        ['c', 'How do you say “my father”?', ['أَبِي', 'أَبُوكَ', 'أَب', 'أَبُوهُ']],
+        ['b', 'Build: my mother and my father', 'أُمِّي وَأَبِي', 'أَخِي'],
+        ['c', 'Your father’s father is your…', ['جَدّ', 'عَمّ', 'خَال', 'أَخ']],
+        ['k', 'Type أُمّ (mother)', 'ام|أم']
+      ] },
+    { id: 'u3l5', kind: 'vocab', glyph: 'قَ', title: 'At school', desc: 'The things and people in your classroom.',
+      v: ['مَدْرَسَة|madrasa|school', 'فَصْل|faṣl|classroom', 'كِتَاب|kitaab|book', 'دَفْتَر|daftar|notebook', 'قَلَم|qalam|pen', 'مِمْحَاة|mimḥaa|eraser', 'مِسْطَرَة|misṭara|ruler', 'حَقِيبَة|ḥaqeeba|bag', 'سَبُّورَة|sabboora|board', 'مَكْتَب|maktab|desk', 'مُعَلِّم|muʿallim|teacher (man)', 'مُعَلِّمَة|muʿallima|teacher (woman)', 'دَرْس|dars|lesson', 'اِمْتِحَان|imtiḥaan|exam', 'وَاجِب|waajib|homework', 'سُؤَال|suʾaal|question', 'جَوَاب|jawaab|answer'],
+      q: [
+        ['c', 'Where do you write the homework?', ['دَفْتَر', 'سَبُّورَة', 'مَكْتَب', 'فَصْل']],
+        ['c', 'The opposite of سُؤَال (question) is…', ['جَوَاب', 'دَرْس', 'كِتَاب', 'اِمْتِحَان']],
+        ['b', 'Build: a big book', 'كِتَابٌ كَبِيرٌ', 'قَلَمٌ'],
+        ['b', 'Build: the teacher is in the classroom', 'المُعَلِّمُ فِي الفَصْلِ', 'عَلَى'],
+        ['c', 'What does الاِمْتِحَانُ سَهْلٌ mean?', ['The exam is easy', 'The lesson is long', 'The exam is hard', 'The question is easy']],
+        ['k', 'Type قَلَم (pen)', 'قلم'],
+        ['k', 'Type دَرْس (lesson)', 'درس']
+      ] },
+    { id: 'u3l6', kind: 'vocab', glyph: 'بَ', title: 'At home', desc: 'Rooms and things in the house.',
+      v: ['بَيْت|bayt|house, home', 'غُرْفَة|ghurfa|room', 'غُرْفَةُ النَّوْمِ|ghurfatu n-nawm|bedroom', 'مَطْبَخ|maṭbakh|kitchen', 'حَمَّام|ḥammaam|bathroom', 'بَاب|baab|door', 'نَافِذَة|naafidha|window', 'سَرِير|sareer|bed', 'كُرْسِيّ|kursiyy|chair', 'طَاوِلَة|ṭaawila|table', 'تِلْفَاز|tilfaaz|television', 'ثَلَّاجَة|thallaaja|fridge', 'حَدِيقَة|ḥadeeqa|garden', 'سَيَّارَة|sayyaara|car', 'مِفْتَاح|miftaaḥ|key'],
+      q: [
+        ['c', 'Where do you sleep?', ['غُرْفَةُ النَّوْمِ', 'المَطْبَخ', 'الحَدِيقَة', 'الحَمَّام']],
+        ['c', 'Where do you cook?', ['المَطْبَخ', 'غُرْفَةُ النَّوْمِ', 'الحَمَّام', 'السَّيَّارَة']],
+        ['c', 'Which keeps food cold?', ['ثَلَّاجَة', 'تِلْفَاز', 'سَرِير', 'نَافِذَة']],
+        ['b', 'Build: the house is big', 'البَيْتُ كَبِيرٌ', 'صَغِيرٌ'],
+        ['b', 'Build: a small room', 'غُرْفَةٌ صَغِيرَةٌ', 'كَبِيرٌ'],
+        ['k', 'Type بَاب (door)', 'باب']
+      ] },
+    { id: 'u3l7', kind: 'vocab', glyph: 'خُ', title: 'Food and drink', desc: 'What you eat and drink every day.',
+      v: ['طَعَام|ṭaʿaam|food', 'مَاء|maaʾ|water', 'خُبْز|khubz|bread', 'حَلِيب|ḥaleeb|milk', 'أَرُزّ|aruzz|rice', 'لَحْم|laḥm|meat', 'دَجَاج|dajaaj|chicken', 'سَمَك|samak|fish', 'بَيْض|bayḍ|eggs', 'تُفَّاح|tuffaaḥ|apples', 'مَوْز|mawz|bananas', 'تَمْر|tamr|dates', 'قَهْوَة|qahwa|coffee', 'شَاي|shaay|tea', 'عَصِير|ʿaṣeer|juice', 'فَطُور|faṭoor|breakfast', 'غَدَاء|ghadaaʾ|lunch', 'عَشَاء|ʿashaaʾ|dinner'],
+      teach: [['I want… / I like…', '<p><span class="ar">أُرِيدُ</span> = I want. <span class="ar">أُحِبُّ</span> = I like. <span class="ar">لَا أُحِبُّ</span> = I do not like.</p>', [['أُرِيدُ مَاءً، مِنْ فَضْلِكَ', 'I want water, please'], ['أُحِبُّ الأَرُزَّ وَالدَّجَاجَ', 'I like rice and chicken'], ['لَا أُحِبُّ القَهْوَةَ', 'I do not like coffee'], ['أَنَا جَائِعٌ', 'I am hungry'], ['أَنَا عَطْشَانُ', 'I am thirsty']]]],
+      q: [
+        ['c', 'Which meal is in the morning?', ['فَطُور', 'غَدَاء', 'عَشَاء', 'قَهْوَة']],
+        ['c', 'Which is a drink?', ['عَصِير', 'خُبْز', 'أَرُزّ', 'لَحْم']],
+        ['b', 'Build: I want water, please', 'أُرِيدُ مَاءً مِنْ فَضْلِكَ', 'شُكْرًا'],
+        ['b', 'Build: I like rice and chicken', 'أُحِبُّ الأَرُزَّ وَالدَّجَاجَ', 'السَّمَكَ'],
+        ['c', 'What does أَنَا عَطْشَانُ mean?', ['I am thirsty', 'I am hungry', 'I am tired', 'I am full']],
+        ['c', 'What does لَا أُحِبُّ القَهْوَةَ mean?', ['I do not like coffee', 'I like coffee', 'I want coffee', 'Coffee, please']],
+        ['k', 'Type تَمْر (dates)', 'تمر']
+      ] },
+    { id: 'u3l8', kind: 'vocab', glyph: 'لَ', title: 'Colours and describing words', desc: 'Colours, sizes and simple adjectives.',
+      v: ['أَحْمَر|aḥmar|red', 'أَزْرَق|azraq|blue', 'أَخْضَر|akhḍar|green', 'أَصْفَر|aṣfar|yellow', 'أَبْيَض|abyaḍ|white', 'أَسْوَد|aswad|black', 'كَبِير|kabeer|big', 'صَغِير|ṣagheer|small', 'طَوِيل|ṭaweel|tall, long', 'قَصِير|qaṣeer|short', 'جَدِيد|jadeed|new', 'قَدِيم|qadeem|old', 'سَهْل|sahl|easy', 'صَعْب|ṣaʿb|difficult', 'حَارّ|ḥaarr|hot', 'بَارِد|baarid|cold'],
+      teach: [['Colours change for feminine words', '<p>Most colours have a special feminine form: <span class="ar">أَحْمَر ← حَمْرَاء</span>, <span class="ar">أَزْرَق ← زَرْقَاء</span>, <span class="ar">أَخْضَر ← خَضْرَاء</span>, <span class="ar">أَصْفَر ← صَفْرَاء</span>, <span class="ar">أَبْيَض ← بَيْضَاء</span>, <span class="ar">أَسْوَد ← سَوْدَاء</span>.</p><p>Other adjectives just add <span class="ar">ة</span>: <span class="ar">كَبِير ← كَبِيرَة</span>.</p>', [['قَلَمٌ أَحْمَرُ', 'a red pen'], ['سَيَّارَةٌ حَمْرَاءُ', 'a red car'], ['البَحْرُ أَزْرَقُ', 'the sea is blue'], ['السَّمَاءُ زَرْقَاءُ', 'the sky is blue'], ['بَيْتٌ كَبِيرٌ', 'a big house'], ['غُرْفَةٌ كَبِيرَةٌ', 'a big room']]]],
+      q: [
+        ['c', 'The feminine of أَحْمَر is…', ['حَمْرَاء', 'أَحْمَرَة', 'حُمْر', 'أَحْمَرِيّ']],
+        ['c', 'The feminine of أَبْيَض is…', ['بَيْضَاء', 'أَبْيَضَة', 'بِيض', 'أَبْيَضِيّ']],
+        ['c', 'Choose: سَيَّارَةٌ ____ (a green car)', ['خَضْرَاءُ', 'أَخْضَرُ', 'خُضْرٌ', 'أَخْضَرَةٌ']],
+        ['c', 'Choose: قَلَمٌ ____ (a black pen)', ['أَسْوَدُ', 'سَوْدَاءُ', 'سُودٌ', 'أَسْوَدَةٌ']],
+        ['c', 'The opposite of كَبِير is…', ['صَغِير', 'طَوِيل', 'جَدِيد', 'قَدِيم']],
+        ['c', 'The opposite of سَهْل is…', ['صَعْب', 'بَارِد', 'قَصِير', 'جَمِيل']],
+        ['c', 'The opposite of حَارّ is…', ['بَارِد', 'صَعْب', 'جَدِيد', 'كَبِير']],
+        ['b', 'Build: the sky is blue', 'السَّمَاءُ زَرْقَاءُ', 'أَزْرَقُ'],
+        ['b', 'Build: a big room', 'غُرْفَةٌ كَبِيرَةٌ', 'كَبِيرٌ']
+      ] },
+    { id: 'u3l9', kind: 'vocab', glyph: 'يَ', title: 'My body', desc: 'Parts of the body and how you feel.',
+      v: ['جِسْم|jism|body', 'رَأْس|raʾs|head', 'وَجْه|wajh|face', 'عَيْن|ʿayn|eye', 'أُذُن|udhun|ear', 'أَنْف|anf|nose', 'فَم|fam|mouth', 'سِنّ|sinn|tooth', 'شَعْر|shaʿr|hair', 'يَد|yad|hand', 'رِجْل|rijl|leg, foot', 'قَلْب|qalb|heart', 'بَطْن|baṭn|stomach', 'مَرِيض|mareeḍ|ill', 'تَعْبَان|taʿbaan|tired'],
+      teach: [['When something hurts', '<p>To say something hurts, use <span class="ar">يُؤْلِمُنِي</span> (it hurts me) + the body part: <span class="ar">رَأْسِي يُؤْلِمُنِي</span> = my head hurts.</p>', [['رَأْسِي يُؤْلِمُنِي', 'my head hurts'], ['أَنَا مَرِيضٌ', 'I am ill'], ['أَنَا تَعْبَانُ', 'I am tired'], ['أَغْسِلُ يَدَيَّ', 'I wash my hands']]]],
+      q: [
+        ['c', 'What do you see with?', ['عَيْن', 'أُذُن', 'أَنْف', 'يَد']],
+        ['c', 'What do you hear with?', ['أُذُن', 'عَيْن', 'فَم', 'رِجْل']],
+        ['c', 'What do you walk with?', ['رِجْل', 'يَد', 'رَأْس', 'سِنّ']],
+        ['c', 'What does رَأْسِي يُؤْلِمُنِي mean?', ['My head hurts', 'I wash my head', 'My hand hurts', 'I am tired']],
+        ['b', 'Build: I am ill', 'أَنَا مَرِيضٌ', 'تَعْبَانُ'],
+        ['k', 'Type يَد (hand)', 'يد']
+      ] },
+    { id: 'u3l10', kind: 'vocab', glyph: 'سَ', title: 'Days and time', desc: 'Days of the week, today, tomorrow and yesterday.',
+      v: ['يَوْم|yawm|day', 'أُسْبُوع|usbooʿ|week', 'شَهْر|shahr|month', 'سَنَة|sana|year', 'اليَوْمَ|al-yawma|today', 'غَدًا|ghadan|tomorrow', 'أَمْسِ|amsi|yesterday', 'صَبَاح|ṣabaaḥ|morning', 'مَسَاء|masaaʾ|evening', 'لَيْل|layl|night', 'الأَحَد|al-aḥad|Sunday', 'الاِثْنَيْن|al-ithnayn|Monday', 'الثُّلَاثَاء|ath-thulaathaaʾ|Tuesday', 'الأَرْبِعَاء|al-arbiʿaaʾ|Wednesday', 'الخَمِيس|al-khamees|Thursday', 'الجُمُعَة|al-jumuʿa|Friday', 'السَّبْت|as-sabt|Saturday'],
+      teach: [['The week', '<p>Many day names come from numbers: <span class="ar">الأَحَد</span> (one) is the first day, <span class="ar">الاِثْنَيْن</span> (two), <span class="ar">الثُّلَاثَاء</span> (three), <span class="ar">الأَرْبِعَاء</span> (four), <span class="ar">الخَمِيس</span> (five). <span class="ar">الجُمُعَة</span> means the day of gathering, for Friday prayer.</p><p>In the UAE the weekend is <span class="ar">السَّبْت</span> and <span class="ar">الأَحَد</span>.</p>', [['اليَوْمُ يَوْمُ الاِثْنَيْنِ', 'today is Monday'], ['غَدًا يَوْمُ الثُّلَاثَاءِ', 'tomorrow is Tuesday'], ['أَمْسِ كَانَ يَوْمَ الأَحَدِ', 'yesterday was Sunday']]]],
+      q: [
+        ['c', 'If today is الأَحَد, tomorrow is…', ['الاِثْنَيْن', 'السَّبْت', 'الثُّلَاثَاء', 'الجُمُعَة']],
+        ['c', 'If today is الخَمِيس, yesterday was…', ['الأَرْبِعَاء', 'الجُمُعَة', 'الثُّلَاثَاء', 'السَّبْت']],
+        ['c', 'Which day comes after الجُمُعَة?', ['السَّبْت', 'الخَمِيس', 'الأَحَد', 'الاِثْنَيْن']],
+        ['c', 'Which word means “tomorrow”?', ['غَدًا', 'أَمْسِ', 'اليَوْمَ', 'لَيْل']],
+        ['c', 'How many days are in a أُسْبُوع?', ['سَبْعَة', 'خَمْسَة', 'عَشَرَة', 'ثَلَاثَة']],
+        ['b', 'Build: today is Monday', 'اليَوْمُ يَوْمُ الاِثْنَيْنِ', 'غَدًا'],
+        ['m', [['صَبَاح', 'morning'], ['مَسَاء', 'evening'], ['لَيْل', 'night'], ['شَهْر', 'month'], ['سَنَة', 'year']]]
+      ] },
+    { id: 'u3l11', kind: 'read', title: 'Reading: I am Adam', desc: 'A boy introduces himself and his family.',
+      text: { title: 'أَنَا آدَمُ', lines: [
+        ['مَرْحَبًا! اِسْمِي آدَمُ.', 'Hello! My name is Adam.'],
+        ['أَنَا طَالِبٌ فِي الصَّفِّ الحَادِيَ عَشَرَ.', 'I am a student in Grade 11.'],
+        ['أَسْكُنُ فِي دُبَيّ مَعَ أُسْرَتِي.', 'I live in Dubai with my family.'],
+        ['أَبِي مُهَنْدِسٌ، وَأُمِّي طَبِيبَةٌ.', 'My father is an engineer, and my mother is a doctor.'],
+        ['عِنْدِي أَخٌ وَاحِدٌ وَأُخْتَانِ.', 'I have one brother and two sisters.'],
+        ['بَيْتُنَا كَبِيرٌ، وَفِيهِ حَدِيقَةٌ جَمِيلَةٌ.', 'Our house is big, and it has a beautiful garden.'],
+        ['أُحِبُّ كُرَةَ القَدَمِ وَالسِّبَاحَةَ.', 'I like football and swimming.'],
+        ['أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ كُلَّ يَوْمٍ.', 'I learn the Arabic language every day.']
+      ] },
+      v: ['مُهَنْدِس|muhandis|engineer', 'طَبِيبَة|ṭabeeba|doctor (woman)', 'عِنْدِي|ʿindee|I have', 'السِّبَاحَة|as-sibaaḥa|swimming', 'كُلَّ يَوْمٍ|kulla yawm|every day', 'أَتَعَلَّمُ|ataʿallamu|I learn'],
+      q: [
+        ['c', 'Where does Adam live?', ['in Dubai', 'in Abu Dhabi', 'in Sharjah', 'in Al Ain']],
+        ['c', 'What is Adam’s mother’s job?', ['a doctor', 'an engineer', 'a teacher', 'a student']],
+        ['c', 'How many sisters does Adam have?', ['two', 'one', 'three', 'none']],
+        ['c', 'What does Adam like?', ['football and swimming', 'reading and drawing', 'cooking', 'cars']],
+        ['c', 'What is in Adam’s house?', ['a beautiful garden', 'a big kitchen', 'a red car', 'a library']],
+        ['c', 'What does عِنْدِي mean?', ['I have', 'my name', 'I live', 'my family']],
+        ['b', 'Build: I learn Arabic every day', 'أَتَعَلَّمُ العَرَبِيَّةَ كُلَّ يَوْمٍ', 'أُحِبُّ']
+      ] },
+    { id: 'u3l12', kind: 'write', title: 'Writing: introduce yourself', desc: 'Write four sentences about yourself.',
+      q: [
+        ['b', 'Build: my name is Sara', 'اِسْمِي سَارَةُ', 'أَنَا'],
+        ['b', 'Build: I live in Al Ain', 'أَسْكُنُ فِي العَيْنِ', 'مِنْ'],
+        ['b', 'Build: I have one brother', 'عِنْدِي أَخٌ وَاحِدٌ', 'أُخْتٌ'],
+        ['k', 'Type: اِسْمِي (my name is)', 'اسمي'],
+        ['k', 'Type: أُسْرَتِي (my family)', 'اسرتي|أسرتي']
+      ],
+      write: { title: 'About me', task: 'Write 4 to 6 short sentences about yourself: your name, your age, where you live, your family and something you like.',
+        hints: [['اِسْمِي …', 'My name is …'], ['عُمْرِي … سَنَةً', 'I am … years old'], ['أَسْكُنُ فِي …', 'I live in …'], ['عِنْدِي …', 'I have …'], ['أُحِبُّ …', 'I like …']],
+        check: ['I wrote my name and my age', 'I wrote where I live', 'I wrote about my family', 'I wrote something I like', 'Every sentence is written from right to left'],
+        model: 'اِسْمِي عُمَرُ. عُمْرِي سَبْعَ عَشْرَةَ سَنَةً.\nأَسْكُنُ فِي أَبُوظَبِي مَعَ أُسْرَتِي.\nعِنْدِي أَخٌ وَأُخْتٌ.\nأُحِبُّ كُرَةَ السَّلَّةِ وَالأَلْعَابَ الإِلِكْتُرُونِيَّةَ.',
+        modelEn: 'My name is Omar. I am 17. I live in Abu Dhabi with my family. I have a brother and a sister. I like basketball and video games.' } },
+    { id: 'u3t', kind: 'test', title: 'Unit 3 exam: the word maze', desc: 'Words from every lesson in this unit.', size: 12 }
+  ]
+});

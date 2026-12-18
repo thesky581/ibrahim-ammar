@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0E7C5A"/>
+  <circle cx="380" cy="132" r="40" fill="#F2A100"/>
+  <text x="256" y="350" text-anchor="middle" font-family="'Noto Naskh Arabic','Segoe UI',Tahoma,serif" font-size="300" font-weight="700" fill="#FFFFFF">أ</text>
+</svg>

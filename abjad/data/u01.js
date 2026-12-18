@@ -1,0 +1,130 @@
+ABJAD.units.push({
+  id: 'u1', title: 'The alphabet', ar: 'الحُرُوفُ الهِجَائِيَّةُ', desc: 'All 28 letters: their names, sounds and shapes.',
+  lessons: [
+    { id: 'u1l1', kind: 'letters', title: 'ا ب ت ث', desc: 'Your first four letters. Three of them share one shape and differ only by their dots.',
+      intro: [
+        ['Welcome to Arabic!', '<p>Arabic is written and read <b>from right to left</b>. It has <b>28 letters</b>, and most of them join the letter that comes after them, like joined-up handwriting.</p><p>There are no capital letters. Instead, a letter changes its shape a little depending on where it sits in a word: alone, at the start, in the middle or at the end.</p><div class="tip">Many letters share one shape and differ only by their <b>dots</b>. Always look at the dots: how many, and above or below?</div>', [['بَاب', 'door: read it from right to left'], ['تُوت', 'berries']]]
+      ],
+      letters: ['ا', 'ب', 'ت', 'ث'],
+      q: [
+        ['c', 'Which way do you read Arabic?', ['From right to left', 'From left to right', 'From top to bottom', 'From bottom to top']],
+        ['c', 'ب ت ث have the same shape. What makes them different?', ['The number and place of the dots', 'Their size', 'Their colour', 'Nothing, they are the same letter']],
+        ['c', 'How many dots does ث have?', ['Three, above', 'Two, above', 'One, below', 'None']],
+        ['c', 'How many dots does ت have?', ['Two, above', 'Three, above', 'One, below', 'One, above']],
+        ['c', 'Where is the dot of ب?', ['One dot below', 'One dot above', 'Two dots below', 'In the middle']],
+        ['c', 'Find the letter ت in this word: تَمْر', ['The first letter on the right', 'The last letter on the left', 'The middle letter', 'It is not in the word']],
+        ['c', 'Which word starts with ب?', ['بَيْت', 'تِين', 'ثَوْب', 'أَب']],
+        ['l', 'تَاء', ['ت', 'ب', 'ث', 'ن']],
+        ['l', 'ثَاء', ['ث', 'ت', 'ب', 'ش']]
+      ] },
+    { id: 'u1l2', kind: 'letters', title: 'ج ح خ', desc: 'One shape, three letters: dot inside, no dot, dot above.',
+      letters: ['ج', 'ح', 'خ'],
+      intro: [['The ج family', '<p>These three letters share one shape. Only the dot changes:</p><p><span class="ar">ج</span> has a dot <b>inside</b>, <span class="ar">ح</span> has <b>no dot</b>, and <span class="ar">خ</span> has a dot <b>above</b>.</p><div class="tip"><span class="ar">ح</span> and <span class="ar">خ</span> are made in the throat. <span class="ar">ح</span> is a clean, breathy h; <span class="ar">خ</span> is scratchy, like clearing your throat softly.</div>', [['جَمَل', 'camel'], ['حَلِيب', 'milk'], ['خُبْز', 'bread']]]],
+      q: [
+        ['c', 'Which letter has a dot inside its curve?', ['ج', 'ح', 'خ', 'ع']],
+        ['c', 'Which letter has no dot at all?', ['ح', 'ج', 'خ', 'غ']],
+        ['c', 'Which letter has one dot above?', ['خ', 'ج', 'ح', 'ب']],
+        ['c', 'Which word starts with خ?', ['خَرُوف', 'حِصَان', 'جَزَر', 'بَحْر']],
+        ['c', 'Which word starts with ح?', ['حِصَان', 'خَيْمَة', 'جَبَل', 'تَاج']],
+        ['l', 'جِيم', ['ج', 'ح', 'خ', 'ع']],
+        ['l', 'خَاء', ['خ', 'ح', 'ج', 'غ']],
+        ['l', 'حَاء', ['ح', 'خ', 'ج', 'ه']],
+        ['m', [['ج', 'jeem'], ['ح', 'ḥaa'], ['خ', 'khaa'], ['ب', 'baa'], ['ث', 'thaa']]]
+      ] },
+    { id: 'u1l3', kind: 'letters', title: 'د ذ ر ز', desc: 'Four letters that never join the letter after them.',
+      letters: ['د', 'ذ', 'ر', 'ز'],
+      intro: [['Letters that do not join forward', '<p>Six letters in Arabic <b>never join the letter after them</b>: <span class="ar">ا د ذ ر ز و</span>. They join the letter before them, but leave a small gap after.</p><p>That is why the word <span class="ar">دَار</span> (house) has no joins at all: every letter in it is a non-joiner.</p><div class="tip"><span class="ar">د</span> and <span class="ar">ذ</span> sit on the line. <span class="ar">ر</span> and <span class="ar">ز</span> dip below the line.</div>', [['دَار', 'house: no joins at all'], ['وَرْد', 'roses'], ['زَيْت', 'oil']]]],
+      q: [
+        ['c', 'Which of these letters NEVER joins the letter after it?', ['د', 'ب', 'ج', 'ت']],
+        ['c', 'Which group never joins forward?', ['ا د ذ ر ز و', 'ب ت ث ج ح خ', 'س ش ص ض', 'ف ق ك ل']],
+        ['c', 'What is the difference between ر and ز?', ['ز has a dot above', 'ر has a dot above', 'ز is bigger', 'There is no difference']],
+        ['c', 'What is the difference between د and ذ?', ['ذ has a dot above', 'د has a dot above', 'د goes below the line', 'ذ joins forward']],
+        ['c', 'Which word starts with ذ?', ['ذِئْب', 'دِيك', 'زَهْرَة', 'رَأْس']],
+        ['c', 'Which word starts with ر?', ['رَأْس', 'زَرَافَة', 'دُودَة', 'ذُرَة']],
+        ['l', 'زَاي', ['ز', 'ر', 'ذ', 'د']],
+        ['l', 'دَال', ['د', 'ذ', 'ر', 'ز']],
+        ['c', 'How many joins does the word دَار have?', ['None', 'One', 'Two', 'Three']]
+      ] },
+    { id: 'u1l4', kind: 'letters', title: 'س ش ص ض', desc: 'Light and heavy: s, sh, and the two “heavy” letters.',
+      letters: ['س', 'ش', 'ص', 'ض'],
+      intro: [['Light and heavy sounds', '<p>Arabic has four <b>heavy</b> letters: <span class="ar">ص ض ط ظ</span>. To say them, keep your tongue low and back, and round your mouth a little. They make the vowel next to them sound deeper.</p><p><span class="ar">س</span> is a light s. <span class="ar">ص</span> is its heavy partner. Compare <span class="ar">سَيْف</span> (sword) and <span class="ar">صَيْف</span> (summer): only the s changes, and the meaning changes.</p>', [['سَيْف', 'sword (light s)'], ['صَيْف', 'summer (heavy s)'], ['شَمْس', 'sun'], ['ضَوْء', 'light']]]],
+      q: [
+        ['c', 'Which letter is the HEAVY partner of س?', ['ص', 'ش', 'ث', 'ز']],
+        ['c', 'Which letter is s with three dots, making “sh”?', ['ش', 'ث', 'س', 'ص']],
+        ['c', 'What is the difference between ص and ض?', ['ض has a dot above', 'ص has a dot above', 'ض is smaller', 'No difference']],
+        ['l', 'صَيْف', ['صَيْف', 'سَيْف', 'ضَيْف', 'شَيْء']],
+        ['l', 'سَيْف', ['سَيْف', 'صَيْف', 'ضَيْف', 'زَيْت']],
+        ['c', 'صَيْف means summer. What does سَيْف mean?', ['sword', 'summer', 'guest', 'thing']],
+        ['c', 'Which word starts with ش?', ['شَجَرَة', 'سَيَّارَة', 'صُورَة', 'ضَابِط']],
+        ['c', 'Which of these is a heavy letter?', ['ض', 'س', 'ش', 'ت']]
+      ] },
+    { id: 'u1l5', kind: 'letters', title: 'ط ظ ع غ', desc: 'Two more heavy letters, and two throat letters.',
+      letters: ['ط', 'ظ', 'ع', 'غ'],
+      intro: [['Heavy t and the throat letters', '<p><span class="ar">ط</span> is a heavy t, and <span class="ar">ظ</span> is the same shape with a dot.</p><p><span class="ar">ع</span> (ʿayn) has no sound in English: tighten the middle of your throat and let a voiced sound squeeze out. <span class="ar">غ</span> is the same shape with a dot, and it sounds like gargling.</p><div class="tip">Compare <span class="ar">تِين</span> (figs, light t) with <span class="ar">طِين</span> (mud, heavy t).</div>', [['تِين', 'figs (light t)'], ['طِين', 'mud (heavy t)'], ['عَيْن', 'eye'], ['غَزَال', 'gazelle']]]],
+      q: [
+        ['c', 'Which letter is the heavy partner of ت?', ['ط', 'ظ', 'ث', 'د']],
+        ['c', 'What is the difference between ع and غ?', ['غ has a dot above', 'ع has a dot above', 'غ is bigger', 'They are the same']],
+        ['c', 'What is the difference between ط and ظ?', ['ظ has a dot above', 'ط has a dot above', 'ظ goes below the line', 'No difference']],
+        ['l', 'طِين', ['طِين', 'تِين', 'دِين', 'سِين']],
+        ['c', 'Which word starts with غ?', ['غُرْفَة', 'عُصْفُور', 'طَبِيب', 'ظِلّ']],
+        ['c', 'Which word starts with ع?', ['عُصْفُور', 'غُرَاب', 'أَرْنَب', 'هُدْهُد']],
+        ['l', 'عَيْن', ['ع', 'غ', 'ا', 'ح']],
+        ['m', [['ط', 'ṭaa'], ['ظ', 'ẓaa'], ['ع', 'ʿayn'], ['غ', 'ghayn'], ['ص', 'ṣaad']]]
+      ] },
+    { id: 'u1l6', kind: 'letters', title: 'ف ق ك ل', desc: 'f, the deep q, k and l.',
+      letters: ['ف', 'ق', 'ك', 'ل'],
+      intro: [['ف and ق', '<p><span class="ar">ف</span> has <b>one</b> dot and sits on the line. <span class="ar">ق</span> has <b>two</b> dots and dips below the line.</p><p><span class="ar">ق</span> is made deep in the throat, much further back than <span class="ar">ك</span>. Compare <span class="ar">قَلْب</span> (heart) with <span class="ar">كَلْب</span> (dog)!</p><div class="tip"><span class="ar">ل</span> followed by <span class="ar">ا</span> makes a special joined shape: <span class="ar">لا</span> (laa), which also means “no”.</div>', [['قَلْب', 'heart (deep q)'], ['كَلْب', 'dog (k)'], ['فَم', 'mouth'], ['لا', 'no: lām + alif joined']]]],
+      q: [
+        ['c', 'How do you tell ف from ق?', ['ف has one dot, ق has two', 'ف has two dots, ق has one', 'ق has no dots', 'They look the same']],
+        ['l', 'قَلْب', ['قَلْب', 'كَلْب', 'قَلَم', 'كَلِمَة']],
+        ['c', 'قَلْب means heart. What does كَلْب mean?', ['dog', 'heart', 'pen', 'word']],
+        ['c', 'Which shape is lām joined with alif?', ['لا', 'لم', 'ال', 'ىا']],
+        ['c', 'What does لا mean?', ['no', 'yes', 'and', 'in']],
+        ['c', 'Which word starts with ك?', ['كُرَة', 'قِطّ', 'فَرَاشَة', 'لَيْل']],
+        ['c', 'Which word starts with ق?', ['قِطّ', 'كُرْسِيّ', 'فَأْر', 'لَوْن']],
+        ['l', 'لَام', ['ل', 'ك', 'ف', 'ق']]
+      ] },
+    { id: 'u1l7', kind: 'letters', title: 'م ن ه و ي', desc: 'The last five letters of the alphabet.',
+      letters: ['م', 'ن', 'ه', 'و', 'ي'],
+      intro: [['Letters that are also vowels', '<p><span class="ar">و</span> and <span class="ar">ي</span> do two jobs. At the start of a syllable they are consonants (w, y). After a vowel sound they make a <b>long vowel</b>: <span class="ar">و</span> = oo, <span class="ar">ي</span> = ee.</p><p><span class="ar">ه</span> changes its look a lot: <span class="ar">هـ</span> at the start, <span class="ar">ـهـ</span> in the middle, <span class="ar">ـه</span> at the end.</p>', [['نُور', 'light: و is a long oo'], ['فِيل', 'elephant: ي is a long ee'], ['وَلَد', 'boy: و is w'], ['يَوْم', 'day: ي is y']]]],
+      q: [
+        ['c', 'In نُور (light), what sound does و make?', ['a long oo', 'w', 'a long ee', 'no sound']],
+        ['c', 'In فِيل (elephant), what sound does ي make?', ['a long ee', 'y', 'a long oo', 'a long aa']],
+        ['c', 'Which letter has two dots below?', ['ي', 'ت', 'ن', 'ق']],
+        ['c', 'Which letter has one dot above and a deep bowl shape?', ['ن', 'ب', 'ف', 'ت']],
+        ['c', 'Which of these is the letter ه at the START of a word?', ['هـ', 'ـه', 'ـهـ', 'ة']],
+        ['l', 'مِيم', ['م', 'ن', 'ه', 'و']],
+        ['l', 'يَاء', ['ي', 'ب', 'ت', 'ن']],
+        ['c', 'Which word starts with و?', ['وَلَد', 'يَوْم', 'مَاء', 'نَهْر']]
+      ] },
+    { id: 'u1l8', kind: 'letters', glyph: 'بـ', title: 'Joining letters', desc: 'How letters change shape when they join: start, middle and end.',
+      letters: ['ب', 'ك', 'ع', 'ه'],
+      intro: [['Four shapes for each letter', '<p>Every joining letter has four shapes: <b>alone</b>, at the <b>start</b>, in the <b>middle</b>, and at the <b>end</b> of a word. Usually the start and middle shapes are short, and the end shape keeps its tail.</p><p>Look at <span class="ar">ب</span>: <span class="ar">بـ</span> (start), <span class="ar">ـبـ</span> (middle), <span class="ar">ـب</span> (end).</p><div class="tip">Letters that change the most: <span class="ar">ع</span> (<span class="ar">عـ ـعـ ـع</span>), <span class="ar">ه</span> (<span class="ar">هـ ـهـ ـه</span>) and <span class="ar">ك</span> (<span class="ar">كـ ـكـ ـك</span>).</div>', [['بَاب', 'b at the start and at the end'], ['كَعْك', 'k at the start and at the end'], ['شَعْر', 'ʿayn in the middle'], ['وَجْه', 'h at the end']]],
+        ['Spelling out a word', '<p>Arabic words are written by joining letters. The word <span class="ar">كَتَبَ</span> (he wrote) is <span class="ar">ك + ت + ب</span>. The word <span class="ar">قَلَم</span> (pen) is <span class="ar">ق + ل + م</span>.</p>', [['كَتَبَ', 'k + t + b'], ['قَلَم', 'q + l + m'], ['بَحْر', 'b + ḥ + r: sea']]]],
+      q: [
+        ['c', 'Which letters make the word قَلَم?', ['ق + ل + م', 'ك + ل + م', 'ق + ن + م', 'ف + ل + م']],
+        ['c', 'Which letters make the word بَحْر?', ['ب + ح + ر', 'ب + خ + ر', 'ن + ح + ز', 'ب + ج + ر']],
+        ['c', 'Which letters make the word شَمْس?', ['ش + م + س', 'س + م + ش', 'ش + ن + س', 'ص + م + س']],
+        ['c', 'Which is ع in the MIDDLE of a word?', ['ـعـ', 'عـ', 'ـع', 'ع']],
+        ['c', 'Which is ه at the END of a word (joined)?', ['ـه', 'هـ', 'ـهـ', 'ة']],
+        ['c', 'Which is ك at the START of a word?', ['كـ', 'ـك', 'ـكـ', 'ك']],
+        ['c', 'Which word is spelled ك + ت + ب?', ['كَتَبَ', 'كَلْب', 'تَعِبَ', 'بَكَى']],
+        ['c', 'In the word نَهْر (river), which form of ه do you see?', ['the middle form', 'the start form', 'the end form', 'the alone form']]
+      ] },
+    { id: 'u1l9', kind: 'letters', glyph: 'ث', title: 'Look-alike letters', desc: 'Practise telling apart the letters that look and sound alike.',
+      letters: ['ث', 'ذ', 'ظ', 'ق', 'ك', 'ه'],
+      intro: [['Letters that are easy to mix up', '<p>Look-alikes: <span class="ar">ب ت ث ن ي</span>, <span class="ar">ج ح خ</span>, <span class="ar">د ذ</span>, <span class="ar">ر ز</span>, <span class="ar">س ش</span>, <span class="ar">ص ض</span>, <span class="ar">ط ظ</span>, <span class="ar">ع غ</span>, <span class="ar">ف ق</span>.</p><p>Sound-alikes: <span class="ar">س/ص</span>, <span class="ar">ت/ط</span>, <span class="ar">د/ض</span>, <span class="ar">ذ/ظ</span>, <span class="ar">ك/ق</span>, <span class="ar">ه/ح</span>, <span class="ar">ء/ع</span>. Listen carefully: changing one of them can change the whole meaning.</p>', [['نَار', 'fire'], ['نُور', 'light'], ['قَمَر', 'moon'], ['كَبِير', 'big']]]],
+      q: [
+        ['c', 'Which group shares exactly the same body shape?', ['ب ت ث', 'ب ج د', 'س ص ط', 'ف ك ل']],
+        ['c', 'Which letter has three dots ABOVE and three teeth?', ['ش', 'ث', 'س', 'ص']],
+        ['c', 'How many dots does ن have?', ['One above', 'Two above', 'One below', 'None']],
+        ['l', 'كَلْب', ['كَلْب', 'قَلْب', 'قَلَم', 'كَتَبَ']],
+        ['l', 'هَوَاء', ['هَوَاء', 'دَوَاء', 'سَوَاء', 'غِذَاء']],
+        ['c', 'Which letter is NOT a heavy letter?', ['س', 'ص', 'ط', 'ظ']],
+        ['c', 'Which pair differs only by a dot?', ['ع غ', 'ع ه', 'س ص', 'ك ق']],
+        ['c', 'Which letter dips below the line?', ['ق', 'ف', 'د', 'ط']],
+        ['m', [['ث', 'thaa'], ['ذ', 'dhaal'], ['ظ', 'ẓaa'], ['ق', 'qaaf'], ['ك', 'kaaf']]]
+      ] },
+    { id: 'u1t', kind: 'test', title: 'Unit 1 exam: the letter maze', desc: 'Every question is about the 28 letters. Escape the maze to open Unit 2.', size: 10 }
+  ]
+});
