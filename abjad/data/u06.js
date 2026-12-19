@@ -94,8 +94,8 @@ ABJAD.units.push({
       text: { title: 'دَوْلَةُ الإِمَارَاتِ العَرَبِيَّةِ المُتَّحِدَةِ', lines: [
         ['تَأَسَّسَتْ دَوْلَةُ الإِمَارَاتِ فِي الثَّانِي مِنْ دِيسَمْبَرَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَوَاحِدٍ وَسَبْعِينَ.', 'The UAE was founded on 2 December 1971.'],
         ['تَتَكَوَّنُ الدَّوْلَةُ مِنْ سَبْعِ إِمَارَاتٍ.', 'The country is made up of seven emirates.'],
-        ['هِيَ أَبُوظَبِي، وَدُبَيّ، وَالشَّارِقَةُ، وَعَجْمَانُ، وَأُمُّ القَيْوَيْنِ، وَرَأْسُ الخَيْمَةِ، وَالفُجَيْرَةُ.', 'They are Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah.'],
-        ['أَبُوظَبِي هِيَ العَاصِمَةُ، وَهِيَ أَكْبَرُ الإِمَارَاتِ مِسَاحَةً.', 'Abu Dhabi is the capital, and it is the largest emirate by area.'],
+        ['هِيَ أَبُوظَبْي، وَدُبَيّ، وَالشَّارِقَةُ، وَعَجْمَانُ، وَأُمُّ القَيْوَيْنِ، وَرَأْسُ الخَيْمَةِ، وَالفُجَيْرَةُ.', 'They are Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah.'],
+        ['أَبُوظَبْي هِيَ العَاصِمَةُ، وَهِيَ أَكْبَرُ الإِمَارَاتِ مِسَاحَةً.', 'Abu Dhabi is the capital, and it is the largest emirate by area.'],
         ['وَدُبَيّ مَدِينَةٌ عَالَمِيَّةٌ، فِيهَا أَطْوَلُ بُرْجٍ فِي العَالَمِ.', 'Dubai is a global city, with the tallest tower in the world.'],
         ['كَانَ الشَّيْخُ زَايِدُ بْنُ سُلْطَانَ آلِ نَهْيَانَ أَوَّلَ رَئِيسٍ لِلدَّوْلَةِ.', 'Sheikh Zayed bin Sultan Al Nahyan was the first President of the country.'],
         ['يُحِبُّ النَّاسُ فِي الإِمَارَاتِ الكَرَمَ وَالضِّيَافَةَ.', 'People in the Emirates love generosity and hospitality.'],
@@ -113,7 +113,7 @@ ABJAD.units.push({
       ] },
     { id: 'u6l9', kind: 'write', title: 'Writing: compare two places', desc: 'Compare two cities, or two things you know.',
       q: [
-        ['b', 'Build: Abu Dhabi is bigger than Dubai', 'أَبُوظَبِي أَكْبَرُ مِنْ دُبَيّ', 'كَبِيرَةٌ'],
+        ['b', 'Build: Abu Dhabi is bigger than Dubai', 'أَبُوظَبْي أَكْبَرُ مِنْ دُبَيّ', 'كَبِيرَةٌ'],
         ['b', 'Build: there are many tall towers in Dubai', 'فِي دُبَيّ أَبْرَاجٌ طَوِيلَةٌ كَثِيرَةٌ', 'طَوِيلٌ'],
         ['b', 'Build: but Al Ain is quieter', 'لَكِنَّ العَيْنَ أَهْدَأُ', 'هَادِئَةٌ']
       ],

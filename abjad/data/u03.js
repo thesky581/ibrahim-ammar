@@ -15,11 +15,11 @@ ABJAD.units.push({
       ] },
     { id: 'u3l2', kind: 'vocab', glyph: 'أَنَا', title: 'About me', desc: 'Say your name, where you are from and who you are.',
       v: ['أَنَا|anaa|I', 'اِسْمِي|ismee|my name is', 'مَا اسْمُكَ؟|maa smuk?|what is your name?', 'طَالِب|ṭaalib|student (boy)', 'طَالِبَة|ṭaaliba|student (girl)', 'مِنْ أَيْنَ أَنْتَ؟|min ayna anta?|where are you from?', 'أَنَا مِنَ الإِمَارَاتِ|anaa mina l-imaaraat|I am from the Emirates', 'عُمْرِي|ʿumree|my age is', 'سَنَة|sana|year (of age)', 'أَسْكُنُ فِي|askunu fee|I live in', 'صَدِيق|ṣadeeq|friend', 'تَشَرَّفْنَا|tasharrafnaa|nice to meet you', 'أُحِبُّ|uḥibbu|I love / I like', 'لُغَة|lugha|language'],
-      teach: [['Introducing yourself', '<p>Arabic has no word for “am / is / are” in the present. <span class="ar">أَنَا طَالِبٌ</span> is literally “I student” = I am a student.</p>', [['اِسْمِي آدَمُ', 'my name is Adam'], ['أَنَا طَالِبٌ', 'I am a student'], ['أَنَا مِنْ دُبَيّ', 'I am from Dubai'], ['عُمْرِي سِتَّ عَشْرَةَ سَنَةً', 'I am sixteen years old'], ['أَسْكُنُ فِي أَبُوظَبِي', 'I live in Abu Dhabi'], ['أُحِبُّ كُرَةَ القَدَمِ', 'I like football']]]],
+      teach: [['Introducing yourself', '<p>Arabic has no word for “am / is / are” in the present. <span class="ar">أَنَا طَالِبٌ</span> is literally “I student” = I am a student.</p>', [['اِسْمِي آدَمُ', 'my name is Adam'], ['أَنَا طَالِبٌ', 'I am a student'], ['أَنَا مِنْ دُبَيّ', 'I am from Dubai'], ['عُمْرِي سِتَّ عَشْرَةَ سَنَةً', 'I am sixteen years old'], ['أَسْكُنُ فِي أَبُوظَبْي', 'I live in Abu Dhabi'], ['أُحِبُّ كُرَةَ القَدَمِ', 'I like football']]]],
       q: [
         ['b', 'Build: my name is Adam', 'اِسْمِي آدَمُ', 'أَنَا'],
         ['b', 'Build: I am a student', 'أَنَا طَالِبٌ', 'اِسْمِي'],
-        ['b', 'Build: I live in Abu Dhabi', 'أَسْكُنُ فِي أَبُوظَبِي', 'مِنْ'],
+        ['b', 'Build: I live in Abu Dhabi', 'أَسْكُنُ فِي أَبُوظَبْي', 'مِنْ'],
         ['c', 'What does مَا اسْمُكَ؟ mean?', ['What is your name?', 'Where are you from?', 'How are you?', 'How old are you?']],
         ['c', 'A girl says “I am a student”. Which is right?', ['أَنَا طَالِبَةٌ', 'أَنَا طَالِبٌ', 'هِيَ طَالِبٌ', 'أَنْتِ طَالِبَةٌ']],
         ['c', 'Which question asks where someone is from?', ['مِنْ أَيْنَ أَنْتَ؟', 'مَا اسْمُكَ؟', 'كَيْفَ حَالُكَ؟', 'كَمْ عُمْرُكَ؟']],
@@ -153,7 +153,7 @@ ABJAD.units.push({
       write: { title: 'About me', task: 'Write 4 to 6 short sentences about yourself: your name, your age, where you live, your family and something you like.',
         hints: [['اِسْمِي …', 'My name is …'], ['عُمْرِي … سَنَةً', 'I am … years old'], ['أَسْكُنُ فِي …', 'I live in …'], ['عِنْدِي …', 'I have …'], ['أُحِبُّ …', 'I like …']],
         check: ['I wrote my name and my age', 'I wrote where I live', 'I wrote about my family', 'I wrote something I like', 'Every sentence is written from right to left'],
-        model: 'اِسْمِي عُمَرُ. عُمْرِي سَبْعَ عَشْرَةَ سَنَةً.\nأَسْكُنُ فِي أَبُوظَبِي مَعَ أُسْرَتِي.\nعِنْدِي أَخٌ وَأُخْتٌ.\nأُحِبُّ كُرَةَ السَّلَّةِ وَالأَلْعَابَ الإِلِكْتُرُونِيَّةَ.',
+        model: 'اِسْمِي عُمَرُ. عُمْرِي سَبْعَ عَشْرَةَ سَنَةً.\nأَسْكُنُ فِي أَبُوظَبْي مَعَ أُسْرَتِي.\nعِنْدِي أَخٌ وَأُخْتٌ.\nأُحِبُّ كُرَةَ السَّلَّةِ وَالأَلْعَابَ الإِلِكْتُرُونِيَّةَ.',
         modelEn: 'My name is Omar. I am 17. I live in Abu Dhabi with my family. I have a brother and a sister. I like basketball and video games.' } },
     { id: 'u3r', kind: 'review', title: 'Revision: first words', desc: 'Greetings, numbers, family, school, home, food, colours and time.', from: ['u3l1', 'u3l2', 'u3l3', 'u3l4', 'u3l5', 'u3l6', 'u3l7', 'u3l8', 'u3l10'] },
     { id: 'u3t', kind: 'test', title: 'Exam: the word maze', desc: 'Words from every lesson in this unit.', size: 12 }

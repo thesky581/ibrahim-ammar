@@ -43,12 +43,13 @@ if(ios)r.classList.add('ios');if(ios&&!navigator.standalone&&!matchMedia('(displ
 <main id="view" tabindex="-1"></main>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <a href="#/" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Learn</span></a>
-  <a href="#/letters" data-tab="letters"><span class="glyph ar">أ ب</span><span>Letters</span></a>
+  <a href="#/words" data-tab="words"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="13" height="15" rx="2"/><path d="M7.5 5V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-3"/><path d="M7 11.5h6M7 15h4"/></svg><span>Words</span></a>
   <a href="#/read" data-tab="read"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg><span>Read</span></a>
   <a href="#/notes" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg><span>Notes</span></a>
   <a href="#/me" data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9c0-4 3.6-7 8-7s8 3 8 7z"/></svg><span>Me</span></a>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
+<button type="button" class="stop-fab" id="stopFab" hidden aria-label="Stop the sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop</button>
 <noscript><p style="padding:24px">Abjad needs JavaScript to run.</p></noscript>
 <script src="data/letters.js"></script>
 <script src="data/u01.js"></script>
@@ -66,6 +67,10 @@ if(ios)r.classList.add('ios');if(ios&&!navigator.standalone&&!matchMedia('(displ
 <script src="data/u09.js"></script>
 <script src="data/u10.js"></script>
 <script src="data/u11.js"></script>
+<script src="data/readings.js"></script>
+<script src="data/words.js"></script>
+<script src="data/sessions.js"></script>
+<script src="data/config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
