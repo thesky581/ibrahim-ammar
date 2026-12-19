@@ -124,6 +124,7 @@ ABJAD.units.push({
         ['c', 'What kind of derived noun is العَاقِل?', ['اسم فاعل', 'اسم مفعول', 'صيغة مبالغة', 'اسم آلة']],
         ['c', 'The maṣdar التَّوَاصُل comes from the verb…', ['تَوَاصَلَ', 'وَصَلَ', 'أَوْصَلَ', 'وَاصَلَ']]
       ] },
-    { id: 'u11t', kind: 'test', title: 'Final exam: the great maze', desc: 'Questions from every unit, from Unit 3 to Unit 11. Escape the big maze to finish the course!', scope: 'all', from: 3, size: 16, mw: 8, mh: 10 }
+    { id: 'u11r', kind: 'review', title: 'Final revision', desc: 'The most important rules of the whole course before the great maze.', from: ['u6cl8', 'u7l3', 'u7l4', 'u7l6', 'u7l7', 'u7bl6', 'u8l1', 'u8l2', 'u8l3', 'u9l1', 'u9l2', 'u10l1', 'u10l2', 'u11l1', 'u11l2'] },
+    { id: 'u11t', kind: 'test', title: 'Final exam: the great maze', desc: 'Questions from every unit after the alphabet and vowels. Escape the big maze to finish the course!', scope: 'all', from: 3, size: 16, mw: 8, mh: 10 }
   ]
 });

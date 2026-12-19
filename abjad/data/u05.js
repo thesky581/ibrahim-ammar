@@ -168,6 +168,7 @@ ABJAD.units.push({
         check: ['I used the present tense for my routine (أَذْهَبُ، أَدْرُسُ)', 'I wrote at least 2 times correctly', 'I used ثُمَّ to join actions', 'I wrote one sentence in the past and one in the future'],
         model: 'أَسْتَيْقِظُ فِي السَّاعَةِ السَّادِسَةِ وَالنِّصْفِ.\nأَتَنَاوَلُ الفَطُورَ، ثُمَّ أَذْهَبُ إِلَى المَدْرَسَةِ بِالحَافِلَةِ.\nبَعْدَ المَدْرَسَةِ أَتَنَاوَلُ الغَدَاءَ وَأَسْتَرِيحُ قَلِيلًا.\nفِي المَسَاءِ أَكْتُبُ وَاجِبَاتِي.\nأَمْسِ لَعِبْتُ كُرَةَ السَّلَّةِ مَعَ أَصْدِقَائِي.\nغَدًا سَأَزُورُ جَدَّتِي.',
         modelEn: 'I wake up at 6:30. I have breakfast, then I go to school by bus. After school I have lunch and rest a little. In the evening I write my homework. Yesterday I played basketball with my friends. Tomorrow I will visit my grandmother.' } },
-    { id: 'u5t', kind: 'test', title: 'Unit 5 exam: the verb maze', desc: 'Past, present, future, negation, commands and verbal sentences.', size: 12 }
+    { id: 'u5r', kind: 'review', title: 'Revision: verbs', desc: 'Past, present, future, “not” and commands, with the pronouns from Unit 4.', from: ['u4l1', 'u5l1', 'u5l2', 'u5l3', 'u5l5', 'u5l6', 'u5l7', 'u5l8'] },
+    { id: 'u5t', kind: 'test', title: 'Exam: the verb maze', desc: 'Past, present, future, negation, commands and verbal sentences.', size: 12 }
   ]
 });

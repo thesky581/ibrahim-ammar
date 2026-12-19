@@ -7,13 +7,30 @@ const LET = A.letters;                       // [{ch,name,en,sound,ex,exTr,exEn}
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const view = $('#view');
-const COLORS = [['#0E7C5A','#0A5C43'],['#2F6FDE','#1F4FA8'],['#C2410C','#8F2F08'],['#7C3AED','#5B21B6'],['#0F766E','#0B5751'],['#B45309','#83390A'],['#BE185D','#8D1246'],['#1D4ED8','#163B9F'],['#15803D','#0F5D2C'],['#9333EA','#6B21A8'],['#B91C1C','#861414']];
 
 /* ---------- helpers ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const hasAr = s => /[؀-ۿ]/.test(s);
-// wrap runs of Arabic inside mixed text so they get the Arabic font and direction
-const fmt = s => String(s).replace(/([؀-ۿﹰ-﻿][؀-ۿﹰ-﻿ً-ْ\s،؟()«»…\-ـ]*[؀-ۿﹰ-﻿ً-ْ؟)»…]|[؀-ۿ])/g, '<span class="ar">$1</span>');
+const hasAr = s => /[\u0600-\u06FF]/.test(s);
+// Arabic-only text gets its own right-to-left block; text with any English letters stays left-to-right
+const arOnly = s => hasAr(s) && !/[A-Za-z]/.test(String(s).replace(/<[^>]+>|&[a-z]+;/g, ''));
+// one run of Arabic: letters, marks, spaces, blanks (____), digits and Arabic punctuation, never ( ) or Latin
+const AR_RUN = /(?:_+[ \t]*)?[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\uFB50-\uFDFF\uFE70-\uFEFC](?:[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFC_ \t\/.!0-9\u0660-\u0669]*[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFC_0-9\u0660-\u0669])?/g;
+const blank = s => s.replace(/_{2,}/g, '<span class="blank"></span>');
+// wrap each Arabic run inside English text so it reads right to left on its own
+const fmt = s => String(s).replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(AR_RUN, r => `<span class="ar">${blank(r)}</span>`));
+// a question: short Arabic words stay inline, an Arabic phrase or sentence gets its own line
+function askHtml(a) {
+  a = String(a); const out = [], re = new RegExp(AR_RUN.source, 'g'); let last = 0, m;
+  while ((m = re.exec(a))) {
+    const r = m[0].trim();
+    if (!/\s|_/.test(r)) continue;
+    out.push(fmt(a.slice(last, m.index)), `<span class="ask-ar" dir="rtl" lang="ar">${blank(r)}</span>`);
+    last = m.index + m[0].length;
+  }
+  out.push(fmt(last ? a.slice(last).replace(/^\s*[,،.]\s*/, ' ') : a));
+  return `<div class="ask">${out.join('')}</div>`;
+}
+const txt = s => arOnly(s) ? `<span class="ar" dir="rtl" lang="ar">${s}</span>` : fmt(esc(s));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
 const norm = s => String(s).replace(/[ً-ٰٟـ]/g, '').replace(/[؟?!.,،:؛"«»()]/g, '').replace(/\s+/g, ' ').trim();
@@ -21,6 +38,8 @@ const parseV = s => { const [ar, tr, en] = s.split('|'); return { ar, tr, en }; 
 const today = () => new Date().toISOString().slice(0, 10);
 const ICON = {
   spk: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  redo: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5H2l3.5-4L9 9H6.7A6 6 0 1 0 12 6z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   turtle: '<svg viewBox="0 0 24 24"><path d="M4 14c0-4 3.6-7 8-7s8 3 8 7H4zm-1 1h18l-1.5 2H18v2h-2v-2H8v2H6v-2H4.5zM20 10l2-1v3h-1.5"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M3 21l1-5L16 4l4 4L8 20zM14 6l4 4"/></svg>',
@@ -32,6 +51,7 @@ const ICON = {
   ok: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
   no: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
+const exRow = (ar, en, say = ar) => `<div class="ex">${say ? spkBtn(say) : ''}<div class="ex-b"><div class="ar" dir="rtl" lang="ar">${ar}</div>${en ? `<div class="en">${en}</div>` : ''}</div></div>`;
 const spkBtn = (text, cls = '', slow) => `<button type="button" class="spk ${cls}${slow ? ' slow' : ''}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ''} aria-label="${slow ? 'Play slowly' : 'Play sound'}">${slow ? ICON.turtle : ICON.spk}</button>`;
 
 /* ---------- saved progress ---------- */
@@ -44,14 +64,14 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 /* ---------- lessons index ---------- */
 const ALL = [];
 UNITS.forEach((u, ui) => {
-  u.n = ui; u.col = COLORS[ui % COLORS.length];
+  u.n = ui;
   u.lessons.forEach(l => { l.unit = u; l.n = ALL.length; ALL.push(l); });
 });
 const byId = id => ALL.find(l => l.id === id);
 const unlocked = l => S.teacher || l.n === 0 || !!S.done[ALL[l.n - 1].id] || !!S.done[l.id];
 const VOCAB = [];
 ALL.forEach(l => (l.v || []).forEach(s => VOCAB.push(parseV(s))));
-const KIND = { letters: 'Letters', vocab: 'New words', grammar: 'Grammar', read: 'Reading', write: 'Writing', test: 'Unit test', sounds: 'Sounds' };
+const KIND = { letters: 'Letters', vocab: 'New words', grammar: 'Grammar', read: 'Reading', write: 'Writing', test: 'Unit exam', sounds: 'Sounds', review: 'Revision' };
 
 /* ---------- audio ---------- */
 // Arabic sound: recorded clips (audio/<hash>.mp3) play as normal media, so they work on iPhone even
@@ -159,7 +179,7 @@ function letterCard(L) {
     <h2 style="text-align:center">${esc(L.en)} <span class="ar">${L.name}</span></h2>
     <div class="tx"><p>${L.sound}</p></div>
     <div class="forms">${forms(L.ch).map(f => `<div><span class="ar">${f[0]}</span><small>${f[1]}</small></div>`).join('')}</div>
-    <div class="exs"><div class="ex">${spkBtn(L.ex)}<span class="ar">${L.ex}</span><span class="en">${esc(L.exEn)}<span class="tr">${esc(L.exTr)}</span></span></div></div>` };
+    <div class="exs">${exRow(L.ex, `${esc(L.exEn)}<span class="tr">${esc(L.exTr)}</span>`)}</div>` };
 }
 function genLetters(l) {
   const ls = l.letters.map(letterBy);
@@ -183,8 +203,8 @@ function vocabCards(words) {
   const cards = [];
   for (let i = 0; i < words.length; i += 5) {
     const ch = words.slice(i, i + 5);
-    cards.push({ t: 'teach', html: `<h2>New words</h2><p class="muted small">Tap the blue button to hear each word. The slow button plays it slowly.</p>
-      <div class="exs">${ch.map(w => `<div class="ex">${spkBtn(w.ar)}<span class="ar">${w.ar}</span><span class="en">${esc(w.en)}${S.translit && w.tr ? `<span class="tr">${esc(w.tr)}</span>` : ''}</span></div>`).join('')}</div>` });
+    cards.push({ t: 'teach', html: `<h2>New words</h2><p class="muted small">Tap the speaker to hear each word.</p>
+      <div class="exs">${ch.map(w => exRow(w.ar, `${esc(w.en)}${S.translit && w.tr ? `<span class="tr">${esc(w.tr)}</span>` : ''}`)).join('')}</div>` });
   }
   return cards;
 }
@@ -224,13 +244,28 @@ function fromQ(q) {
 }
 function teachCard(c) {
   const [h, p, exs] = c;
-  return { t: 'teach', html: `<h2>${fmt(h)}</h2><div class="tx">${fmt(p)}</div>${exs && exs.length ? `<div class="exs">${exs.map(e => `<div class="ex">${spkBtn(e[0])}<span class="ar">${e[0]}</span><span class="en">${fmt(esc(e[1]))}</span></div>`).join('')}</div>` : ''}` };
+  return { t: 'teach', html: `<h2>${fmt(h)}</h2><div class="tx">${fmt(p)}</div>${exs && exs.length ? `<div class="exs">${exs.map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}` };
 }
 function textScreen(l) { return { t: 'text', l }; }
 
+function buildReview(l) {
+  const src = (l.from || []).map(byId).filter(Boolean);
+  const cards = [{ t: 'teach', html: `<h2>${fmt(esc(l.title))}</h2><div class="tx"><p>${fmt(esc(l.desc || ''))}</p><p>First a short reminder of each rule, then mixed questions from these lessons:</p></div><ul class="recap">${src.map(x => `<li>${fmt(esc(x.title))}</li>`).join('')}</ul>` }];
+  src.forEach(x => { const c = (x.teach || x.intro || [])[0]; if (c) cards.push(teachCard(c)); });
+  let ex = [];
+  src.forEach(x => {
+    const w = (x.v || []).map(parseV);
+    if (w.length) ex.push(...pick(genVocab(w, null, { type: 1, say: 0 }).filter(e => e.t !== 'm'), 3));
+    if (x.letters) ex.push(...pick(genLetters(x).filter(e => e.t !== 'teach' && e.t !== 'trace'), 3));
+    ex.push(...pick((x.q || []).map(fromQ).filter(e => e && e.t !== 'say'), 4));
+  });
+  if (l.q) ex.push(...l.q.map(fromQ).filter(Boolean));
+  return cards.concat(shuffle(ex).slice(0, l.size || 18));
+}
 function buildSession(l) {
   let items = [];
   if (l.kind === 'test') return buildTest(l);
+  if (l.kind === 'review') return buildReview(l);
   if (l.intro) items.push(...l.intro.map(teachCard));
   if (l.letters) items.push(...genLetters(l));
   if (l.text) items.push(textScreen(l));
@@ -247,7 +282,7 @@ function buildSession(l) {
 function unitPool(u) {
   const ex = [];
   u.lessons.forEach(l => {
-    if (l.kind === 'test') return;
+    if (l.kind === 'test' || l.kind === 'review') return;
     if (l.letters) ex.push(...genLetters(l).filter(e => e.t !== 'teach' && e.t !== 'trace'));
     const w = (l.v || []).map(parseV);
     if (w.length) ex.push(...genVocab(w, null, { type: 1, say: 0 }).filter(e => e.t !== 'm'));
@@ -261,13 +296,45 @@ function buildTest(l) {
   else pool = unitPool(l.unit);
   if (l.q) pool.push(...l.q.map(fromQ).filter(Boolean));
   return [{ t: 'teach', html: `<h2>${esc(l.title)}</h2><div class="tx"><p>${esc(l.desc || '')}</p>
-    <p><b>The exam is a maze.</b> Use the arrows (or swipe) to walk right, left, up and down. Every <b>?</b> gate is a question: answer it right and the gate opens. A wrong answer sends you back one step, and the gate asks you a new question.</p>
-    <p>Reach the <b>exit flag</b> to pass and open the next unit. Gold stars in the side paths are bonus questions.</p></div>` },
-    { t: 'maze', pool: shuffle(pool), w: l.mw || 7, h: l.mh || 9, gates: l.size || 12 }];
+    <p><b>The exam is a maze.</b> Swipe or use the arrows to walk. Gates <b>?</b> stand all over the maze, in every corridor. Each gate is a question: answer it right and it opens. Answer wrong and it stays shut with a new question.</p>
+    <p>The <b>exit is locked</b> until you have opened three quarters of the gates, so you cannot skip the questions. Gold stars are bonus questions.</p></div>` },
+    { t: 'maze', pool: shuffle(pool), w: l.mw || 6, h: l.mh || 8, dense: l.dense }];
 }
 
 /* ---------- session runner ---------- */
 let R = null;
+const PL_N = 5, PL_PASS = 4;
+function plBlock(u) {
+  const pool = unitPool(UNITS[u]).filter(e => ['c', 'l', 'b', 'k'].includes(e.t));
+  return pick(pool, PL_N).map(e => Object.assign({}, e, { plU: u }));
+}
+function startPlacement() {
+  const intro = { t: 'teach', html: `<h2>Placement test</h2><div class="tx"><p>This test finds the right unit for you. It starts with the alphabet and gets harder unit by unit.</p><p>You get <b>${PL_N} questions</b> from each unit. Answer <b>${PL_PASS} or more</b> right and you move on to the next unit. The test stops at the first unit you have not mastered, and you start learning there.</p><p>Do not guess wildly: a wrong placement only makes the course harder.</p></div>` };
+  R = { l: null, mode: 'placement', queue: [intro, ...plBlock(0)], i: 0, graded: 0, first: 0, total: 1 + PL_N * 3, seen: new Set(), start: Date.now(), hash: location.hash, pl: { u: 0, ok: 0, n: 0, passed: 0 } };
+  document.body.classList.add('in-lesson');
+  showEx();
+}
+function plNext() {
+  const p = R.pl;
+  if (p.n < PL_N) return false;
+  if (p.ok >= PL_PASS) {
+    p.passed = p.u + 1;
+    if (p.u + 1 < UNITS.length) { p.u++; p.ok = 0; p.n = 0; R.queue.push(...plBlock(p.u)); R.total = R.queue.length + PL_N; return false; }
+  }
+  return true;
+}
+function finishPlacement() {
+  const n = R.pl.passed;
+  UNITS.slice(0, n).forEach(u => u.lessons.forEach(l => { if (!S.done[l.id]) S.done[l.id] = { best: 0, times: 0, placed: true }; }));
+  S.placed = n; save(); updateStats();
+  const u = UNITS[Math.min(n, UNITS.length - 1)];
+  view.innerHTML = `<div class="end"><div class="badge">${ICON.star}</div><h1>${n ? `You start at Unit ${u.n + 1}` : 'You start at the beginning'}</h1>
+    <p class="muted">${n ? `You know the first ${n} unit${n > 1 ? 's' : ''} well, so they are marked done. You can still open and practise them at any time.` : 'The first unit teaches the alphabet from zero. Good luck!'}</p>
+    <p class="ar" dir="rtl" style="display:block;font-size:24px;margin:14px 0">${u.ar}</p>
+    <div class="btns" style="display:grid;gap:12px"><button class="btn wide" id="home">Go to the course</button></div></div>`;
+  window.scrollTo(0, 0);
+  $('#home').onclick = () => { R = null; document.body.classList.remove('in-lesson'); pageLearn.scrolled = false; location.hash = '#/'; route(); };
+}
 function startLesson(id, mode) {
   const l = byId(id);
   let queue;
@@ -285,7 +352,7 @@ function leave(go) {
   route();
 }
 function lessonShell(inner, footInner, cls = '') {
-  const pct = R.mz ? Math.round(100 * R.mz.opened / R.mz.need) : Math.round(100 * Math.min(R.i, R.total) / R.total);
+  const pct = R.mz ? Math.min(100, Math.round(100 * R.mz.opened / R.mz.need)) : Math.round(100 * Math.min(R.i, R.total) / R.total);
   view.innerHTML = `<div class="lbar"><button class="x" id="quit" aria-label="Leave lesson">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
   <div class="lbody">${inner}</div><div class="foot ${cls}" id="foot"><div class="in">${footInner}</div></div>`;
   $('#quit').onclick = () => { if (R.i === 0 || confirm('Leave this lesson? Your answers in it will not be saved.')) leave(R.mode === 'review' ? '#/' : '#/'); };
@@ -297,20 +364,25 @@ function showEx() {
   const T = { maze: exMaze, teach: exTeach, c: exChoice, l: exChoice, b: exBuild, k: exType, m: exMatch, trace: exTrace, say: exSay, text: exText, write: exWrite }[e.t];
   T(e);
 }
-function next() { if (R.after) { const f = R.after; R.after = null; f(); return; } R.i++; showEx(); }
+function next() {
+  if (R.after) { const f = R.after; R.after = null; f(); return; }
+  if (R.mode === 'placement' && R.i + 1 >= R.queue.length && plNext()) return finishPlacement();
+  R.i++; showEx();
+}
 function checkFoot(label = 'Check', enabled = false) { return `<button class="btn wide" id="chk"${enabled ? '' : ' disabled'}>${label}</button>`; }
 function grade(e, ok, correctHtml) {
   const firstTime = !R.seen.has(e);
   R.seen.add(e);
   if (firstTime) { R.graded++; if (ok) R.first++; S.answered++; if (ok) S.right++; }
+  if (R.mode === 'placement') { R.pl.n++; if (ok) R.pl.ok++; }
   if (e.fromReview && ok) S.mistakes = S.mistakes.filter(m => m.id !== e.fromReview);
   if (!ok) {
-    if (firstTime && !e.fromReview && R.l) {
+    if (firstTime && !e.fromReview && R.l && R.mode !== 'placement') {
       const clean = Object.assign({}, e); delete clean.fromReview;
       S.mistakes.push({ id: Date.now() + '' + Math.random().toString(36).slice(2, 6), lid: R.l.id, e: clean });
       if (S.mistakes.length > 120) S.mistakes = S.mistakes.slice(-120);
     }
-    if (!R.mz) { R.queue.push(e); R.total = Math.max(R.total, R.queue.length); }   // mistakes come back at the end
+    if (!R.mz && R.mode !== 'placement') { R.queue.push(e); R.total = Math.max(R.total, R.queue.length); }   // mistakes come back at the end
   }
   R.lastOk = ok;
   save();
@@ -329,13 +401,13 @@ function exTeach(e) {
 }
 function exChoice(e) {
   const opts = e.shuf || (e.shuf = shuffle(e.opts.map((o, i) => ({ o, ok: i === 0 }))));
-  const arOpts = opts.every(x => hasAr(x.o));
+  const arOpts = opts.every(x => arOnly(x.o));
   const twoCol = arOpts && opts.every(x => norm(x.o).length <= 6) && opts.length === 4;
-  let top = `<div class="ask">${fmt(e.ask)}</div>`;
+  let top = `${askHtml(e.ask)}`;
   if (e.t === 'l' || e.sayOnly) top += `<div class="prompt-ar">${spkBtn(e.say, 'big')}${spkBtn(e.say, '', true)}</div>`;
   else if (e.big) top += `<div class="prompt-ar"><div class="big-ar">${e.big}</div>${e.say ? spkBtn(e.say) : ''}</div>`;
   else if (e.bigSm) top += `<div class="prompt-ar"><div class="big-ar ${norm(e.bigSm).length > 12 ? 'sm' : 'mid'}">${e.bigSm}</div>${e.say ? spkBtn(e.say) : ''}</div>`;
-  lessonShell(top + `<div class="opts${twoCol ? ' two' : ''}">${opts.map((x, i) => `<button class="opt${hasAr(x.o) ? ' ar' : ''}${hasAr(x.o) && norm(x.o).length <= 2 ? ' one' : ''}" data-i="${i}">${hasAr(x.o) ? x.o : fmt(esc(x.o))}</button>`).join('')}</div>`, checkFoot());
+  lessonShell(top + `<div class="opts${twoCol ? ' two' : ''}">${opts.map((x, i) => `<button class="opt${arOnly(x.o) ? ' ar' : ''}${arOnly(x.o) && norm(x.o).length <= 2 ? ' one' : ''}" data-i="${i}"${arOnly(x.o) ? ' dir="rtl" lang="ar"' : ''}>${arOnly(x.o) ? x.o : fmt(esc(x.o))}</button>`).join('')}</div>`, checkFoot());
   if (e.t === 'l' || e.sayOnly) setTimeout(() => speak(e.say), 250);
   let sel = -1;
   $$('.opt').forEach(b => b.onclick = () => {
@@ -347,17 +419,17 @@ function exChoice(e) {
     const ok = opts[sel].ok;
     $$('.opt').forEach((b, i) => { b.disabled = true; if (opts[i].ok) b.classList.add('right'); else if (i === sel) b.classList.add('wrong'); });
     const right = opts.find(x => x.ok).o;
-    grade(e, ok, hasAr(right) ? `<span class="ar">${right}</span>` : esc(right));
+    grade(e, ok, txt(right));
   };
 }
 function exBuild(e) {
   const words = e.ans.split(' ');
-  const isAr = hasAr(e.ans);
+  const isAr = arOnly(e.ans);
   const extra = e.extra ? e.extra.split(' ') : [];
   const tiles = e.tiles || (e.tiles = shuffle(words.concat(extra)));
   const chosen = [];
   const cls = isAr ? 'ar' : '';
-  lessonShell(`<div class="ask">${fmt(e.ask)}</div><div class="answer-line${isAr ? '' : ' ltr'}" id="ans"></div><div class="bank${isAr ? '' : ' ltr'}" id="bank">${tiles.map((w, i) => `<button class="tile ${cls}" data-i="${i}">${isAr ? w : esc(w)}</button>`).join('')}</div>`, checkFoot());
+  lessonShell(`${askHtml(e.ask)}<div class="answer-line${isAr ? '' : ' ltr'}" id="ans"></div><div class="bank${isAr ? '' : ' ltr'}" id="bank">${tiles.map((w, i) => `<button class="tile ${cls}" data-i="${i}">${isAr ? w : esc(w)}</button>`).join('')}</div>`, checkFoot());
   const ans = $('#ans');
   const draw = () => {
     ans.innerHTML = chosen.map((i, k) => `<button class="tile ${cls}" data-k="${k}">${isAr ? tiles[i] : esc(tiles[i])}</button>`).join('');
@@ -380,7 +452,7 @@ function exType(e) {
   const useNative = !!S.nativeKb;
   const box = useNative ? `<input class="typebox native" id="ti" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا">` : `<div class="typebox" id="tb" aria-live="polite"><span class="caret"></span></div>`;
   const kb = useNative ? '' : `<div class="kb" id="kb">${KB.map((r, ri) => `<div class="kr">${r.map(k => `<button data-k="${k}">${k}</button>`).join('')}${ri === 3 ? '<button class="w dk" data-k=" ">space</button><button class="w dk" data-k="del" aria-label="Delete">⌫</button>' : ''}</div>`).join('')}</div>`;
-  lessonShell(`<div class="ask">${fmt(e.ask)}</div>${e.say ? `<div class="prompt-ar">${spkBtn(e.say)}${spkBtn(e.say, '', true)}</div>` : ''}${box}${kb}
+  lessonShell(`${askHtml(e.ask)}${e.say ? `<div class="prompt-ar">${spkBtn(e.say)}${spkBtn(e.say, '', true)}</div>` : ''}${box}${kb}
     <div class="kswitch"><button id="kbsw">${useNative ? 'Use the Abjad keyboard' : 'Use my phone’s Arabic keyboard'}</button></div>`, checkFoot());
   const set = v => { val = v; if (!useNative) $('#tb').innerHTML = `${esc(val)}<span class="caret"></span>`; $('#chk').disabled = !norm(val); };
   if (useNative) { const ti = $('#ti'); ti.oninput = () => set(ti.value); setTimeout(() => ti.focus(), 100); }
@@ -396,11 +468,11 @@ function exType(e) {
 function exMatch(e) {
   const left = e.L || (e.L = shuffle(e.pairs.map((p, i) => ({ s: p[0], i }))));
   const right = e.Rt || (e.Rt = shuffle(e.pairs.map((p, i) => ({ s: p[1], i }))));
-  lessonShell(`<div class="ask">Tap the matching pairs</div><div class="match">${left.map((x, k) => `<button class="opt${hasAr(x.s) ? ' ar' : ''}" data-side="L" data-i="${x.i}" style="grid-column:1;grid-row:${k + 1}">${hasAr(x.s) ? x.s : esc(x.s)}</button>`).join('')}${right.map((x, k) => `<button class="opt${hasAr(x.s) ? ' ar' : ''}" data-side="R" data-i="${x.i}" style="grid-column:2;grid-row:${k + 1}">${hasAr(x.s) ? x.s : esc(x.s)}</button>`).join('')}</div>`,
+  lessonShell(`<div class="ask">Tap the matching pairs</div><div class="match">${left.map((x, k) => `<button class="opt${arOnly(x.s) ? ' ar' : ''}" data-side="L" data-i="${x.i}" style="grid-column:1;grid-row:${k + 1}">${txt(x.s)}</button>`).join('')}${right.map((x, k) => `<button class="opt${arOnly(x.s) ? ' ar' : ''}" data-side="R" data-i="${x.i}" style="grid-column:2;grid-row:${k + 1}">${txt(x.s)}</button>`).join('')}</div>`,
     `<button class="btn wide" disabled>Match all the pairs</button>`);
   let a = null, misses = 0, left_ = e.pairs.length;
   $$('.match .opt').forEach(b => b.onclick = () => {
-    if (hasAr(b.textContent)) speak(b.textContent);
+    if (arOnly(b.textContent)) speak(b.textContent);
     if (!a || a.dataset.side === b.dataset.side) { $$('.match .opt.sel').forEach(x => x.classList.remove('sel')); a = b; b.classList.add('sel'); return; }
     if (a.dataset.i === b.dataset.i) {
       [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('right'); setTimeout(() => x.classList.add('gone'), 250); });
@@ -423,7 +495,7 @@ function exTrace(e) {
 function pad(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
-  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0E7C5A';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#C8A45D';
   let on = false;
   const pt = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
   cv.onpointerdown = ev => { on = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y); g.stroke(); };
@@ -433,7 +505,7 @@ function pad(cv) {
 function exSay(e) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   lessonShell(`<div class="ask">Say this out loud</div><div class="prompt-ar">${spkBtn(e.ar)}${spkBtn(e.ar, '', true)}</div><div class="big-ar ${norm(e.ar).length > 10 ? 'sm' : 'mid'}">${e.ar}</div><p class="muted" style="text-align:center">${esc(e.en || '')}</p>
-    ${SR ? `<div style="text-align:center"><button class="spk big" id="mic" aria-label="Speak now" style="background:var(--sun);box-shadow:0 5px 0 var(--sun-d);color:#2A1C00">${ICON.mic}</button><p class="small muted" id="heard">Tap the microphone and say it.</p></div>` : `<p class="small muted" style="text-align:center">Listen, then say it out loud two times.</p>`}`,
+    ${SR ? `<div style="text-align:center"><button class="spk big" id="mic" aria-label="Speak now" style="background:var(--gold);color:var(--on-gold)">${ICON.mic}</button><p class="small muted" id="heard">Tap the microphone and say it.</p></div>` : `<p class="small muted" style="text-align:center">Listen, then say it out loud two times.</p>`}`,
     `<button class="btn wide" id="cont">I said it</button>`);
   $('#cont').onclick = next;
   if (!SR) return;
@@ -454,10 +526,10 @@ function exSay(e) {
 }
 function textHtml(l, showEn) {
   const t = l.text;
-  return `<h2 class="page-h">${fmt(t.title)}</h2>${t.by ? `<p class="muted small ar" dir="rtl" style="text-align:left">${esc(t.by)}</p>` : ''}
+  return `<h2 class="text-title" dir="rtl" lang="ar">${t.title}</h2>${t.by ? `<p class="muted small ar" dir="rtl" style="text-align:right;display:block">${esc(t.by)}</p>` : ''}
   <div class="row" style="margin:10px 0 12px;flex-wrap:wrap"><button class="btn ghost" id="readAll">${ICON.spk.replace('<svg', '<svg width="20" height="20" fill="currentColor"')} Read it to me</button><button class="btn ghost" id="enT">${showEn ? 'Hide' : 'Show'} English</button></div>
   <div class="text-lines${t.poem ? ' poem' : ''}">${t.lines.map((x, i) => `<div class="tline" data-i="${i}"><div class="row"><span class="ar">${t.poem && x[0].includes(' ... ') ? x[0].split(' ... ').map(h => `<span class="hemi">${h}</span>`).join('') : x[0]}</span>${spkBtn(x[0].replace(' ... ', '، '))}</div><div class="en"${showEn ? '' : ' hidden'}>${fmt(esc(x[1]))}</div></div>`).join('')}</div>
-  ${l.v ? `<h3 style="margin:18px 0 8px">Key words</h3><div class="exs">${l.v.map(parseV).map(w => `<div class="ex">${spkBtn(w.ar)}<span class="ar">${w.ar}</span><span class="en">${esc(w.en)}</span></div>`).join('')}</div>` : ''}`;
+  ${l.v ? `<h3 style="margin:18px 0 8px">Key words</h3><div class="exs">${l.v.map(parseV).map(w => exRow(w.ar, esc(w.en))).join('')}</div>` : ''}`;
 }
 function wireText(l, rerender) {
   $('#enT').onclick = () => rerender(!$('.tline .en:not([hidden])'));
@@ -480,7 +552,7 @@ function exWrite(e) {
   const saved = S.writings[e.l.id] || '';
   lessonShell(`<p class="pill sun">Writing task</p><h2 class="page-h">${fmt(esc(w.title || 'Your turn to write'))}</h2>
     <div class="tx"><p>${fmt(w.task)}</p></div>
-    ${w.hints ? `<div class="exs">${w.hints.map(h => `<div class="ex"><span class="ar">${h[0]}</span><span class="en">${esc(h[1])}</span></div>`).join('')}</div>` : ''}
+    ${w.hints ? `<div class="exs">${w.hints.map(h => exRow(h[0], fmt(esc(h[1])), '')).join('')}</div>` : ''}
     <p class="small muted" style="margin-top:14px">Write in Arabic below. Your writing is saved on this phone. Use your phone’s Arabic keyboard (Settings › General › Keyboard › Add New Keyboard › Arabic).</p>
     <textarea class="write" id="wr" dir="rtl" lang="ar" placeholder="اكتب هنا…">${esc(saved)}</textarea>
     <h3 style="margin:14px 0 4px">Check your work</h3><div class="checklist">${w.check.map((c, i) => `<label><input type="checkbox" data-i="${i}"><span>${fmt(esc(c))}</span></label>`).join('')}</div>
@@ -530,20 +602,23 @@ function mazePath(M, W, H, gates) {
 function exMaze(e) {
   if (!R.mz) {
     const W = e.w, H = e.h, M = makeMaze(W, H);
-    const gates = {};
-    // gates spread evenly along the shortest way out, then one more on every other route that would skip them
-    const main = mazePath(M, W, H, {}).slice(0, -1);
-    const n = Math.min(e.gates, main.length);
-    for (let i = 0; i < n; i++) gates[main[Math.floor((i + 0.5) * main.length / n)]] = 'shut';
-    let guard = 0, p;
     const exitK = (W - 1) + ',' + (H - 1);
-    while ((p = mazePath(M, W, H, gates).filter(k => k !== exitK && k !== '0,0')).length && guard++ < 50) gates[p[Math.floor(p.length / 2)]] = 'shut';
-    const need = Object.keys(gates).length;
-    // the gates block the solver while placing them; afterwards they are just closed gates
-    Object.keys(gates).forEach(k => gates[k] = 'q');
-    const cells = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = x + ',' + y; if (!gates[k] && k !== '0,0' && k !== (W - 1) + ',' + (H - 1)) cells.push(k); }
-    pick(cells, 3).forEach(k => gates[k] = 'star');
-    R.mz = { M, W, H, gates, x: 0, y: 0, need, opened: 0, bonus: 0, pool: e.pool.slice() };
+    const gates = {};
+    // first block every route to the exit, then fill the rest of the maze so no corridor is free
+    const main = mazePath(M, W, H, {}).slice(0, -1);
+    const n0 = Math.min(Math.ceil(main.length / 3), main.length);
+    for (let i = 0; i < n0; i++) gates[main[Math.floor((i + 0.5) * main.length / n0)]] = 'q';
+    let guard = 0, p;
+    while ((p = mazePath(M, W, H, Object.fromEntries(Object.keys(gates).map(k => [k, 'shut']))).filter(k => k !== exitK && k !== '0,0')).length && guard++ < 60) gates[p[Math.floor(p.length / 2)]] = 'q';
+    const free = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = x + ',' + y; if (!gates[k] && k !== '0,0' && k !== exitK && !(x <= 1 && y <= 1)) free.push(k); }
+    const target = Math.round(W * H * (e.dense || 0.42));
+    // spread: never two free cells in a row along the way, so every side path has a gate too
+    shuffle(free).forEach(k => { if (Object.keys(gates).length < target - 3) gates[k] = 'q'; });
+    const total = Object.keys(gates).length;
+    const need = Math.ceil(total * 0.75);
+    const left = Object.keys(gates).length ? free.filter(k => !gates[k]) : free;
+    pick(left, 3).forEach(k => gates[k] = 'star');
+    R.mz = { M, W, H, gates, x: 0, y: 0, total, need, opened: 0, bonus: 0, pool: e.pool.slice() };
   }
   drawMaze();
 }
@@ -553,11 +628,11 @@ function drawMaze() {
   let cells = '';
   for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) {
     const c = z.M.c[y][x], k = x + ',' + y, g = z.gates[k];
-    const b = w => w ? '3px solid #16212B' : '3px solid transparent';
-    const inner = x === z.x && y === z.y ? '<span class="mz-me">أ</span>' : (x === z.W - 1 && y === z.H - 1) ? '<span class="mz-exit">⚑</span>' : g === 'q' ? '<span class="mz-gate">?</span>' : g === 'star' ? '<span class="mz-star">★</span>' : '';
+    const b = w => w ? '3px solid var(--wall)' : '3px solid transparent';
+    const inner = x === z.x && y === z.y ? '<span class="mz-me">أ</span>' : (x === z.W - 1 && y === z.H - 1) ? (z.opened >= z.need ? '<span class="mz-exit">⚑</span>' : `<span class="mz-lock">${ICON.lock}</span>`) : g === 'q' ? '<span class="mz-gate">?</span>' : g === 'star' ? '<span class="mz-star">★</span>' : '';
     cells += `<div class="mz-c" style="border-top:${b(c.n)};border-right:${b(c.e)};border-bottom:${b(c.s)};border-left:${b(c.w)}">${inner}</div>`;
   }
-  lessonShell(`<div class="ask" style="margin-bottom:4px">Find the way out</div><p class="small muted" style="margin:0 0 10px">${z.opened} of ${z.need} gates opened${z.bonus ? `, ${z.bonus} bonus star${z.bonus > 1 ? 's' : ''}` : ''}. Swipe or use the arrows.</p>
+  lessonShell(`<div class="ask" style="margin-bottom:4px">Find the way out</div><p class="small muted" style="margin:0 0 10px">${z.opened >= z.need ? 'The exit is open. Walk to the flag.' : `Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} to unlock the exit.`} ${z.opened} of ${z.total} gates opened${z.bonus ? `, ${z.bonus} bonus star${z.bonus > 1 ? 's' : ''}` : ''}.</p>
     <div class="maze" id="maze" style="grid-template-columns:repeat(${z.W},${cs}px);grid-template-rows:repeat(${z.H},${cs}px);--cs:${cs}px">${cells}</div>
     <div class="dpad"><button data-d="n" aria-label="Up">▲</button><button data-d="w" aria-label="Left">◀</button><button data-d="e" aria-label="Right">▶</button><button data-d="s" aria-label="Down">▼</button></div>`,
     `<button class="btn ghost wide" id="giveup">Leave the maze</button>`);
@@ -582,6 +657,7 @@ function move(d) {
     const nx = z.x + z.M.D[d][0], ny = z.y + z.M.D[d][1], k = nx + ',' + ny;
     const g = z.gates[k];
     if (g) return ask(k, g, nx, ny);
+    if (nx === z.W - 1 && ny === z.H - 1 && z.opened < z.need) { toast(`The exit is locked. Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} first.`); return done(); }
     z.x = nx; z.y = ny; steps++;
     if (nx === z.W - 1 && ny === z.H - 1) { drawMaze(); R.escaped = true; tone(true); return setTimeout(finish, 450); }
     const open = 'nesw'.split('').filter(q => !z.M.c[ny][nx][q]).length;
@@ -597,8 +673,7 @@ function ask(k, g, nx, ny) {
   R.after = () => {
     if (R.lastOk) {
       delete z.gates[k]; z.x = nx; z.y = ny;
-      if (g === 'q') z.opened++; else { z.bonus++; toast('Bonus star! +5 points'); }
-      if (nx === z.W - 1 && ny === z.H - 1) { drawMaze(); R.escaped = true; tone(true); return setTimeout(finish, 450); }
+      if (g === 'q') { z.opened++; if (z.opened === z.need) toast('The exit is now open!'); } else { z.bonus++; toast('Bonus star! +5 points'); }
     }
     drawMaze();
   };
@@ -622,9 +697,9 @@ function finish() {
   if (S.last !== today()) { S.streak = isYesterday(S.last) ? S.streak + 1 : 1; S.last = today(); }
   save(); updateStats();
   const nextL = !review && passed ? ALL[l.n + 1] : null;
-  view.innerHTML = `<div class="end"><div class="badge" style="${passed ? '' : 'background:#E1E7EB;box-shadow:0 8px 0 #C6D0D6'}">${passed ? ICON.star : ICON.book}</div>
+  view.innerHTML = `<div class="end"><div class="badge${passed ? '' : ' off'}">${passed ? ICON.star : ICON.book}</div>
     <h1>${review ? 'Review done!' : passed ? (l.kind === 'test' ? 'You escaped the maze!' : 'Lesson complete!') : 'Almost there'}</h1>
-    <p class="muted">${passed ? (acc >= 90 ? 'Excellent work. أَحْسَنْتَ!' : 'Good work. Keep going!') : `Look at the Notes for this unit, then try the maze again.`}</p>
+    <p class="muted">${passed ? (acc >= 90 ? 'Excellent work. أَحْسَنْتَ!' : 'Good work. Keep going!') : `Read the notes for this unit, then try the maze again.`}</p>
     <div class="scores"><div><b>+${gained}</b><span>points</span></div><div><b>${acc}%</b><span>first try</span></div><div><b>${mins}</b><span>min</span></div></div>
     <div class="btns" style="display:grid;gap:12px">${nextL && unlocked(nextL) ? `<button class="btn wide" id="goNext">Next: ${esc(nextL.title)}</button>` : ''}
     ${!passed ? `<button class="btn wide" id="again">Try again</button>` : ''}<button class="btn ghost wide" id="home">Back to the path</button></div></div>`;
@@ -639,28 +714,36 @@ function finish() {
 /* ---------- pages ---------- */
 function setTab(t) { $$('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); }
 function nodeIcon(l) {
-  if (l.kind === 'read') return ICON.book; if (l.kind === 'write') return ICON.pen; if (l.kind === 'test') return ICON.cup;
-  return `<span class="ic">${l.glyph || (l.letters ? l.letters[0] : 'أ')}</span>`;
+  if (l.kind === 'read') return ICON.book; if (l.kind === 'write') return ICON.pen; if (l.kind === 'test') return ICON.cup; if (l.kind === 'review') return ICON.redo;
+  return `<span class="ic" dir="rtl">${l.glyph || (l.letters ? l.letters[0] : 'أ')}</span>`;
 }
 function pageLearn() {
   setTab('learn');
   const cur = ALL.find(l => !S.done[l.id] && unlocked(l));
-  const offs = [0, 46, 70, 46, 0, -46, -70, -46];
-  view.innerHTML = `${S.mistakes.length ? `<div class="review-bar"><div class="card"><div style="flex:1"><b>Review your mistakes</b><div class="small muted">${S.mistakes.length} question${S.mistakes.length > 1 ? 's' : ''} to practise again</div></div><button class="btn sun" id="rev">Review</button></div></div>` : ''}
-  ${UNITS.map(u => `<section class="unit" style="--u:${u.col[0]};--u-d:${u.col[1]}" id="unit-${u.n}">
-    <div class="unit-head"><div><h2>Unit ${u.n + 1}: ${esc(u.title)}</h2><div class="ar">${u.ar}</div><p>${esc(u.desc)}</p></div><a class="notes" href="#/notes/${u.n}">Notes</a></div>
-    <div class="path">${u.lessons.map((l, k) => { const st = S.done[l.id] ? 'done' : unlocked(l) ? '' : 'locked'; return `<button class="node ${st}${cur === l ? ' cur' : ''}" data-id="${l.id}" style="transform:translateX(${offs[k % offs.length]}px)" aria-label="${esc(l.title)}${st === 'locked' ? ' (locked)' : ''}">${cur === l ? '<span class="start-tag">START</span>' : ''}${st === 'locked' ? ICON.lock : nodeIcon(l)}<span class="lbl">${esc(l.title)}</span></button>`; }).join('')}</div></section>`).join('')}`;
-  $$('.node').forEach(b => b.onclick = () => openSheet(byId(b.dataset.id)));
+  const total = ALL.length, done = ALL.filter(l => S.done[l.id]).length;
+  const hero = cur ? `<div class="hero"><div class="hero-t"><small>${done ? 'Continue' : 'Start here'}, unit ${cur.unit.n + 1} of ${UNITS.length}</small><b>${fmt(esc(cur.title))}</b><span class="muted small">${done} of ${total} stages done</span></div><button class="btn" id="cont">${done ? 'Continue' : 'Begin'}</button></div>` : `<div class="hero"><div class="hero-t"><b>Course complete</b><span class="muted small">All ${total} stages done. Practise any of them again.</span></div></div>`;
+  const offer = !done && !S.placed ? `<div class="review-bar"><div><b>Already know some Arabic?</b><small>Take the placement test and skip what you know.</small></div><button class="btn ghost" id="place">Test me</button></div>` : '';
+  view.innerHTML = `${hero}${offer}${S.mistakes.length ? `<div class="review-bar"><div><b>Review your mistakes</b><small>${S.mistakes.length} question${S.mistakes.length > 1 ? 's' : ''} to practise again</small></div><button class="btn ghost" id="rev">Review</button></div>` : ''}
+  ${UNITS.map(u => { const ud = u.lessons.filter(l => S.done[l.id]).length; return `<section class="unit" id="unit-${u.n}">
+    <header class="unit-head"><div class="uh-top"><span class="uh-n">Unit ${u.n + 1}</span><a class="notes" href="#/notes/${u.n}">${ICON.book}Notes</a></div>
+    <h2>${fmt(esc(u.title))}</h2><div class="uh-ar" dir="rtl" lang="ar">${u.ar}</div><p>${fmt(esc(u.desc))}</p>
+    <div class="uh-prog" aria-hidden="true"><i style="width:${Math.round(100 * ud / u.lessons.length)}%"></i></div><small class="uh-c">${ud} of ${u.lessons.length} stages done</small></header>
+    <ol class="stages">${u.lessons.map((l, k) => { const st = S.done[l.id] ? 'done' : unlocked(l) ? 'open' : 'locked'; return `<li class="${st}${l.kind === 'test' ? ' exam' : ''}${cur === l ? ' cur' : ''}"><button class="stage" data-id="${l.id}" aria-label="${esc(l.title)}${st === 'locked' ? ' (locked)' : st === 'done' ? ' (done)' : ''}">
+      <span class="mk">${st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : l.kind === 'test' ? ICON.cup : `<span class="num">${k + 1}</span>`}</span>
+      <span class="st-b"><b>${fmt(esc(l.title))}</b><small>${KIND[l.kind] || 'Lesson'}${S.done[l.id] ? (S.done[l.id].placed ? ', passed in the placement test' : `, best ${S.done[l.id].best}%`) : ''}</small></span>${cur === l ? '<span class="go">Start</span>' : ''}</button></li>`; }).join('')}</ol></section>`; }).join('')}`;
+  $$('.stage').forEach(b => b.onclick = () => openSheet(byId(b.dataset.id)));
+  if ($('#cont')) $('#cont').onclick = () => startLesson(cur.id);
   if ($('#rev')) $('#rev').onclick = () => startLesson(null, 'review');
-  if (cur && !pageLearn.scrolled) { pageLearn.scrolled = true; const n = $(`.node[data-id="${cur.id}"]`); if (n && cur.n > 2) setTimeout(() => n.scrollIntoView({ block: 'center' }), 60); }
+  if ($('#place')) $('#place').onclick = startPlacement;
+  if (cur && !pageLearn.scrolled) { pageLearn.scrolled = true; const n = $(`.stage[data-id="${cur.id}"]`); if (n && cur.n > 2) setTimeout(() => n.scrollIntoView({ block: 'center' }), 60); }
 }
 function openSheet(l) {
   const u = l.unit, ok = unlocked(l), d = S.done[l.id];
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet" style="--u:${u.col[0]}" role="dialog" aria-modal="true" aria-label="${esc(l.title)}"><span class="kind">${KIND[l.kind] || 'Lesson'}</span><h3>${fmt(esc(l.title))}</h3>
-    <p>${fmt(esc(l.desc || ''))}${d ? `<br><span class="pill">Best score ${d.best}%</span>` : ''}</p>
-    <div class="btns">${ok ? `<button class="btn wide" id="go">${d ? 'Practise again' : 'Start'}</button>` : `<p class="muted">Finish the lesson before this one to open it.</p>`}
-    ${l.text ? `<a class="btn ghost wide" href="#/read/${l.id}">Just read the text</a>` : ''}<button class="btn ghost wide" id="cl">Close</button></div></div>`;
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(l.title)}"><span class="kind">Unit ${u.n + 1}, ${KIND[l.kind] || 'Lesson'}</span><h3>${fmt(esc(l.title))}</h3>
+    <p>${fmt(esc(l.desc || ''))}${d && !d.placed ? `<br><span class="pill">Best score ${d.best}%</span>` : ''}</p>
+    <div class="btns">${ok ? `<button class="btn wide" id="go">${d ? 'Practise again' : 'Start'}</button>` : `<p class="muted">Finish the stage before this one to open it.</p>`}
+    ${l.text ? `<a class="btn ghost wide" href="#/read/${l.id}">Just read the text</a>` : ''}${(l.teach || l.intro || l.v) && l.kind !== 'test' ? `<a class="btn ghost wide" href="#/notes/${u.n}/${l.id}">Read the notes</a>` : ''}<button class="btn ghost wide" id="cl">Close</button></div></div>`;
   document.body.appendChild(bg);
   const close = () => bg.remove();
   bg.onclick = ev => { if (ev.target === bg) close(); };
@@ -695,21 +778,42 @@ function pageRead(id) {
     return draw(false);
   }
   view.innerHTML = `<h1 class="page-h">Reading room</h1><p class="page-p">Every text in the course, from first words to Grade 12 literature. Each one can read itself aloud.</p>
-    <div class="list">${reads.map(l => `<a class="li" href="#/read/${l.id}" style="--u:${l.unit.col[0]}"><span class="ic">${ICON.book.replace('<svg', '<svg width="24" height="24" fill="#fff"')}</span><span style="flex:1"><b><span class="ar">${l.text.title}</span></b><small>Unit ${l.unit.n + 1} · ${esc(l.title)}</small></span>${S.done[l.id] ? '<span class="pill">done</span>' : ''}</a>`).join('')}</div>`;
+    <div class="list">${reads.map(l => `<a class="li" href="#/read/${l.id}"><span class="ic">${ICON.book}</span><span style="flex:1"><b class="ar" dir="rtl">${l.text.title}</b><small>Unit ${l.unit.n + 1}, ${fmt(esc(l.title))}</small></span>${S.done[l.id] ? '<span class="pill">done</span>' : ''}</a>`).join('')}</div>`;
 }
-function pageNotes(open) {
+function noteCard(c) {
+  return `<div class="note"><h4>${fmt(c[0])}</h4><div class="tx">${fmt(c[1])}</div>${c[2] && c[2].length ? `<div class="exs">${c[2].map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}</div>`;
+}
+function lessonNotes(l) {
+  const cards = (l.intro || []).concat(l.teach || []);
+  const words = (l.v || []).map(parseV);
+  if (!cards.length && !words.length && !l.letters) return '';
+  return `<section class="lnotes" id="n-${l.id}"><h3>${fmt(esc(l.title))}</h3>
+    ${l.letters ? `<div class="exs">${l.letters.map(letterBy).map(L => exRow(L.ch + '  ' + L.ex, `${esc(L.en)}: ${esc(L.exEn)}`, L.name)).join('')}</div>` : ''}
+    ${cards.map(noteCard).join('')}
+    ${words.length ? `<details class="words"><summary>Word list (${words.length})</summary><div class="exs">${words.map(w => exRow(w.ar, esc(w.en))).join('')}</div></details>` : ''}</section>`;
+}
+function pageNotes(open, lid) {
   setTab('notes');
-  view.innerHTML = `<h1 class="page-h">Notes</h1><p class="page-p">Every explanation from the lessons, unit by unit. Use it to revise before a test.</p>
-    <input class="search" id="q" type="search" placeholder="Search, e.g. plural, كان, past tense">
-    <div id="nl">${UNITS.map(u => `<details class="unit-notes" data-u="${u.n}"${+open === u.n ? ' open' : ''}><summary><span>Unit ${u.n + 1}: ${esc(u.title)}</span><span class="ar">${u.ar}</span></summary><div class="inner">${u.lessons.map(l => (l.intro || []).concat(l.teach || []).map(c => `<div class="note" data-s="${esc((c[0] + ' ' + c[1]).replace(/<[^>]+>/g, '').toLowerCase())}"><h4>${fmt(c[0])}</h4><div class="tx">${fmt(c[1])}</div>${c[2] ? `<div class="exs">${c[2].map(e => `<div class="ex">${spkBtn(e[0])}<span class="ar">${e[0]}</span><span class="en">${fmt(esc(e[1]))}</span></div>`).join('')}</div>` : ''}</div>`).join('')).join('') || '<p class="muted">This unit is practice with letters and words: open the Letters tab.</p>'}</div></details>`).join('')}</div>`;
-  if (open != null) { const d = $(`details[data-u="${open}"]`); if (d) setTimeout(() => d.scrollIntoView({ block: 'start' }), 50); }
+  const u = open != null && UNITS[+open];
+  if (u) {
+    view.innerHTML = `<p class="back"><a href="#/notes">‹ All units</a></p><span class="uh-n">Unit ${u.n + 1}</span><h1 class="page-h">${fmt(esc(u.title))}</h1><div class="uh-ar" dir="rtl" lang="ar">${u.ar}</div><p class="page-p">${fmt(esc(u.desc))}</p>
+      ${u.lessons.map(lessonNotes).join('')}
+      <div class="pager">${u.n > 0 ? `<a class="btn ghost" href="#/notes/${u.n - 1}">‹ Unit ${u.n}</a>` : '<span></span>'}${u.n < UNITS.length - 1 ? `<a class="btn ghost" href="#/notes/${u.n + 1}">Unit ${u.n + 2} ›</a>` : ''}</div>`;
+    if (lid) { const n = document.getElementById('n-' + lid); if (n) setTimeout(() => n.scrollIntoView({ block: 'start' }), 60); }
+    return;
+  }
+  const count = u => u.lessons.reduce((a, l) => a + (l.intro || []).length + (l.teach || []).length + (l.v ? 1 : 0) + (l.letters ? 1 : 0), 0);
+  view.innerHTML = `<h1 class="page-h">Notes</h1><p class="page-p">Every rule and word list from the lessons, unit by unit. Read them before an exam.</p>
+    <input class="search" id="q" type="search" placeholder="Search: plural, كان, past tense…">
+    <div id="hits"></div>
+    <div class="list" id="ul">${UNITS.map(u => `<a class="li" href="#/notes/${u.n}"><span class="ic">${u.n + 1}</span><span style="flex:1"><b>${fmt(esc(u.title))}</b><small class="ar" dir="rtl">${u.ar}</small></span><span class="cnt">${count(u)}</span></a>`).join('')}</div>`;
+  const all = [];
+  UNITS.forEach(u => u.lessons.forEach(l => (l.intro || []).concat(l.teach || []).forEach(c => all.push({ u, l, c, s: norm((c[0] + ' ' + c[1] + ' ' + (c[2] || []).map(e => e.join(' ')).join(' ')).replace(/<[^>]+>/g, '').toLowerCase()) }))));
   $('#q').oninput = () => {
     const q = norm($('#q').value.toLowerCase());
-    $$('details.unit-notes').forEach(d => {
-      let any = false;
-      $$('.note', d).forEach(n => { const hit = !q || norm(n.dataset.s).includes(q); n.hidden = !hit; any = any || hit; });
-      d.hidden = !any; if (q && any) d.open = true;
-    });
+    $('#ul').hidden = !!q;
+    const hits = q ? all.filter(x => x.s.includes(q)).slice(0, 30) : [];
+    $('#hits').innerHTML = !q ? '' : hits.length ? hits.map(x => `<div class="hit"><a class="small" href="#/notes/${x.u.n}/${x.l.id}">Unit ${x.u.n + 1}, ${fmt(esc(x.l.title))}</a>${noteCard(x.c)}</div>`).join('') : '<p class="muted">Nothing found. Try another word, in English or Arabic.</p>';
   };
 }
 function pageMe() {
@@ -725,11 +829,13 @@ function pageMe() {
     <div class="set"><div><b>Test the voice</b><small>If you hear nothing, turn up the media volume. The sound works with the silent switch on.</small></div>${spkBtn('مَرْحَبًا، أَنَا أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ')}</div>
     ${sw('swTr', S.translit, 'Show English sounds', 'Shows how new words sound in English letters, e.g. kitaab.')}
     ${sw('swTe', S.teacher, 'Teacher mode', 'Opens every lesson, so a teacher can jump to any unit.')}
+    <div class="set"><div><b>Placement test</b><small>Find your level again. Units you pass are marked done.</small></div><button class="btn ghost" id="place" style="min-height:40px;padding:8px 14px">Start</button></div>
     <div class="set"><div><b>Start again</b><small>Deletes all progress on this phone.</small></div><button class="btn ghost" id="reset" style="min-height:40px;padding:8px 14px">Reset</button></div>
     <p class="small muted" style="margin-top:18px">Abjad was built by <a href="../">Ibrahim Ammar</a>. Progress is stored only on this device.</p>`;
   $$('#rate button').forEach(b => b.onclick = () => { S.rate = +b.dataset.r; save(); pageMe(); speak('مَرْحَبًا'); });
   $('#swTr').onclick = () => { S.translit = !S.translit; save(); pageMe(); };
   $('#swTe').onclick = () => { S.teacher = !S.teacher; save(); pageMe(); toast(S.teacher ? 'All lessons are open.' : 'Lessons open one by one again.'); };
+  $('#place').onclick = startPlacement;
   $('#reset').onclick = () => { if (confirm('Delete all progress on this phone? This cannot be undone.')) { const keep = { rate: S.rate, translit: S.translit }; S = Object.assign({}, DEF, keep); save(); updateStats(); pageMe(); } };
 }
 
@@ -743,7 +849,7 @@ function route() {
   $$('.sheet-bg').forEach(x => x.remove());
   if (h[0] === 'letters') pageLetters();
   else if (h[0] === 'read') pageRead(h[1]);
-  else if (h[0] === 'notes') pageNotes(h[1]);
+  else if (h[0] === 'notes') pageNotes(h[1], h[2]);
   else if (h[0] === 'me') pageMe();
   else if (h[0] === 'lesson' && h[1] && byId(h[1]) && unlocked(byId(h[1]))) startLesson(h[1]);
   else pageLearn();
@@ -752,5 +858,5 @@ function route() {
 addEventListener('hashchange', route);
 updateStats();
 route();
-window.__abjad = { sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
+window.__abjad = { showEx: () => showEx(), startLesson, askHtml, fmt, startPlacement, sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
 })();

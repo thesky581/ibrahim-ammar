@@ -145,6 +145,7 @@ ABJAD.units.push({
         check: ['I used at least 4 linking words', 'I used أَنْ + a منصوب verb (أَنْ نُحَافِظَ)', 'I used one حال', 'I used one passive verb', 'My paragraph has a beginning, a middle and an end'],
         model: 'المَاءُ نِعْمَةٌ عَظِيمَةٌ، لَكِنَّ كَثِيرًا مِنَ النَّاسِ يُسْرِفُونَ فِيهِ.\nلِذَلِكَ يَجِبُ عَلَى كُلِّ أُسْرَةٍ أَنْ تُحَافِظَ عَلَيْهِ.\nأَوَّلًا، نُغْلِقُ الصُّنْبُورَ أَثْنَاءَ تَنْظِيفِ الأَسْنَانِ.\nثَانِيًا، نَسْقِي الحَدِيقَةَ مَسَاءً لِأَنَّ الشَّمْسَ تُبَخِّرُ المَاءَ نَهَارًا.\nكَمَا يَجِبُ أَنْ نُصْلِحَ الأَنَابِيبَ الَّتِي يُهْدَرُ مِنْهَا المَاءُ.\nوَأَخِيرًا، يَسْتَطِيعُ الأَطْفَالُ أَنْ يَتَعَلَّمُوا هَذِهِ العَادَاتِ صِغَارًا، فَيَحْفَظُوهَا كِبَارًا.',
         modelEn: 'Water is a great blessing, but many people waste it. So every family must save it. First, we close the tap while brushing our teeth. Second, we water the garden in the evening, because the sun evaporates water in the day. We must also fix pipes that leak water. Finally, children can learn these habits young and keep them when they grow up.' } },
-    { id: 'u8t', kind: 'test', title: 'Unit 8 exam: the grammar maze', desc: 'Five verbs, naṣb and jazm, passive, ḥāl, tamyīz, objects, followers, exception and vocative.', size: 14 }
+    { id: 'u8r', kind: 'review', title: 'Revision: Grade 10 and 11 grammar', desc: 'All the grammar of this unit, with kāna and inna once more.', from: ['u7l6', 'u7l7', 'u8l1', 'u8l2', 'u8l3', 'u8l4', 'u8l5', 'u8l6', 'u8l7', 'u8l8'] },
+    { id: 'u8t', kind: 'test', title: 'Exam: the grammar maze', desc: 'Five verbs, naṣb and jazm, passive, ḥāl, tamyīz, objects, followers, exception and vocative.', size: 14 }
   ]
 });

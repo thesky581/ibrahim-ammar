@@ -124,6 +124,7 @@ ABJAD.units.push({
         ['c', 'What derived noun is المُعَلِّم?', ['اسم فاعل', 'اسم مفعول', 'اسم مكان', 'صيغة مبالغة']],
         ['c', 'Which word in the last line is a maṣdar meaning “wishing”?', ['التَّمَنِّي', 'المَطَالِب', 'الدُّنْيَا', 'تُؤْخَذُ']]
       ] },
-    { id: 'u9t', kind: 'test', title: 'Unit 9 exam: the Grade 12 maze', desc: 'Diptotes, conditionals, wonder, praise and blame, derived nouns, numbers and maṣdars.', size: 14 }
+    { id: 'u9r', kind: 'review', title: 'Revision: Grade 12 grammar', desc: 'All the Grade 12 rules, with the five verbs and the passive once more.', from: ['u8l1', 'u8l3', 'u9l1', 'u9l2', 'u9l3', 'u9l4', 'u9l5', 'u9l6', 'u9l7'] },
+    { id: 'u9t', kind: 'test', title: 'Exam: the Grade 12 maze', desc: 'Diptotes, conditionals, wonder, praise and blame, derived nouns, numbers and maṣdars.', size: 14 }
   ]
 });

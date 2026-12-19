@@ -1,5 +1,5 @@
 ABJAD.units.push({
-  id: 'u7', title: 'Case endings (iʿrāb)', ar: 'أُسُسُ الإِعْرَابِ', desc: 'Why words end in -u, -a, -i: subject, object, kāna, inna and more.',
+  id: 'u7', title: 'Iʿrāb in sentences', ar: 'أُسُسُ الإِعْرَابِ', desc: 'Why words end in -u, -a, -i: subject, object, kāna, inna and more.',
   lessons: [
     { id: 'u7l1', kind: 'grammar', glyph: 'اسم', title: 'Noun, verb, particle', desc: 'The three kinds of word: اسم، فعل، حرف.',
       teach: [['Every word is one of three kinds', '<p>Arabic grammar (<span class="ar">النَّحْوُ</span>) puts every word into one of three groups:</p><p><b><span class="ar">اِسْمٌ</span></b> noun: a person, thing, place, idea, also adjectives and pronouns. Signs: it can take <span class="ar">ال</span>, tanwīn, or come after a preposition.<br><b><span class="ar">فِعْلٌ</span></b> verb: an action with a time (past, present, command).<br><b><span class="ar">حَرْفٌ</span></b> particle: a small word with no meaning alone (<span class="ar">فِي، مِنْ، هَلْ، لَمْ، إِنَّ</span>).</p>', [['الكِتَابُ', 'اسم: takes ال'], ['كِتَابٌ', 'اسم: takes tanwīn'], ['كَتَبَ / يَكْتُبُ / اُكْتُبْ', 'فعل: past / present / command'], ['فِي، عَلَى، لَمْ، هَلْ', 'حرف: particles']]]],
@@ -154,6 +154,7 @@ ABJAD.units.push({
         ['c', 'In يَرَى الصَّقْرُ فَرِيسَتَهُ, the word فَرِيسَتَ is…', ['مفعول به منصوب', 'فاعل مرفوع', 'خبر', 'مجرور']],
         ['c', 'In بِالصُّقُورِ, why is الصُّقُورِ مجرور?', ['it comes after the preposition بـ', 'it is مضاف إليه', 'it is a فاعل', 'it is plural']]
       ] },
-    { id: 'u7t', kind: 'test', title: 'Unit 7 exam: the iʿrāb maze', desc: 'Every rule of this unit. Read the endings carefully!', size: 14 }
+    { id: 'u7r', kind: 'review', title: 'Revision: iʿrāb', desc: 'Every case rule of this unit, with the first steps from the unit before.', from: ['u6cl3', 'u6cl4', 'u7l2', 'u7l3', 'u7l4', 'u7l5', 'u7l6', 'u7l7', 'u7l8', 'u7l9'] },
+    { id: 'u7t', kind: 'test', title: 'Exam: the iʿrāb maze', desc: 'Every rule of this unit. Read the endings carefully!', size: 14 }
   ]
 });

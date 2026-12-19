@@ -125,6 +125,7 @@ ABJAD.units.push({
         ['c', 'Which letter dips below the line?', ['ق', 'ف', 'د', 'ط']],
         ['m', [['ث', 'thaa'], ['ذ', 'dhaal'], ['ظ', 'ẓaa'], ['ق', 'qaaf'], ['ك', 'kaaf']]]
       ] },
-    { id: 'u1t', kind: 'test', title: 'Unit 1 exam: the letter maze', desc: 'Every question is about the 28 letters. Escape the maze to open Unit 2.', size: 10 }
+    { id: 'u1r', kind: 'review', title: 'Revision: all the letters', desc: 'Every letter group once more, mixed up.', from: ['u1l1', 'u1l2', 'u1l3', 'u1l4', 'u1l5', 'u1l6', 'u1l7', 'u1l9'] },
+    { id: 'u1t', kind: 'test', title: 'Exam: the letter maze', desc: 'Every question is about the 28 letters. Escape the maze to open the next unit.', size: 10 }
   ]
 });

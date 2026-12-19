@@ -155,6 +155,7 @@ ABJAD.units.push({
         check: ['I wrote my name and my age', 'I wrote where I live', 'I wrote about my family', 'I wrote something I like', 'Every sentence is written from right to left'],
         model: 'اِسْمِي عُمَرُ. عُمْرِي سَبْعَ عَشْرَةَ سَنَةً.\nأَسْكُنُ فِي أَبُوظَبِي مَعَ أُسْرَتِي.\nعِنْدِي أَخٌ وَأُخْتٌ.\nأُحِبُّ كُرَةَ السَّلَّةِ وَالأَلْعَابَ الإِلِكْتُرُونِيَّةَ.',
         modelEn: 'My name is Omar. I am 17. I live in Abu Dhabi with my family. I have a brother and a sister. I like basketball and video games.' } },
-    { id: 'u3t', kind: 'test', title: 'Unit 3 exam: the word maze', desc: 'Words from every lesson in this unit.', size: 12 }
+    { id: 'u3r', kind: 'review', title: 'Revision: first words', desc: 'Greetings, numbers, family, school, home, food, colours and time.', from: ['u3l1', 'u3l2', 'u3l3', 'u3l4', 'u3l5', 'u3l6', 'u3l7', 'u3l8', 'u3l10'] },
+    { id: 'u3t', kind: 'test', title: 'Exam: the word maze', desc: 'Words from every lesson in this unit.', size: 12 }
   ]
 });

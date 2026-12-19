@@ -168,6 +168,7 @@ ABJAD.units.push({
         ['s', 'مَدْرَسَةٌ', 'a school'],
         ['s', 'الشَّمْسُ', 'the sun']
       ] },
-    { id: 'u2t', kind: 'test', title: 'Unit 2 exam: the vowel maze', desc: 'Short vowels, sukūn, long vowels, shadda, tanwīn, ة ى, hamza and ال.', size: 12 }
+    { id: 'u2r', kind: 'review', title: 'Revision: vowels and signs', desc: 'Short and long vowels, sukūn, shadda, tanwīn and ال together.', from: ['u2l1', 'u2l2', 'u2l3', 'u2l4', 'u2l5', 'u2l6', 'u2l7', 'u2l8'] },
+    { id: 'u2t', kind: 'test', title: 'Exam: the vowel maze', desc: 'Short vowels, sukūn, long vowels, shadda, tanwīn, ة ى, hamza and ال.', size: 12 }
   ]
 });

@@ -178,6 +178,7 @@ ABJAD.units.push({
         check: ['I used at least 3 prepositions (فِي، عَلَى، تَحْتَ …)', 'Adjectives come after the noun', 'Feminine nouns have feminine adjectives (غُرْفَةٌ كَبِيرَةٌ)', 'I used لِأَنَّ to give a reason'],
         model: 'غُرْفَتِي فِي الطَّابِقِ الثَّانِي.\nفِيهَا سَرِيرٌ كَبِيرٌ وَمَكْتَبٌ صَغِيرٌ.\nعَلَى المَكْتَبِ حَاسُوبِي وَكُتُبِي.\nبِجَانِبِ السَّرِيرِ نَافِذَةٌ كَبِيرَةٌ.\nلَوْنُ الجُدْرَانِ أَبْيَضُ.\nأُحِبُّ غُرْفَتِي لِأَنَّهَا مُرِيحَةٌ.',
         modelEn: 'My room is on the second floor. It has a big bed and a small desk. On the desk are my computer and my books. Next to the bed is a big window. The walls are white. I love my room because it is comfortable.' } },
-    { id: 'u4t', kind: 'test', title: 'Unit 4 exam: the sentence maze', desc: 'Pronouns, gender, this/that, adjectives, possessives, iḍāfa, questions and prepositions.', size: 12 }
+    { id: 'u4r', kind: 'review', title: 'Revision: building sentences', desc: 'Pronouns, gender, this and that, adjectives, my/your and iḍāfa, with ال from Unit 2.', from: ['u2l8', 'u4l1', 'u4l2', 'u4l3', 'u4l5', 'u4l6', 'u4l7', 'u4l8', 'u4l9'] },
+    { id: 'u4t', kind: 'test', title: 'Exam: the sentence maze', desc: 'Pronouns, gender, this/that, adjectives, possessives, iḍāfa, questions and prepositions.', size: 12 }
   ]
 });

@@ -122,6 +122,7 @@ ABJAD.units.push({
         check: ['I used أَفْعَلُ مِنْ three times', 'I used at least 3 plurals', 'Plurals of things have feminine singular adjectives (أَبْرَاجٌ طَوِيلَةٌ)', 'I gave my opinion with لِأَنَّ'],
         model: 'أَسْكُنُ فِي العَيْنِ، وَأَزُورُ دُبَيّ كَثِيرًا.\nدُبَيّ أَكْبَرُ مِنَ العَيْنِ، وَفِيهَا أَبْرَاجٌ عَالِيَةٌ وَأَسْوَاقٌ كَبِيرَةٌ.\nالشَّوَارِعُ فِي دُبَيّ أَكْثَرُ زِحَامًا.\nأَمَّا العَيْنُ فَهِيَ أَهْدَأُ وَأَكْثَرُ خُضْرَةً.\nفِي العَيْنِ حَدَائِقُ جَمِيلَةٌ وَجَبَلُ حَفِيتٍ.\nأُفَضِّلُ العَيْنَ لِأَنَّهَا هَادِئَةٌ وَقَرِيبَةٌ مِنْ أُسْرَتِي.',
         modelEn: 'I live in Al Ain and often visit Dubai. Dubai is bigger than Al Ain, with high towers and big markets. Dubai’s streets are more crowded. Al Ain is quieter and greener, with beautiful gardens and Jebel Hafeet. I prefer Al Ain because it is quiet and close to my family.' } },
-    { id: 'u6t', kind: 'test', title: 'Unit 6 exam: the plural maze', desc: 'Dual, plurals, numbers, comparing and relative pronouns.', size: 12 }
+    { id: 'u6r', kind: 'review', title: 'Revision: nouns and numbers', desc: 'Dual, plurals, numbers and comparison, with adjectives from Unit 4.', from: ['u4l5', 'u6l1', 'u6l2', 'u6l3', 'u6l4', 'u6l5', 'u6l6', 'u6l7'] },
+    { id: 'u6t', kind: 'test', title: 'Exam: the plural maze', desc: 'Dual, plurals, numbers, comparing and relative pronouns.', size: 12 }
   ]
 });

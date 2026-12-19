@@ -84,6 +84,7 @@ ABJAD.units.push({
         ['c', 'What is between العَزَائِمُ and المَكَارِمُ at the end of the halves?', ['the same rhythm and rhyme (تصريع)', 'طباق', 'كناية', 'استعارة تصريحية']],
         ['c', 'Is the first line خبر or إنشاء?', ['خبر', 'إنشاء']]
       ] },
-    { id: 'u10t', kind: 'test', title: 'Unit 10 exam: the rhetoric maze', desc: 'Simile, metaphor, metonymy, beauty of words, statement and request.', size: 12 }
+    { id: 'u10r', kind: 'review', title: 'Revision: rhetoric', desc: 'Simile, metaphor, metonymy, word beauty and sentence styles.', from: ['u10l1', 'u10l2', 'u10l3', 'u10l4', 'u10l5', 'u8bl2'] },
+    { id: 'u10t', kind: 'test', title: 'Exam: the rhetoric maze', desc: 'Simile, metaphor, metonymy, beauty of words, statement and request.', size: 12 }
   ]
 });
