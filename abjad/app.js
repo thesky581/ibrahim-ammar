@@ -1131,6 +1131,13 @@ function authSheet(mode = 'in') {
 }
 
 /* ---------- notifications: study reminder and word of the day ---------- */
+const PUSH_FN = (CFG.url || '') + '/functions/v1/abjad-push';
+async function pushTest() {
+  const { data } = await SB.auth.getSession();
+  const r = await fetch(PUSH_FN, { method: 'POST', headers: { Authorization: 'Bearer ' + (data.session ? data.session.access_token : CFG.key), 'Content-Type': 'application/json' }, body: '{"test":true}' });
+  const j = await r.json().catch(() => ({}));
+  toast(r.ok && j.subs ? 'Test sent. It should arrive in a few seconds.' : (j.error || 'Could not send the test.'));
+}
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 async function pushState() {
@@ -1145,7 +1152,9 @@ async function pushOn() {
   if (perm !== 'granted') { toast('Notifications are blocked. Allow them in the phone settings for this app.'); return; }
   const reg = await navigator.serviceWorker.register('sw.js', { scope: './' });
   await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) });
+  const kr = await fetch(PUSH_FN + '?key=1', { headers: { Authorization: 'Bearer ' + CFG.key } });
+  if (!kr.ok) { toast('Could not reach the reminder server. Try again later.'); return; }
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u((await kr.json()).publicKey) });
   const hour = +($('#nhour') ? $('#nhour').value : 17);
   const { error } = await SB.from('push_subs').upsert({ endpoint: sub.endpoint, user_id: USER.id, sub: sub.toJSON(), hour, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Dubai' }, { onConflict: 'endpoint' });
   if (error) { toast('Could not save the reminder: ' + error.message); return; }
@@ -1162,8 +1171,9 @@ async function drawPushRow() {
   const st = await pushState(), ios = document.documentElement.classList.contains('iosweb') && !navigator.standalone;
   el.innerHTML = `<div><b>Reminders</b><small>${st === 'none' ? (ios ? 'On iPhone, first add Abjad to the Home Screen (see above), then open it from there.' : 'This browser cannot show notifications.') : st === 'blocked' ? 'Notifications are blocked for Abjad in the settings.' : 'A daily nudge to study, and a new word with its meaning.'}</small>
     ${st === 'off' ? `<label class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:8px">Remind me at <select id="nhour">${[7, 12, 16, 17, 18, 19, 20, 21].map(h => `<option value="${h}"${h === 17 ? ' selected' : ''}>${h}:00</option>`).join('')}</select></label>` : ''}</div>
-    ${st === 'on' ? '<button class="btn ghost" id="pOff" style="min-height:40px;padding:8px 14px">Turn off</button>' : st === 'off' ? '<button class="btn" id="pOn" style="min-height:40px;padding:8px 14px">Turn on</button>' : ''}`;
+    ${st === 'on' ? '<div style="display:flex;gap:8px"><button class="btn ghost" id="pTest" style="min-height:40px;padding:8px 12px">Send a test</button><button class="btn ghost" id="pOff" style="min-height:40px;padding:8px 12px">Turn off</button></div>' : st === 'off' ? '<button class="btn" id="pOn" style="min-height:40px;padding:8px 14px">Turn on</button>' : ''}`;
   if ($('#pOn')) $('#pOn').onclick = () => pushOn().catch(e => toast(e.message));
+  if ($('#pTest')) $('#pTest').onclick = () => pushTest().catch(e => toast(e.message));
   if ($('#pOff')) $('#pOff').onclick = () => pushOff().catch(e => toast(e.message));
 }
 function pageMe() {
