@@ -924,7 +924,7 @@ function pageSessions(id) {
   const se = id && SESS.find(x => x.id === id);
   if (!se) {
     view.innerHTML = `<p class="back"><a href="#/">‹ Learn</a></p><h1 class="page-h">Intensive sessions</h1>
-      <p class="page-p">Lesson plans for a teacher and a student together: 90 minutes each, in seven timed parts. Each session reviews two units in depth, with answers ready for the teacher.</p>
+      <p class="page-p">Lesson plans for a teacher and a student together: 90 minutes each, in seven timed parts. Each session reviews two units in depth, with answers ready for the teacher. They are open to everyone; each works best once you have finished its units, or with a teacher beside you.</p>
       <div class="list">${SESS.map((x, i) => { const d = (S.ses[x.id] || []).length; return `<a class="li" href="#/sessions/${x.id}"><span class="ic">${i + 1}</span><span style="flex:1"><b>${esc(x.title)}</b><small>Units ${x.units.map(u => UNITS.findIndex(y => y.id === u) + 1).join(' and ')} · 90 min${d ? ` · ${d} of ${x.parts.length} parts done` : ''}</small></span></a>`; }).join('')}</div>`;
     return;
   }
@@ -932,7 +932,13 @@ function pageSessions(id) {
   let t = 0;
   view.innerHTML = `<p class="back"><a href="#/sessions">‹ All sessions</a></p><small class="uh-n">Intensive session ${SESS.indexOf(se) + 1} · Units ${se.units.map(u => UNITS.findIndex(y => y.id === u) + 1).join(' and ')}</small>
     <h1 class="page-h" style="margin-top:2px">${esc(se.title)}</h1><div class="uh-ar" dir="rtl" lang="ar" style="text-align:left">${se.ar}</div>
-    <p class="page-p">${esc(se.goal)}</p>
+    <p class="page-p">${esc(se.goal)}</p>${(() => {
+      const us = se.units.map(u => UNITS.find(y => y.id === u)).filter(Boolean);
+      const left = us.filter(u => u.lessons.some(l => !S.done[l.id]));
+      if (S.teacher || !left.length) return '';
+      const nums = left.map(u => UNITS.indexOf(u) + 1);
+      return `<p class="tip">Open to everyone. We recommend finishing ${nums.length > 1 ? 'Units ' + nums.join(' and ') : 'Unit ' + nums[0]} first, or doing this session with a teacher beside you.</p>`;
+    })()}
     <div class="clock" id="clock"><div><b id="clkT">0:00</b><small id="clkP">of 90:00</small></div><div class="clk-bar"><i id="clkB"></i></div><button class="btn" id="clkGo">Start the clock</button></div>
     <ol class="parts">${se.parts.map((pt, i) => { const from = t; t += pt.min; return `<li class="${done.includes(i) ? 'done' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="p-min">${from}–${t}′</span><span class="p-t"><small>${PART[pt.kind]} · ${pt.min} min</small><b>${fmt(esc(pt.title))}</b></span><span class="chev"></span></summary>
       <div class="p-body">${partBody(pt)}<label class="p-done"><input type="checkbox" data-i="${i}"${done.includes(i) ? ' checked' : ''}> This part is done</label></div></details></li>`; }).join('')}</ol>
