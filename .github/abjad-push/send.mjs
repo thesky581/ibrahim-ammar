@@ -5,11 +5,11 @@ import webpush from 'web-push';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const { SUPABASE_URL, SUPABASE_SERVICE_KEY, VAPID_PRIVATE } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !VAPID_PRIVATE) { console.log('Notifications are not set up yet: secrets missing.'); process.exit(0); }
-
+const { SUPABASE_SERVICE_KEY, VAPID_PRIVATE } = process.env;
 const ctx = { ABJAD: {} };
 vm.runInNewContext(fs.readFileSync('abjad/data/config.js', 'utf8') + fs.readFileSync('abjad/data/words.js', 'utf8'), ctx);
+const SUPABASE_URL = ctx.ABJAD.cloud.url;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !VAPID_PRIVATE) { console.log('Notifications are not set up yet: secrets missing.'); process.exit(0); }
 webpush.setVapidDetails('https://ibrahim-ammar.vercel.app/abjad/', ctx.ABJAD.cloud.vapid, VAPID_PRIVATE);
 
 // same choice as the app's "Word of the day" card
@@ -17,7 +17,7 @@ const words = ctx.ABJAD.wordSets.flatMap(s => s.words);
 const dayN = Math.floor(Date.now() / 864e5);
 const [pic, ar, tr, en] = words[(dayN * 37) % words.length];
 
-const api = (path, opt = {}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opt, headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+const api = (path, opt = {}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opt, headers: { apikey: SUPABASE_SERVICE_KEY, ...(SUPABASE_SERVICE_KEY.startsWith('sb_') ? {} : { Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` }), 'Content-Type': 'application/json', ...(opt.headers || {}) } });
 const subs = await (await api('push_subs?select=endpoint,user_id,sub,hour,tz')).json();
 const prog = await (await api('progress?select=user_id,data')).json();
 const last = Object.fromEntries(prog.map(p => [p.user_id, (p.data || {}).last || '']));
