@@ -62,6 +62,15 @@ let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: progress lasts for this visit only */ } if (window.__cloudPush) window.__cloudPush(); };
 
+/* ---------- self-study explanations (data/study-*.js) ---------- */
+// each entry replaces a lesson's explanation screens and adds a "why" line to its questions, by position
+Object.entries(A.study || {}).forEach(([id, st]) => {
+  const l = UNITS.flatMap(u => u.lessons).find(x => x.id === id);
+  if (!l) return;
+  if (st.teach) l.teach = st.teach;
+  (st.why || []).forEach((w, i) => { const q = (l.q || [])[i]; if (!w || !q) return; if (q[0] === 'b') q[4] = w; else if (q[0] === 'c' || q[0] === 'l' || q[0] === 'k') q[3] = w; });
+});
+
 /* ---------- lessons index ---------- */
 const ALL = [];
 UNITS.forEach((u, ui) => {
@@ -267,7 +276,7 @@ function fromQ(q) {
   const [t, a, b, c] = q;
   if (t === 'c') return { t: 'c', ask: a, opts: b, note: c };
   if (t === 'l') return { t: 'l', ask: 'Tap what you hear', say: a, opts: b, note: c };
-  if (t === 'b') return { t: 'b', ask: a, ans: b, extra: c || '' };
+  if (t === 'b') return { t: 'b', ask: a, ans: b, extra: c || '', note: q[4] };
   if (t === 'k') return { t: 'k', ask: a, ans: b.split('|'), note: c };
   if (t === 's') return { t: 'say', ar: a, en: b };
   if (t === 'm') return { t: 'm', pairs: a };
@@ -279,10 +288,13 @@ const ansKey = e => norm(String(e.t === 'b' ? e.ans : e.t === 'k' ? e.ans[0] : e
 function uniq(ex, byAnswer) { const seen = new Set(); return ex.filter(e => { const k = byAnswer ? ansKey(e) : qKey(e); if (!k || seen.has(k)) return false; seen.add(k); return true; }); }
 // keep every written question, then fill up to max with vocab drills
 function capLesson(qs, vocab, max) { qs = uniq(qs); return qs.concat(uniq(vocab).slice(0, Math.max(6, max - qs.length))); }
+// a self-check inside an explanation: the answer stays hidden until the student taps
+const tryBox = t => t ? `<div class="try"><b class="try-h">Try it yourself</b><div class="tx">${fmt(t[0])}</div><button type="button" class="btn ghost try-b">Show the answer</button><div class="try-a tx" hidden>${fmt(t[1])}${t[2] ? `<p class="muted">${fmt(t[2])}</p>` : ''}</div></div>` : '';
 function teachCard(c) {
-  const [h, p, exs] = c;
-  return { t: 'teach', html: `<h2>${fmt(h)}</h2><div class="tx">${fmt(p)}</div>${exs && exs.length ? `<div class="exs">${exs.map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}` };
+  const [h, p, exs, x] = c;
+  return { t: 'teach', html: `<h2>${fmt(h)}</h2><div class="tx">${fmt(p)}</div>${exs && exs.length ? `<div class="exs">${exs.map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}${tryBox(x && x.try)}` };
 }
+document.addEventListener('click', ev => { const b = ev.target.closest('.try-b'); if (!b) return; const a = b.nextElementSibling; a.hidden = false; b.remove(); });
 function textScreen(l) { return { t: 'text', l }; }
 
 function buildReview(l) {
@@ -309,7 +321,7 @@ function buildSession(l) {
   if (l.text) items.push(textScreen(l));
   const words = (l.v || []).map(parseV);
   if (words.length && l.kind !== 'read') items.push(...vocabCards(words));
-  if (l.teach) items.push(...l.teach.map(teachCard));
+  if (l.teach) { const n = l.teach.length; items.push(...l.teach.map((c, i) => Object.assign(teachCard(c), n > 1 ? { step: `Explanation ${i + 1} of ${n}` } : {}))); }
   const vex = words.length ? genVocab(words, null, l.kind === 'read' ? { type: 1, say: 0 } : {}) : [];
   const qex = l.q ? l.q.map(fromQ).filter(Boolean) : [];
   const ex = l.keepOrder ? qex.concat(vex) : capLesson(qex, shuffle(vex), l.kind === 'read' ? 12 : LESSON_MAX);
@@ -433,12 +445,20 @@ function grade(e, ok, correctHtml) {
   foot.className = 'foot ' + (ok ? 'ok' : 'no');
   const praise = ['Correct!', 'Nice!', 'Great job!', 'Excellent!', 'مُمْتَاز!', 'أَحْسَنْتَ!'];
   foot.querySelector('.in').innerHTML = `<div class="fb"><h3>${ok ? ICON.ok : ICON.no} ${ok ? fmt(praise[Math.floor(Math.random() * praise.length)]) : 'Not quite'}</h3>
-    ${!ok && correctHtml ? `<p>Correct answer: ${correctHtml}</p>` : ''}${e.note ? `<p>${fmt(e.note)}</p>` : ''}</div><button class="btn wide" id="cont">Continue</button>`;
+    ${!ok && correctHtml ? `<p>Correct answer: ${correctHtml}</p>` : ''}${e.note ? `<p>${fmt(e.note)}</p>` : ''}${!ok && R.l && (R.l.teach || []).length ? '<button type="button" class="linkbtn" id="again">See the explanation again</button>' : ''}</div><button class="btn wide" id="cont">Continue</button>`;
   $('#cont').onclick = next; $('#cont').focus();
+  if ($('#again')) $('#again').onclick = () => explainAgain(R.l);
 }
 
+function explainAgain(l) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet teach" role="dialog" aria-modal="true" aria-label="Explanation">${(l.teach || []).map(noteCard).join('')}<div class="btns" style="margin-top:14px"><button class="btn wide" id="cl">Back to the question</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.onclick = ev => { if (ev.target === bg) bg.remove(); }; $('#cl', bg).onclick = () => bg.remove();
+}
 function exTeach(e) {
-  lessonShell(`<div class="teach">${e.html}</div>`, `<button class="btn wide" id="cont">Continue</button>`);
+  const last = e.step && /(\d+) of \1$/.test(e.step);
+  lessonShell(`<div class="teach">${e.step ? `<small class="step">${e.step}</small>` : ''}${e.html}</div>`, `<button class="btn wide" id="cont">${last ? 'Start the questions' : 'Continue'}</button>`);
   $('#cont').onclick = next;
 }
 function exChoice(e) {
@@ -995,7 +1015,7 @@ function pageRead(id) {
     <div class="list">${reads.map(l => `<a class="li" href="#/read/${l.id}"><span class="ic">${ICON.book}</span><span style="flex:1"><b class="ar" dir="rtl">${l.text.title}</b><small>Unit ${l.unit.n + 1}, ${fmt(esc(l.title))}</small></span>${S.done[l.id] ? '<span class="pill">done</span>' : ''}</a>`).join('')}</div>`;
 }
 function noteCard(c) {
-  return `<div class="note"><h4>${fmt(c[0])}</h4><div class="tx">${fmt(c[1])}</div>${c[2] && c[2].length ? `<div class="exs">${c[2].map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}</div>`;
+  return `<div class="note"><h4>${fmt(c[0])}</h4><div class="tx">${fmt(c[1])}</div>${c[2] && c[2].length ? `<div class="exs">${c[2].map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}${tryBox(c[3] && c[3].try)}</div>`;
 }
 function lessonNotes(l) {
   const cards = (l.intro || []).concat(l.teach || []);
