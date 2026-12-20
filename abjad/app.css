@@ -489,3 +489,28 @@ body.in-lesson .stop-fab{top:calc(10px + env(safe-area-inset-top,0px));bottom:au
 .try-a{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 .tx ol,.tx ul{margin:0 0 10px;padding-left:22px}
 .tx li{margin:3px 0}
+
+/* Arabic explanations with an English button */
+.bi{position:relative}
+.bi-en{display:none}
+body.show-en .bi-en{display:block}
+body.show-en span.bi-en{display:inline}
+body.show-en .bi-ar{display:none}
+.bi-ar .tx{font-family:var(--arf);font-size:19px;line-height:1.95;text-align:right}
+.bi-ar h2,.bi-ar h4{font-family:var(--arh);text-align:right}
+.bi-ar .tip{border-left:1px solid var(--line);border-right:3px solid var(--gold)}
+.bi-ar .tx ol,.bi-ar .tx ul{padding-left:0;padding-right:22px}
+span.bi-ar{font-family:var(--arf);font-size:1.08em}
+.langbtn{float:right;margin:0 0 6px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--gold);background:var(--gold-l);border:1px solid var(--gold-m);border-radius:999px;padding:4px 12px;cursor:pointer}
+.fb .langbtn{float:none;margin:4px 0 0;display:inline-block}
+
+/* gold ornament bands on the left and right of wide screens */
+@media (min-width:880px){
+  body::before,body::after{content:'';position:fixed;top:0;bottom:0;width:72px;z-index:0;pointer-events:none;
+    background:url(ornament.svg) center top/72px 72px repeat-y;opacity:.7;
+    -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+  body::before{left:calc((50vw - 320px)/2 - 36px)}
+  body::after{right:calc((50vw - 320px)/2 - 36px);background-position:center 36px}
+  main{position:relative;z-index:1}
+}
+@media (min-width:880px) and (prefers-reduced-transparency:reduce){body::before,body::after{opacity:.45}}

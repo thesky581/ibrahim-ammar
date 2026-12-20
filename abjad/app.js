@@ -67,7 +67,7 @@ const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.str
 Object.entries(A.study || {}).forEach(([id, st]) => {
   const l = UNITS.flatMap(u => u.lessons).find(x => x.id === id);
   if (!l) return;
-  if (st.teach) l.teach = st.teach;
+  if (st.teach) { if (l.intro) l.intro = st.teach; else l.teach = st.teach; }
   (st.why || []).forEach((w, i) => { const q = (l.q || [])[i]; if (!w || !q) return; if (q[0] === 'b') q[4] = w; else if (q[0] === 'c' || q[0] === 'l' || q[0] === 'k') q[3] = w; });
 });
 
@@ -289,11 +289,20 @@ function uniq(ex, byAnswer) { const seen = new Set(); return ex.filter(e => { co
 // keep every written question, then fill up to max with vocab drills
 function capLesson(qs, vocab, max) { qs = uniq(qs); return qs.concat(uniq(vocab).slice(0, Math.max(6, max - qs.length))); }
 // a self-check inside an explanation: the answer stays hidden until the student taps
-const tryBox = t => t ? `<div class="try"><b class="try-h">Try it yourself</b><div class="tx">${fmt(t[0])}</div><button type="button" class="btn ghost try-b">Show the answer</button><div class="try-a tx" hidden>${fmt(t[1])}${t[2] ? `<p class="muted">${fmt(t[2])}</p>` : ''}</div></div>` : '';
-function teachCard(c) {
-  const [h, p, exs, x] = c;
-  return { t: 'teach', html: `<h2>${fmt(h)}</h2><div class="tx">${fmt(p)}</div>${exs && exs.length ? `<div class="exs">${exs.map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}${tryBox(x && x.try)}` };
+const tryBox = (t, ar) => t ? `<div class="try"><b class="try-h">${ar ? 'جَرِّبْ بِنَفْسِكَ' : 'Try it yourself'}</b><div class="tx">${fmt(t[0])}</div><button type="button" class="btn ghost try-b">${ar ? 'أَظْهِرِ الجَوَابَ' : 'Show the answer'}</button><div class="try-a tx" hidden>${fmt(t[1])}${t[2] ? `<p class="muted">${fmt(t[2])}</p>` : ''}</div></div>` : '';
+// Arabic explanation with an English version behind a button (units 7 and up): x.en = [title, html], x.tryEn = [q, a]
+const enBtn = () => `<button type="button" class="langbtn" data-lang>${S.en ? 'عَرَبِيّ' : 'English'}</button>`;
+function cardHtml(c, tag = 'h2') {
+  const [h, p, exs, x = {}] = c;
+  const exHtml = exs && exs.length ? `<div class="exs">${exs.map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : '';
+  if (!x.en) return `<${tag}>${fmt(h)}</${tag}><div class="tx">${fmt(p)}</div>${exHtml}${tryBox(x.try)}`;
+  return `<div class="bi">${enBtn()}<div class="bi-ar" dir="rtl" lang="ar"><${tag}>${fmt(h)}</${tag}><div class="tx">${fmt(p)}</div></div><div class="bi-en"><${tag}>${fmt(x.en[0])}</${tag}><div class="tx">${fmt(x.en[1])}</div></div></div>${exHtml}<div class="bi-ar" dir="rtl" lang="ar">${tryBox(x.try, true)}</div><div class="bi-en">${tryBox(x.tryEn)}</div>`;
 }
+function teachCard(c) { return { t: 'teach', html: cardHtml(c) }; }
+// a "why" line: plain text, or [Arabic, English]
+const whyHtml = w => Array.isArray(w) ? `<span class="bi-ar" dir="rtl" lang="ar">${fmt(w[0])}</span><span class="bi-en">${fmt(w[1])}</span> ${enBtn()}` : fmt(w);
+const setLang = () => { document.body.classList.toggle('show-en', !!S.en); $$('[data-lang]').forEach(b => { b.textContent = S.en ? 'عَرَبِيّ' : 'English'; }); };
+document.addEventListener('click', ev => { if (!ev.target.closest('[data-lang]')) return; S.en = !S.en; save(); setLang(); });
 document.addEventListener('click', ev => { const b = ev.target.closest('.try-b'); if (!b) return; const a = b.nextElementSibling; a.hidden = false; b.remove(); });
 function textScreen(l) { return { t: 'text', l }; }
 
@@ -316,12 +325,13 @@ function buildSession(l) {
   let items = [];
   if (l.kind === 'test') return buildTest(l);
   if (l.kind === 'review') return buildReview(l);
-  if (l.intro) items.push(...l.intro.map(teachCard));
+  const stepped = (arr, more) => { const n = arr.length; return arr.map((c, i) => Object.assign(teachCard(c), n > 1 ? { step: `Explanation ${i + 1} of ${n}`, more } : {})); };
+  if (l.intro) items.push(...stepped(l.intro, !!(l.letters || l.text || (l.v && l.v.length))));
   if (l.letters) items.push(...genLetters(l));
   if (l.text) items.push(textScreen(l));
   const words = (l.v || []).map(parseV);
   if (words.length && l.kind !== 'read') items.push(...vocabCards(words));
-  if (l.teach) { const n = l.teach.length; items.push(...l.teach.map((c, i) => Object.assign(teachCard(c), n > 1 ? { step: `Explanation ${i + 1} of ${n}` } : {}))); }
+  if (l.teach) items.push(...stepped(l.teach));
   const vex = words.length ? genVocab(words, null, l.kind === 'read' ? { type: 1, say: 0 } : {}) : [];
   const qex = l.q ? l.q.map(fromQ).filter(Boolean) : [];
   const ex = l.keepOrder ? qex.concat(vex) : capLesson(qex, shuffle(vex), l.kind === 'read' ? 12 : LESSON_MAX);
@@ -445,19 +455,19 @@ function grade(e, ok, correctHtml) {
   foot.className = 'foot ' + (ok ? 'ok' : 'no');
   const praise = ['Correct!', 'Nice!', 'Great job!', 'Excellent!', 'مُمْتَاز!', 'أَحْسَنْتَ!'];
   foot.querySelector('.in').innerHTML = `<div class="fb"><h3>${ok ? ICON.ok : ICON.no} ${ok ? fmt(praise[Math.floor(Math.random() * praise.length)]) : 'Not quite'}</h3>
-    ${!ok && correctHtml ? `<p>Correct answer: ${correctHtml}</p>` : ''}${e.note ? `<p>${fmt(e.note)}</p>` : ''}${!ok && R.l && (R.l.teach || []).length ? '<button type="button" class="linkbtn" id="again">See the explanation again</button>' : ''}</div><button class="btn wide" id="cont">Continue</button>`;
-  $('#cont').onclick = next; $('#cont').focus();
+    ${!ok && correctHtml ? `<p>Correct answer: ${correctHtml}</p>` : ''}${e.note ? `<p>${whyHtml(e.note)}</p>` : ''}${!ok && R.l && (R.l.teach || R.l.intro || []).length ? '<button type="button" class="linkbtn" id="again">See the explanation again</button>' : ''}</div><button class="btn wide" id="cont">Continue</button>`;
+  $('#cont').onclick = next; $('#cont').focus(); setLang();
   if ($('#again')) $('#again').onclick = () => explainAgain(R.l);
 }
 
 function explainAgain(l) {
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet teach" role="dialog" aria-modal="true" aria-label="Explanation">${(l.teach || []).map(noteCard).join('')}<div class="btns" style="margin-top:14px"><button class="btn wide" id="cl">Back to the question</button></div></div>`;
+  bg.innerHTML = `<div class="sheet teach" role="dialog" aria-modal="true" aria-label="Explanation">${(l.teach || l.intro || []).map(noteCard).join('')}<div class="btns" style="margin-top:14px"><button class="btn wide" id="cl">Back to the question</button></div></div>`;
   document.body.appendChild(bg);
   bg.onclick = ev => { if (ev.target === bg) bg.remove(); }; $('#cl', bg).onclick = () => bg.remove();
 }
 function exTeach(e) {
-  const last = e.step && /(\d+) of \1$/.test(e.step);
+  const last = !e.more && e.step && /(\d+) of \1$/.test(e.step);
   lessonShell(`<div class="teach">${e.step ? `<small class="step">${e.step}</small>` : ''}${e.html}</div>`, `<button class="btn wide" id="cont">${last ? 'Start the questions' : 'Continue'}</button>`);
   $('#cont').onclick = next;
 }
@@ -1015,7 +1025,7 @@ function pageRead(id) {
     <div class="list">${reads.map(l => `<a class="li" href="#/read/${l.id}"><span class="ic">${ICON.book}</span><span style="flex:1"><b class="ar" dir="rtl">${l.text.title}</b><small>Unit ${l.unit.n + 1}, ${fmt(esc(l.title))}</small></span>${S.done[l.id] ? '<span class="pill">done</span>' : ''}</a>`).join('')}</div>`;
 }
 function noteCard(c) {
-  return `<div class="note"><h4>${fmt(c[0])}</h4><div class="tx">${fmt(c[1])}</div>${c[2] && c[2].length ? `<div class="exs">${c[2].map(e => exRow(e[0], fmt(esc(e[1])))).join('')}</div>` : ''}${tryBox(c[3] && c[3].try)}</div>`;
+  return `<div class="note">${cardHtml(c, 'h4')}</div>`;
 }
 function lessonNotes(l) {
   const cards = (l.intro || []).concat(l.teach || []);
@@ -1250,6 +1260,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 cloudStart();
+setLang();
 updateStats();
 route();
 window.__abjad = { showEx: () => showEx(), startLesson, askHtml, fmt, startPlacement, sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
