@@ -23,7 +23,20 @@ ABJAD.study.u9bl1 = {
        <li><b>لَا العَاطِفَةُ</b> بَيْنَ اسْمَيْنِ: قَرَأْتُ القِصَّةَ لَا الرِّوَايَةَ.</li></ul>`, [],
       { en: ['Other kinds of lā', `<ul><li><b>لَا النَّاهِيَة</b> forbids, before a present verb in جَزْم: لَا تَكْذِبْ</li><li><b>لَا</b> alone as an answer: "no"</li><li><b>لَا العَاطِفَة</b> joins two nouns: "the story, not the novel"</li></ul>`],
         try: ['أَعْرِبْ «طَالِبَ» فِي: «لَا طَالِبَ غَائِبٌ»', 'اسْمُ «لَا» <b>مَبْنِيٌّ عَلَى الفَتْحِ</b>، لِأَنَّهُ كَلِمَةٌ وَاحِدَةٌ.'],
-        tryEn: ['Parse طَالِبَ in: لَا طَالِبَ غَائِبٌ', 'The noun of لَا, <b>fixed on fatḥa</b>, because it is a single word.'] }]
+        tryEn: ['Parse طَالِبَ in: لَا طَالِبَ غَائِبٌ', 'The noun of لَا, <b>fixed on fatḥa</b>, because it is a single word.'] }],
+
+    ['مِثَالٌ مَشْرُوحٌ: كَيْفَ تُعْرِبُ؟',
+      `<p><b>الجُمْلَةُ</b>: «لَا كِتَابَ أَنْفَعُ مِنَ العِلْمِ».</p>
+       <ol><li>هَلْ «لَا» تَنْفِي الجِنْسَ كُلَّهُ؟ نَعَمْ، المَعْنَى: لَا يُوجَدُ أَيُّ كِتَابٍ أَنْفَعُ. وَبَعْدَهَا اسْمٌ نَكِرَةٌ مُبَاشَرَةً.</li>
+       <li>هَلِ الاِسْمُ كَلِمَةٌ وَاحِدَةٌ أَمْ مُضَافٌ؟ «كِتَابَ» كَلِمَةٌ وَاحِدَةٌ ← مَبْنِيٌّ عَلَى الفَتْحِ.</li>
+       <li>أَيْنَ الخَبَرُ؟ «أَنْفَعُ» ← مَرْفُوعٌ.</li></ol>
+       <p><b>الإِعْرَابُ</b>: لَا: نَافِيَةٌ لِلْجِنْسِ تَعْمَلُ عَمَلَ إِنَّ. كِتَابَ: اسْمُ «لَا» مَبْنِيٌّ عَلَى الفَتْحِ فِي مَحَلِّ نَصْبٍ. أَنْفَعُ: خَبَرُ «لَا» مَرْفُوعٌ.</p>
+       <p><b>لِمَاذَا نَقُولُ «فِي مَحَلِّ نَصْبٍ»؟</b> لِأَنَّ مَكَانَهُ مَكَانُ اسْمٍ مَنْصُوبٍ (مِثْلُ اسْمِ إِنَّ)، لَكِنَّهُ مَبْنِيٌّ فَلَا تَظْهَرُ عَلَيْهِ عَلَامَةُ النَّصْبِ (التَّنْوِينُ).</p>
+       <p><b>قَارِنْ</b>: «لَا طَالِبًا مُهْمِلًا» خَطَأٌ. الصَّحِيحُ «لَا طَالِبَ مُهْمِلٌ». أَمَّا المُضَافُ فَيَظْهَرُ نَصْبُهُ: «لَا صَاحِبَ خُلُقٍ مَكْرُوهٌ».</p>`,
+      [['لَا كِتَابَ أَنْفَعُ مِنَ العِلْمِ', 'single word: fixed on fatḥa'], ['لَا صَاحِبَ خُلُقٍ مَكْرُوهٌ', 'مُضَاف: مَنْصُوب']],
+      { en: ['Worked example: how to parse', `<p><b>Sentence</b>: لَا كِتَابَ أَنْفَعُ مِنَ العِلْمِ, "no book is more useful than knowledge".</p>
+       <ol><li>Does لَا deny the whole kind? Yes: there is no book at all more useful. An indefinite noun comes straight after it.</li><li>Is the noun one word or مُضَاف? One word, so it is fixed on fatḥa.</li><li>Where is the خَبَر? أَنْفَعُ, in رَفْع.</li></ol>
+       <p><b>Why "in the place of نَصْب"?</b> It stands where a مَنْصُوب noun would stand (like the noun of إِنَّ), but it is fixed, so the نَصْب ending (tanwīn) does not show.</p>`] }]
   ],
   why: [
     ['اسْمُ «لَا» كَلِمَةٌ وَاحِدَةٌ: مَبْنِيٌّ عَلَى الفَتْحِ بِلَا تَنْوِينٍ.', 'A single-word noun of لَا: fatḥa, no tanwīn.'],
@@ -49,7 +62,20 @@ ABJAD.study.u9bl2 = {
       { en: ['Ẓanna and its sisters', `<p>These verbs come before a مُبْتَدَأ and خَبَر and turn <b>both</b> into objects in نَصْب: الجَوُّ بَارِدٌ becomes ظَنَنْتُ <b>الجَوَّ بَارِدًا</b>.</p>
        <ul><li><b>Certainty</b>: عَلِمَ, رَأَى, وَجَدَ, دَرَى</li><li><b>A guess</b>: ظَنَّ, حَسِبَ, خَالَ, زَعَمَ</li><li><b>Changing</b> one thing into another: جَعَلَ, صَيَّرَ, اتَّخَذَ</li></ul>`],
         try: ['أَدْخِلْ «وَجَدْتُ» عَلَى: «الكِتَابُ مُفِيدٌ»', 'وَجَدْتُ <b>الكِتَابَ مُفِيدًا</b>: نَصَبَتِ الِاثْنَيْنِ.'],
-        tryEn: ['Put وَجَدْتُ before الكِتَابُ مُفِيدٌ', 'وَجَدْتُ <b>الكِتَابَ مُفِيدًا</b>: both become مَنْصُوب.'] }]
+        tryEn: ['Put وَجَدْتُ before الكِتَابُ مُفِيدٌ', 'وَجَدْتُ <b>الكِتَابَ مُفِيدًا</b>: both become مَنْصُوب.'] }],
+
+    ['مِثَالٌ مَشْرُوحٌ: مِنْ أَيْنَ جَاءَ المَفْعُولَانِ؟',
+      `<p>ابْدَأْ بِجُمْلَةٍ اسْمِيَّةٍ عَادِيَّةٍ: «<b>الصَّدِيقُ وَفِيٌّ</b>» ← مُبْتَدَأٌ وَخَبَرٌ، كِلَاهُمَا مَرْفُوعٌ.</p>
+       <p>أَدْخِلْ عَلَيْهَا «وَجَدْتُ»: «وَجَدْتُ <b>الصَّدِيقَ وَفِيًّا</b>».</p>
+       <ul><li>وَجَدْتُ: فِعْلٌ وَفَاعِلٌ (التَّاءُ).</li>
+       <li>الصَّدِيقَ: كَانَ مُبْتَدَأً، فَصَارَ <b>مَفْعُولًا بِهِ أَوَّلَ</b> مَنْصُوبًا.</li>
+       <li>وَفِيًّا: كَانَ خَبَرًا، فَصَارَ <b>مَفْعُولًا بِهِ ثَانِيًا</b> مَنْصُوبًا.</li></ul>
+       <p><b>لِمَاذَا يَحْتَاجُ الفِعْلُ مَفْعُولَيْنِ؟</b> لِأَنَّ «وَجَدْتُ الصَّدِيقَ» وَحْدَهَا لَا تَكْفِي: وَجَدْتُهُ كَيْفَ؟ الفِعْلُ يَتَكَلَّمُ عَنْ <b>رَأْيِكَ فِي الشَّيْءِ</b>، فَيَحْتَاجُ الشَّيْءَ وَالرَّأْيَ مَعًا.</p>
+       <p><b>انْتَبِهْ</b>: «ظَنَّ» وَ«وَجَدَ» وَ«رَأَى» قَدْ تَأْخُذُ مَفْعُولًا وَاحِدًا بِمَعْنًى آخَرَ: «وَجَدْتُ القَلَمَ» (عَثَرْتُ عَلَيْهِ)، «رَأَيْتُ القَمَرَ» (بِعَيْنِي). تَأْخُذُ مَفْعُولَيْنِ فَقَطْ إِذَا كَانَ المَعْنَى رَأْيًا أَوْ عِلْمًا أَوْ ظَنًّا.</p>`,
+      [['الصَّدِيقُ وَفِيٌّ', 'before: مُبْتَدَأ and خَبَر'], ['وَجَدْتُ الصَّدِيقَ وَفِيًّا', 'after: two objects'], ['وَجَدْتُ القَلَمَ', 'one object: I found the pen']],
+      { en: ['Worked example: where do the two objects come from?', `<p>Start with a nominal sentence: الصَّدِيقُ وَفِيٌّ, "the friend is loyal", both in رَفْع. Add وَجَدْتُ: وَجَدْتُ الصَّدِيقَ وَفِيًّا. The مُبْتَدَأ becomes the <b>first object</b> and the خَبَر the <b>second object</b>, both مَنْصُوب.</p>
+       <p><b>Why two objects?</b> "I found the friend" alone is not enough: found him how? The verb gives <b>your judgement about something</b>, so it needs the thing and the judgement.</p>
+       <p><b>Careful</b>: وَجَدَ and رَأَى can take one object with another meaning: وَجَدْتُ القَلَمَ "I found the pen", رَأَيْتُ القَمَرَ "I saw the moon". Two objects only when the meaning is a judgement, knowledge or a guess.</p>`] }]
   ],
   why: [
     ['«بَارِدًا» المَفْعُولُ الثَّانِي لِـ«ظَنَّ»، فَهُوَ مَنْصُوبٌ.', 'بَارِدًا is the second object of ظَنَّ.'],
@@ -74,7 +100,17 @@ ABJAD.study.u9bl3 = {
       { en: ['Kāda and its sisters', `<p>They work like كَانَ: the noun is مَرْفُوع, but the خَبَر is <b>a sentence with a present verb</b>.</p>
        <ul><li><b>Almost</b>: كَادَ, أَوْشَكَ</li><li><b>Hope</b>: عَسَى, usually with أَنْ after it</li><li><b>Starting</b>: بَدَأَ, أَخَذَ, شَرَعَ, جَعَلَ, never with أَنْ</li></ul>`],
         try: ['أَكْمِلْ: «أَوْشَكَ الدَّرْسُ ___» (يَنْتَهِي)', 'أَوْشَكَ الدَّرْسُ <b>أَنْ يَنْتَهِيَ</b>، أَوْ <b>يَنْتَهِي</b>: خَبَرُهَا مُضَارِعٌ.'],
-        tryEn: ['Complete: أَوْشَكَ الدَّرْسُ ___ (ends)', 'أَنْ يَنْتَهِيَ or يَنْتَهِي: the خَبَر is a present verb.'] }]
+        tryEn: ['Complete: أَوْشَكَ الدَّرْسُ ___ (ends)', 'أَنْ يَنْتَهِيَ or يَنْتَهِي: the خَبَر is a present verb.'] }],
+
+    ['كَادَ أَمْ كَانَ؟ وَمَعْنَى النَّفْيِ',
+      `<p>«كَادَ» وَأَخَوَاتُهَا تُشْبِهُ «كَانَ»: تَدْخُلُ عَلَى مُبْتَدَإٍ وَخَبَرٍ، فَيَصِيرُ المُبْتَدَأُ <b>اسْمَهَا</b> مَرْفُوعًا. الفَرْقُ فِي الخَبَرِ:</p>
+       <ul><li>كَانَ الجَوُّ <b>بَارِدًا</b> ← خَبَرُ «كَانَ» اسْمٌ مَنْصُوبٌ.</li>
+       <li>كَادَ الجَوُّ <b>يَبْرُدُ</b> ← خَبَرُ «كَادَ» جُمْلَةٌ فِعْلُهَا مُضَارِعٌ، فِي مَحَلِّ نَصْبٍ.</li></ul>
+       <p><b>الإِعْرَابُ</b>: كَادَ: فِعْلٌ مَاضٍ نَاقِصٌ. الجَوُّ: اسْمُ كَادَ مَرْفُوعٌ. يَبْرُدُ: فِعْلٌ مُضَارِعٌ، وَالجُمْلَةُ فِي مَحَلِّ نَصْبٍ خَبَرُ كَادَ.</p>
+       <p><b>سُؤَالٌ مَشْهُورٌ</b>: «كَادَ الطِّفْلُ يَسْقُطُ». هَلْ سَقَطَ؟ <b>لَا</b>، قَرُبَ مِنَ السُّقُوطِ فَقَطْ. وَ«مَا كَادَ يَنْجَحُ» مَعْنَاهَا: نَجَحَ، لَكِنْ بِصُعُوبَةٍ.</p>`,
+      [['كَانَ الجَوُّ بَارِدًا', 'كَانَ: a noun in نَصْب'], ['كَادَ الجَوُّ يَبْرُدُ', 'كَادَ: a present verb'], ['كَادَ الطِّفْلُ يَسْقُطُ', 'he did not fall']],
+      { en: ['كَادَ or كَانَ? And the negative', `<p>كَادَ and its sisters are like كَانَ: they come before a مُبْتَدَأ and خَبَر, and the مُبْتَدَأ becomes their noun in رَفْع. The difference is the خَبَر: after كَانَ it is a noun in نَصْب (بَارِدًا); after كَادَ it is a present-verb sentence (يَبْرُدُ), in the place of نَصْب.</p>
+       <p><b>A famous question</b>: كَادَ الطِّفْلُ يَسْقُطُ, did the child fall? <b>No</b>, he nearly fell. And مَا كَادَ يَنْجَحُ means he passed, but only just.</p>`] }]
   ],
   why: [
     ['خَبَرُ «كَادَ» فِعْلٌ مُضَارِعٌ.', 'The خَبَر of كَادَ is a present verb.'],
@@ -108,7 +144,20 @@ ABJAD.study.u9bl4 = {
        <li>وَفِي الجَزْمِ يُحْذَفُ حَرْفُ العِلَّةِ: لَمْ يَنْسَ، لَمْ يَدْعُ، لَمْ يَرْمِ.</li></ul>`, [],
       { en: ['And in verbs', `<ul><li>Ending in alif (يَنْسَى): ḍamma and fatḥa are hidden: لَنْ يَنْسَى</li><li>Ending in و or ي (يَدْعُو, يَرْمِي): ḍamma is hidden, fatḥa shows: لَنْ يَدْعُوَ</li><li>In جَزْم the weak letter drops: لَمْ يَنْسَ, لَمْ يَدْعُ</li></ul>`],
         try: ['اخْتَرْ: «مَرَرْتُ بِـ___» (القَاضِي / القَاضِيِ)', '<b>بِالقَاضِي</b>: الكَسْرَةُ مُقَدَّرَةٌ لِلثِّقَلِ.'],
-        tryEn: ['Choose: مَرَرْتُ بِـ___ (القَاضِي or القَاضِيِ)', '<b>بِالقَاضِي</b>: the kasra is hidden because it is heavy.'] }]
+        tryEn: ['Choose: مَرَرْتُ بِـ___ (القَاضِي or القَاضِيِ)', '<b>بِالقَاضِي</b>: the kasra is hidden because it is heavy.'] }],
+
+    ['مِثَالٌ مَشْرُوحٌ: أَعْرِبْ ثَلَاثَ كَلِمَاتٍ',
+      `<p><b>الجُمْلَةُ</b>: «دَعَا القَاضِي الفَتَى».</p>
+       <ol><li><b>دَعَا</b>: فِعْلٌ مَاضٍ مَبْنِيٌّ عَلَى الفَتْحِ <b>المُقَدَّرِ</b> عَلَى الأَلِفِ لِلتَّعَذُّرِ.</li>
+       <li><b>القَاضِي</b>: فَاعِلٌ مَرْفُوعٌ، وَعَلَامَةُ رَفْعِهِ الضَّمَّةُ <b>المُقَدَّرَةُ</b> عَلَى اليَاءِ لِلثِّقَلِ. (جَرِّبْ أَنْ تَقُولَ «القَاضِيُ»: صَعْبٌ عَلَى اللِّسَانِ، لِذَلِكَ نُقَدِّرُهَا.)</li>
+       <li><b>الفَتَى</b>: مَفْعُولٌ بِهِ مَنْصُوبٌ، وَعَلَامَةُ نَصْبِهِ الفَتْحَةُ <b>المُقَدَّرَةُ</b> عَلَى الأَلِفِ لِلتَّعَذُّرِ. (لَا يُمْكِنُ أَصْلًا أَنْ تَضَعَ حَرَكَةً عَلَى الأَلِفِ.)</li></ol>
+       <p><b>كَيْفَ عَرَفْنَا الفَاعِلَ مِنَ المَفْعُولِ؟</b> لَا حَرَكَاتٍ ظَاهِرَةً تُسَاعِدُنَا! هُنَا نَعْتَمِدُ عَلَى <b>التَّرْتِيبِ</b>: الأَوَّلُ فَاعِلٌ، وَالثَّانِي مَفْعُولٌ.</p>
+       <p><b>الفَرْقُ بَيْنَ «التَّعَذُّرِ» وَ«الثِّقَلِ»</b>: التَّعَذُّرُ = مُسْتَحِيلٌ (الأَلِفُ). الثِّقَلُ = مُمْكِنٌ لَكِنَّهُ ثَقِيلٌ (اليَاءُ وَالوَاوُ).</p>`,
+      [['دَعَا القَاضِي الفَتَى', 'no ending shows: order decides']],
+      { en: ['Worked example: parse three words', `<p><b>Sentence</b>: دَعَا القَاضِي الفَتَى, "the judge called the young man".</p>
+       <ol><li><b>دَعَا</b>: a past verb, its fatḥa <b>hidden</b> on the alif because it is impossible.</li><li><b>القَاضِي</b>: the doer, مَرْفُوع with a <b>hidden</b> ḍamma on the ي because it is heavy. Try saying القَاضِيُ: it is hard on the tongue.</li><li><b>الفَتَى</b>: the object, مَنْصُوب with a <b>hidden</b> fatḥa on the alif, impossible to pronounce.</li></ol>
+       <p><b>How do we know which is the doer?</b> No endings help us, so we rely on <b>word order</b>: the first is the doer, the second the object.</p>
+       <p><b>التَّعَذُّر or الثِّقَل?</b> التَّعَذُّر means impossible (alif); الثِّقَل means possible but heavy (ي and و).</p>`] }]
   ],
   why: [
     ['الأَلِفُ لَا تَحْمِلُ حَرَكَةً، فَالضَّمَّةُ مُقَدَّرَةٌ.', 'Alif cannot carry a vowel, so the ḍamma is hidden.'],
@@ -143,7 +192,20 @@ ABJAD.study.u9bl5 = {
        <ul><li><b>خَبَر</b>, in رَفْع: الطَّالِبُ يَقْرَأُ</li><li><b>حَال</b>, in نَصْب, after a definite noun: جَاءَ الطِّفْلُ يَبْكِي</li><li><b>نَعْت</b>, after an indefinite noun: كِتَابًا يُفِيدُ القَارِئَ</li><li><b>مَقُول القَوْل</b>, in نَصْب, after قَالَ</li></ul>
        <p>Some sentences have <b>no place</b>: the opening sentence, and the صِلَة after الَّذِي.</p>`],
         try: ['مَا مَحَلُّ «تَطِيرُ»: «رَأَيْتُ طُيُورًا تَطِيرُ»؟', '<b>فِي مَحَلِّ نَصْبٍ نَعْتٌ</b>، لِأَنَّ «طُيُورًا» نَكِرَةٌ.'],
-        tryEn: ['What is the place of تَطِيرُ in رَأَيْتُ طُيُورًا تَطِيرُ?', '<b>نَعْت, in نَصْب</b>, because طُيُورًا is indefinite.'] }]
+        tryEn: ['What is the place of تَطِيرُ in رَأَيْتُ طُيُورًا تَطِيرُ?', '<b>نَعْت, in نَصْب</b>, because طُيُورًا is indefinite.'] }],
+
+    ['كَيْفَ تَعْرِفُ مَحَلَّ الجُمْلَةِ؟ ثَلَاثَةُ أَسْئِلَةٍ',
+      `<p>جَرِّبْ أَنْ تَضَعَ <b>كَلِمَةً وَاحِدَةً</b> مَكَانَ الجُمْلَةِ. إِذَا اسْتَطَعْتَ فَلَهَا مَحَلٌّ، وَمَحَلُّهَا هُوَ إِعْرَابُ تِلْكَ الكَلِمَةِ.</p>
+       <ul><li>«الطَّالِبُ <b>يَقْرَأُ</b>» ← «الطَّالِبُ <b>قَارِئٌ</b>»: الكَلِمَةُ خَبَرٌ مَرْفُوعٌ ← الجُمْلَةُ فِي مَحَلِّ رَفْعٍ خَبَرٌ.</li>
+       <li>«جَاءَ الطِّفْلُ <b>يَبْكِي</b>» ← «جَاءَ الطِّفْلُ <b>بَاكِيًا</b>»: حَالٌ مَنْصُوبٌ ← فِي مَحَلِّ نَصْبٍ حَالٌ.</li>
+       <li>«قَرَأْتُ كِتَابًا <b>يُفِيدُ</b>» ← «قَرَأْتُ كِتَابًا <b>مُفِيدًا</b>»: نَعْتٌ ← فِي مَحَلِّ نَصْبٍ نَعْتٌ.</li></ul>
+       <p><b>الحَالُ أَمِ النَّعْتُ؟</b> انْظُرْ إِلَى الاِسْمِ قَبْلَ الجُمْلَةِ: <b>مَعْرِفَةٌ</b> (الطِّفْلُ) ← حَالٌ. <b>نَكِرَةٌ</b> (كِتَابًا) ← نَعْتٌ. وَتَذَكَّرْ: «الجُمَلُ بَعْدَ النَّكِرَاتِ صِفَاتٌ، وَبَعْدَ المَعَارِفِ أَحْوَالٌ».</p>
+       <p><b>وَمَتَى لَا مَحَلَّ لَهَا؟</b> إِذَا لَمْ تَسْتَطِعْ وَضْعَ كَلِمَةٍ مَكَانَهَا: الجُمْلَةُ الأُولَى فِي الكَلَامِ، وَالصِّلَةُ بَعْدَ «الَّذِي»، وَجَوَابُ القَسَمِ.</p>`,
+      [['الطَّالِبُ يَقْرَأُ = الطَّالِبُ قَارِئٌ', 'خَبَر'], ['جَاءَ الطِّفْلُ يَبْكِي = بَاكِيًا', 'حَال'], ['قَرَأْتُ كِتَابًا يُفِيدُ = مُفِيدًا', 'نَعْت']],
+      { en: ['How to find a sentence\'s place: a simple test', `<p>Try to put <b>one word</b> in place of the sentence. If you can, the sentence has a place, and its place is that word's job.</p>
+       <ul><li>الطَّالِبُ يَقْرَأُ becomes الطَّالِبُ قَارِئٌ: a خَبَر, so the sentence is in the place of رَفْع as the خَبَر.</li><li>جَاءَ الطِّفْلُ يَبْكِي becomes جَاءَ الطِّفْلُ بَاكِيًا: a حَال, in the place of نَصْب.</li><li>قَرَأْتُ كِتَابًا يُفِيدُ becomes كِتَابًا مُفِيدًا: a نَعْت.</li></ul>
+       <p><b>حَال or نَعْت?</b> Look at the noun before the sentence: definite gives حَال, indefinite gives نَعْت. The saying goes: sentences after indefinite nouns are adjectives, after definite nouns they are حَال.</p>
+       <p><b>No place</b> when no single word can replace it: the opening sentence, the صِلَة after الَّذِي, and the answer of an oath.</p>`] }]
   ],
   why: [
     ['«هَذَا» مَبْنِيٌّ، وَهُوَ مُبْتَدَأٌ، فَنَقُولُ: فِي مَحَلِّ رَفْعٍ.', 'هَذَا is fixed and is the مُبْتَدَأ: in the place of رَفْع.'],
@@ -176,7 +238,21 @@ ABJAD.study.u9bl6 = {
       { en: ['Oaths', `<p>An oath is the strongest emphasis. Its letters are <b>وَ</b>, <b>تَـ</b> and <b>بِـ</b>, with the noun after them in جَرّ.</p>
        <p>A present verb answering an oath takes <b>لَـ</b> and <b>ـنَّ</b>: وَاللَّهِ لَأَجْتَهِدَنَّ. The more tools, the stronger the emphasis.</p>`],
         try: ['أَكِّدْ: «سَأُسَاعِدُكَ» بِالقَسَمِ', 'وَاللَّهِ <b>لَأُسَاعِدَنَّكَ</b>.'],
-        tryEn: ['Make سَأُسَاعِدُكَ an oath', 'وَاللَّهِ <b>لَأُسَاعِدَنَّكَ</b>'] }]
+        tryEn: ['Make سَأُسَاعِدُكَ an oath', 'وَاللَّهِ <b>لَأُسَاعِدَنَّكَ</b>'] }],
+
+    ['مِثَالٌ مَشْرُوحٌ: كَمْ أَدَاةَ تَوْكِيدٍ؟',
+      `<p>نُؤَكِّدُ الكَلَامَ عَلَى قَدْرِ <b>شَكِّ السَّامِعِ</b>:</p>
+       <ul><li>سَامِعٌ لَا يَشُكُّ ← بِلَا تَوْكِيدٍ: «الاِمْتِحَانُ سَهْلٌ».</li>
+       <li>سَامِعٌ مُتَرَدِّدٌ ← أَدَاةٌ وَاحِدَةٌ: «<b>إِنَّ</b> الاِمْتِحَانَ سَهْلٌ».</li>
+       <li>سَامِعٌ يُنْكِرُ ← أَكْثَرُ مِنْ أَدَاةٍ: «<b>وَاللَّهِ إِنَّ</b> الاِمْتِحَانَ <b>لَ</b>سَهْلٌ».</li></ul>
+       <p><b>عُدَّ الأَدَوَاتِ</b> فِي: «وَاللَّهِ لَقَدْ نَجَحَ أَخِي»:</p>
+       <ol><li>القَسَمُ: وَاللَّهِ.</li><li>اللَّامُ: لَـ.</li><li>قَدْ.</li></ol>
+       <p>ثَلَاثُ أَدَوَاتٍ ← السَّامِعُ كَانَ لَا يُصَدِّقُ أَبَدًا.</p>
+       <p><b>انْتَبِهْ</b>: نُونُ التَّوْكِيدِ تَأْتِي مَعَ <b>المُضَارِعِ</b> (لَأَجْتَهِدَنَّ) وَ<b>الأَمْرِ</b> (اجْتَهِدَنَّ)، وَلَا تَأْتِي مَعَ المَاضِي أَبَدًا. وَ«قَدْ» مَعَ المَاضِي تَأْكِيدٌ، أَمَّا مَعَ المُضَارِعِ فَمَعْنَاهَا «رُبَّمَا»: قَدْ يَنْزِلُ المَطَرُ.</p>`,
+      [['إِنَّ الِامْتِحَانَ سَهْلٌ', 'one tool'], ['وَاللَّهِ لَقَدْ نَجَحَ أَخِي', 'three tools'], ['قَدْ يَنْزِلُ المَطَرُ', 'قَدْ with a present verb: maybe']],
+      { en: ['Worked example: how many tools?', `<p>We emphasise as much as the <b>listener doubts</b>: no doubt, no tool; hesitating, one tool (إِنَّ); denying, several tools (وَاللَّهِ إِنَّ الِامْتِحَانَ لَسَهْلٌ).</p>
+       <p><b>Count the tools</b> in وَاللَّهِ لَقَدْ نَجَحَ أَخِي, "by God, my brother has passed": the oath, the لَـ and قَدْ. Three tools: the listener did not believe it at all.</p>
+       <p><b>Careful</b>: the ـنَّ goes with <b>present</b> and <b>command</b> verbs, never the past. قَدْ with a past verb confirms; with a present verb it means "maybe": قَدْ يَنْزِلُ المَطَرُ.</p>`] }]
   ],
   why: [
     ['«قَدْ» قَبْلَ المَاضِي تُفِيدُ التَّحْقِيقَ وَالتَّوْكِيدَ.', 'قَدْ before a past verb confirms it.'],

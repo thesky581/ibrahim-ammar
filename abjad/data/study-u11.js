@@ -53,7 +53,27 @@ ABJAD.study.u11l2 = {
       { en: ['Hamza in the middle and at the end', `<p><b>Middle</b>: compare the hamza's vowel with the one before it. The stronger wins: kasra (ئ), then ḍamma (ؤ), then fatḥa (أ), then sukūn.</p>
        <p><b>End</b>: look only at the letter before it. Fatḥa gives أ, ḍamma gives ؤ, kasra gives ئ, and sukūn or a long vowel gives ء alone.</p>`],
         try: ['اكْتُبِ الهَمْزَةَ: «بِـ_ـر» (بِئْر = well)', '<b>بِئْر</b>: كَسْرَةٌ قَبْلَهَا وَسُكُونٌ عَلَيْهَا، فَالكَسْرَةُ تَغْلِبُ.'],
-        tryEn: ['Write the hamza in "well" (بِئْر)', '<b>بِئْر</b>: kasra before it beats its sukūn, so ئ.'] }]
+        tryEn: ['Write the hamza in "well" (بِئْر)', '<b>بِئْر</b>: kasra before it beats its sukūn, so ئ.'] }],
+
+    ['مِثَالٌ مَشْرُوحٌ: الهَمْزَةُ فِي الوَسَطِ',
+      `<p>الهَمْزَةُ تَحْتَاجُ «كُرْسِيًّا» تَجْلِسُ عَلَيْهِ: <b>ئ</b> (نَبْرَةٌ)، <b>ؤ</b> (وَاوٌ)، <b>أ</b> (أَلِفٌ)، أَوْ <b>ء</b> عَلَى السَّطْرِ.</p>
+       <p>وَكُلُّ حَرَكَةٍ تُنَاسِبُ كُرْسِيًّا: الكَسْرَةُ ← ئ، الضَّمَّةُ ← ؤ، الفَتْحَةُ ← أ.</p>
+       <p><b>الخُطُوَاتُ</b>:</p>
+       <ol><li>مَا حَرَكَةُ الهَمْزَةِ نَفْسِهَا؟</li>
+       <li>مَا حَرَكَةُ الحَرْفِ الَّذِي <b>قَبْلَهَا</b>؟</li>
+       <li>قَارِنْ: <b>الأَقْوَى</b> يَخْتَارُ الكُرْسِيَّ. التَّرْتِيبُ: الكَسْرَةُ، ثُمَّ الضَّمَّةُ، ثُمَّ الفَتْحَةُ، ثُمَّ السُّكُونُ.</li></ol>
+       <ul><li><b>«سُئِلَ»</b>: قَبْلَهَا ضَمَّةٌ، وَعَلَيْهَا كَسْرَةٌ. الكَسْرَةُ أَقْوَى ← <b>ئ</b>.</li>
+       <li><b>«يُؤْمِنُ»</b>: قَبْلَهَا ضَمَّةٌ، وَعَلَيْهَا سُكُونٌ. الضَّمَّةُ أَقْوَى ← <b>ؤ</b>.</li>
+       <li><b>«يَسْأَلُ»</b>: قَبْلَهَا سُكُونٌ، وَعَلَيْهَا فَتْحَةٌ. الفَتْحَةُ أَقْوَى ← <b>أ</b>.</li>
+       <li><b>«رِئَة»</b>: قَبْلَهَا كَسْرَةٌ، وَعَلَيْهَا فَتْحَةٌ. الكَسْرَةُ أَقْوَى ← <b>ئ</b>.</li></ul>
+       <p><b>تَذَكَّرِ الفَرْقَ</b>: فِي <b>الوَسَطِ</b> نُقَارِنُ حَرَكَتَيْنِ. فِي <b>الآخِرِ</b> نَنْظُرُ إِلَى الحَرْفِ قَبْلَهَا <b>فَقَطْ</b>، لِأَنَّ حَرَكَةَ آخِرِ الكَلِمَةِ تَتَغَيَّرُ بِالإِعْرَابِ.</p>`,
+      [['سُئِلَ', 'ḍamma before, kasra on it: ئ'], ['يُؤْمِنُ', 'ḍamma before, sukūn on it: ؤ'], ['يَسْأَلُ', 'sukūn before, fatḥa on it: أ'], ['رِئَة', 'kasra before, fatḥa on it: ئ']],
+      { en: ['Worked example: hamza in the middle', `<p>The hamza needs a "seat": <b>ئ</b>, <b>ؤ</b>, <b>أ</b>, or <b>ء</b> on the line. Each vowel suits a seat: kasra ئ, ḍamma ؤ, fatḥa أ.</p>
+       <p><b>Steps</b>: (1) the hamza's own vowel; (2) the vowel of the letter <b>before</b> it; (3) the <b>stronger</b> one picks the seat, in this order: kasra, ḍamma, fatḥa, sukūn.</p>
+       <ul><li>سُئِلَ: ḍamma before, kasra on it; kasra wins, so ئ.</li><li>يُؤْمِنُ: ḍamma before, sukūn on it; ḍamma wins, so ؤ.</li><li>يَسْأَلُ: sukūn before, fatḥa on it; fatḥa wins, so أ.</li><li>رِئَة: kasra before, fatḥa on it; kasra wins, so ئ.</li></ul>
+       <p><b>Remember the difference</b>: in the <b>middle</b> we compare two vowels. At the <b>end</b> we look only at the letter before, because a word's last vowel changes with iʿrāb.</p>`],
+        try: ['اكْتُبِ الهَمْزَةَ: «مَسْـ_ـول» (مَسْؤُول)', '<b>مَسْؤُول</b>: قَبْلَهَا سُكُونٌ، وَعَلَيْهَا ضَمَّةٌ، فَالضَّمَّةُ أَقْوَى.'],
+        tryEn: ['Write the hamza in "responsible" (مَسْؤُول)', '<b>مَسْؤُول</b>: sukūn before, ḍamma on it, so ḍamma wins.'] }]
   ],
   why: [
     ['اسْتَخْرَجَ سُدَاسِيٌّ، فَمَصْدَرُهُ بِهَمْزَةِ وَصْلٍ.', 'A 6-letter verb: its maṣdar has هَمْزَة وَصْل.'],
