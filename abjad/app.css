@@ -516,3 +516,7 @@ span.bi-ar{font-family:var(--arf);font-size:1.08em}
 @media (min-width:880px) and (prefers-reduced-transparency:reduce){body::before,body::after{opacity:.45}}
 .note .bi-ar h4{font-size:21px;margin:4px 0 8px}
 .note .bi-en h4{font-size:18px}
+.pad .gcv{pointer-events:none}
+.trace-msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:15px;color:var(--muted)}
+.trace-msg.ok{color:var(--ok)}
+.trace-msg.bad{color:var(--bad)}

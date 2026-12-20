@@ -558,22 +558,109 @@ function exMatch(e) {
   });
 }
 function exTrace(e) {
-  lessonShell(`<div class="ask">Trace the letter ${esc(e.name)} with your finger</div><p class="muted small" style="margin-top:-8px">Arabic is written from right to left. Follow the grey letter, then try it once more on your own.</p>
-    <div class="pad" id="pad"><div class="ghost">${e.ch}</div><canvas id="cv"></canvas></div>
-    <div class="row" style="justify-content:center;margin-top:12px">${spkBtn(letterBy(e.ch) ? letterBy(e.ch).name : e.ch)}<button class="btn ghost" id="clr">Clear</button></div>`, `<button class="btn wide" id="cont">Done</button>`);
-  pad($('#cv'));
-  $('#clr').onclick = () => { const c = $('#cv'); c.getContext('2d').clearRect(0, 0, c.width, c.height); };
-  $('#cont').onclick = next;
+  lessonShell(`<div class="ask">Trace the letter ${esc(e.name)} with your finger</div><p class="muted small" style="margin-top:-8px">Arabic is written from right to left. Follow the grey letter, and do not forget its dots.</p>
+    <div class="pad" id="pad"><canvas class="gcv" id="gcv"></canvas><canvas id="cv"></canvas></div>
+    <p class="trace-msg" id="tmsg" aria-live="polite"></p>
+    <div class="row" style="justify-content:center;margin-top:4px">${spkBtn(letterBy(e.ch) ? letterBy(e.ch).name : e.ch)}<button class="btn ghost" id="clr">Clear</button><button class="btn ghost" id="skip" hidden>Skip for now</button></div>`, `<button class="btn wide" id="cont">Check</button>`);
+  const cv = $('#cv'), strokes = pad(cv), msg = (t, ok) => { const m = $('#tmsg'); m.textContent = t; m.className = 'trace-msg' + (ok === true ? ' ok' : ok === false ? ' bad' : ''); };
+  let shape = null, fails = 0, passed = false;
+  ghostLetter($('#gcv'), e.ch).then(m => { shape = m; });
+  $('#clr').onclick = () => { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); strokes.length = 0; if (!passed) msg(''); };
+  $('#skip').onclick = next;
+  $('#cont').onclick = () => {
+    if (passed) return next();
+    if (!strokes.some(s => s.length)) return msg('Draw the letter on the grey shape first.');
+    if (!shape) return msg('One moment…');
+    const r = checkTrace(shape, strokes);
+    if (r.ok) { passed = true; tone(true); msg('Well done! That is the letter ' + e.name + '.', true); $('#cont').textContent = 'Continue'; $('#skip').hidden = true; return; }
+    fails++; tone(false);
+    msg(r.why === 'off' ? 'Not quite. Keep your line on the grey letter.' : r.why === 'dots' ? 'Almost! Draw the dots (or the small marks) too.' : 'Not quite. Trace the whole letter, from start to end.', false);
+    if (fails >= 3) $('#skip').hidden = false;
+  };
+}
+// draws the grey letter to fill the pad and returns its shape: a grid of ink cells, grouped into parts (body, dots)
+async function ghostLetter(gc, ch) {
+  try { await document.fonts.ready; } catch (err) { /* draw with what we have */ }
+  const r = gc.getBoundingClientRect(), W = r.width, H = r.height, dpr = window.devicePixelRatio || 1;
+  const fam = getComputedStyle(document.documentElement).getPropertyValue('--arf') || 'serif';
+  const place = g => {
+    g.font = `500 100px ${fam}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.direction = 'rtl';
+    let m = g.measureText(ch);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 60, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 60;
+    const size = Math.min(100 * W * 0.66 / w, 100 * H * 0.66 / h);
+    g.font = `500 ${size}px ${fam}`; m = g.measureText(ch);
+    return [W / 2 + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2];
+  };
+  gc.width = W * dpr; gc.height = H * dpr;
+  const g = gc.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = '#2C3038';
+  let [x, y] = place(g); g.fillText(ch, x, y);
+  // a plain copy at 1 pixel per point, read back to find the ink
+  const off = document.createElement('canvas'); off.width = Math.round(W); off.height = Math.round(H);
+  const o = off.getContext('2d'); o.fillStyle = '#000'; [x, y] = place(o); o.fillText(ch, x, y);
+  const px = o.getImageData(0, 0, off.width, off.height).data, C = 4, cols = Math.ceil(off.width / C), rows = Math.ceil(off.height / C);
+  const ink = new Uint8Array(cols * rows);
+  for (let j = 0; j < off.height; j++) for (let i = 0; i < off.width; i++) if (px[(j * off.width + i) * 4 + 3] > 120) ink[((j / C) | 0) * cols + ((i / C) | 0)] = 1;
+  // group touching ink cells into parts, so the dots count as their own parts
+  const part = new Int32Array(cols * rows).fill(-1), parts = [];
+  for (let k = 0; k < ink.length; k++) {
+    if (!ink[k] || part[k] >= 0) continue;
+    const list = [], stack = [k]; part[k] = parts.length;
+    while (stack.length) {
+      const c = stack.pop(), ci = c % cols, cj = (c / cols) | 0; list.push(c);
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ni = ci + di, nj = cj + dj, n = nj * cols + ni;
+        if (ni >= 0 && nj >= 0 && ni < cols && nj < rows && ink[n] && part[n] < 0) { part[n] = parts.length; stack.push(n); }
+      }
+    }
+    parts.push(list);
+  }
+  return { C, cols, rows, ink, parts, tol: Math.max(18, W * 0.07) };
+}
+// fair but not strict: most of the line must sit on the letter, most of the letter must be traced, and every dot must be touched
+function checkTrace(sh, strokes) {
+  const { C, cols, rows, ink, parts } = sh, R = Math.ceil(sh.tol / C);
+  const pts = [];
+  strokes.forEach(s => s.forEach((p, i) => {
+    const q = s[i - 1] || p, d = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.max(1, Math.ceil(d / 3));
+    for (let t = 1; t <= n; t++) pts.push([q[0] + (p[0] - q[0]) * t / n, q[1] + (p[1] - q[1]) * t / n]);
+  }));
+  const grow = cells => {
+    const g = new Uint8Array(cols * rows);
+    cells.forEach(c => {
+      const ci = c % cols, cj = (c / cols) | 0;
+      for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) {
+        if (di * di + dj * dj > R * R) continue;
+        const ni = ci + di, nj = cj + dj;
+        if (ni >= 0 && nj >= 0 && ni < cols && nj < rows) g[nj * cols + ni] = 1;
+      }
+    });
+    return g;
+  };
+  const cellOf = p => { const i = Math.floor(p[0] / C), j = Math.floor(p[1] / C); return i >= 0 && j >= 0 && i < cols && j < rows ? j * cols + i : -1; };
+  const inkCells = []; ink.forEach((v, k) => { if (v) inkCells.push(k); });
+  if (!inkCells.length) return { ok: true };
+  const nearInk = grow(inkCells), drawn = [...new Set(pts.map(cellOf).filter(c => c >= 0))], nearDrawn = grow(drawn);
+  const onLetter = pts.filter(p => { const c = cellOf(p); return c >= 0 && nearInk[c]; }).length / (pts.length || 1);
+  const cover = list => list.filter(c => nearDrawn[c]).length / list.length;
+  const big = parts.reduce((a, p) => Math.max(a, p.length), 0);
+  const body = parts.filter(p => p.length >= big * 0.25), small = parts.filter(p => p.length < big * 0.25);
+  const bodyCover = cover(body.flat());
+  if (onLetter < 0.75) return { ok: false, why: 'off' };
+  if (bodyCover < 0.7) return { ok: false, why: 'more' };
+  if (small.some(p => cover(p) < 0.3)) return { ok: false, why: 'dots' };
+  return { ok: true };
 }
 function pad(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
   const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#C8A45D';
   let on = false;
+  const strokes = [];
   const pt = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
-  cv.onpointerdown = ev => { on = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y); g.stroke(); };
-  cv.onpointermove = ev => { if (!on) return; const [x, y] = pt(ev); g.lineTo(x, y); g.stroke(); };
+  cv.onpointerdown = ev => { on = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); strokes.push([[x, y]]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y); g.stroke(); };
+  cv.onpointermove = ev => { if (!on) return; const [x, y] = pt(ev); strokes[strokes.length - 1].push([x, y]); g.lineTo(x, y); g.stroke(); };
   cv.onpointerup = cv.onpointercancel = () => { on = false; };
+  return strokes;
 }
 function exSay(e) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
