@@ -535,7 +535,7 @@ html[data-theme=light]{
   --ok-bg:#E5F2EA;--bad-bg:#F8E4DF;--on-ok:#FFFFFF;--on-bad:#FFFFFF;--key-flash:#F3D4CB;
   color-scheme:light;
 }
-html[data-theme=light] body{background-color:var(--bg);background-image:url(pattern-rose.svg);background-size:84px 84px;background-attachment:fixed}
+html[data-theme=light] body{background-color:var(--bg);background-image:url(pattern-rose.svg?v=2);background-size:84px 84px;background-attachment:fixed}
 html[data-theme=light] .sheet-bg{background:rgba(46,26,26,.38)}
 html[data-theme=light] .mz-me{box-shadow:0 0 0 4px rgba(140,59,59,.18)}
 @media (min-width:880px){html[data-theme=light] body::before,html[data-theme=light] body::after{background-image:url(ornament-rose.svg);opacity:.55}}
@@ -546,4 +546,4 @@ html[data-theme=light] .themebtn .sun{display:block}
 html[data-theme=light] .themebtn .moon{display:none}
 .stats{align-items:center}
 /* dark mode: the same medallions, faint gold */
-html:not([data-theme=light]) body{background-image:url(pattern-gold.svg);background-size:84px 84px;background-attachment:fixed}
+html:not([data-theme=light]) body{background-image:url(pattern-gold.svg?v=2);background-size:84px 84px;background-attachment:fixed}
