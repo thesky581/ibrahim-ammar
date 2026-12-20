@@ -545,3 +545,5 @@ html[data-theme=light] .mz-me{box-shadow:0 0 0 4px rgba(140,59,59,.18)}
 html[data-theme=light] .themebtn .sun{display:block}
 html[data-theme=light] .themebtn .moon{display:none}
 .stats{align-items:center}
+/* dark mode: the same medallions, faint gold */
+html:not([data-theme=light]) body{background-image:url(pattern-gold.svg);background-size:84px 84px;background-attachment:fixed}
