@@ -180,7 +180,7 @@ function confetti(n = 110) {
   const c = document.createElement('canvas'), d = devicePixelRatio || 1; c.className = 'confetti';
   c.width = innerWidth * d; c.height = innerHeight * d; document.body.appendChild(c);
   const g = c.getContext('2d'); g.scale(d, d);
-  const cols = ['#C8A45D', '#E8D3A2', '#EEE9DF', '#5DBB8A', '#A8864A'];
+  const cols = [cssVar('--gold'), '#E8D3A2', cssVar('--muted'), cssVar('--ok'), cssVar('--gold-d')];
   const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .42, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 6.3, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, c: cols[Math.floor(Math.random() * cols.length)] }));
   const t0 = performance.now();
   const step = t => {
@@ -592,7 +592,7 @@ async function ghostLetter(gc, ch) {
     return [W / 2 + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2];
   };
   gc.width = W * dpr; gc.height = H * dpr;
-  const g = gc.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = '#2C3038';
+  const g = gc.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = cssVar('--ghost');
   let [x, y] = place(g); g.fillText(ch, x, y);
   // a plain copy at 1 pixel per point, read back to find the ink
   const off = document.createElement('canvas'); off.width = Math.round(W); off.height = Math.round(H);
@@ -653,7 +653,7 @@ function checkTrace(sh, strokes) {
 function pad(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
-  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#C8A45D';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = cssVar('--gold');
   let on = false;
   const strokes = [];
   const pt = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
@@ -1351,4 +1351,17 @@ setLang();
 updateStats();
 route();
 window.__abjad = { showEx: () => showEx(), startLesson, askHtml, fmt, startPlacement, sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
+})();
+
+/* light / dark switch: the choice is kept on this device */
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+(function () {
+  const b = document.getElementById('themeBtn'); if (!b) return;
+  const set = t => {
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#F6ECE8' : '#101216';
+    b.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+  };
+  set(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  b.onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('abjad.theme', t); } catch (e) {} set(t); };
 })();
