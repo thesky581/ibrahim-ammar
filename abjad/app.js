@@ -52,7 +52,7 @@ const ICON = {
   ok: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
   no: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
-const exRow = (ar, en, say = ar) => `<div class="ex">${say ? spkBtn(say) : ''}<div class="ex-b"><div class="ar" dir="rtl" lang="ar">${ar}</div>${en ? `<div class="en">${en}</div>` : ''}</div></div>`;
+const exRow = (ar, en, say = ar) => `<div class="ex">${say ? spkBtn(say) : ''}<div class="ex-b"><div class="ar" dir="rtl" lang="ar">${ar}</div>${en ? `<div class="en" dir="ltr">${en}</div>` : ''}</div></div>`;
 const spkBtn = (text, cls = '', slow) => `<button type="button" class="spk ${cls}${slow ? ' slow' : ''}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ''} aria-label="${slow ? 'Play slowly' : 'Play sound'}">${slow ? ICON.turtle : ICON.spk}</button>`;
 
 /* ---------- saved progress ---------- */

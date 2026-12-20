@@ -514,3 +514,5 @@ span.bi-ar{font-family:var(--arf);font-size:1.08em}
   main{position:relative;z-index:1}
 }
 @media (min-width:880px) and (prefers-reduced-transparency:reduce){body::before,body::after{opacity:.45}}
+.note .bi-ar h4{font-size:21px;margin:4px 0 8px}
+.note .bi-en h4{font-size:18px}
