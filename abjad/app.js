@@ -48,6 +48,7 @@ const ICON = {
   lock: '<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm6-3a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.1a8 8 0 0 0 7-7.9z"/></svg>',
   ok: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
   no: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'
@@ -415,12 +416,16 @@ function leave(go) {
 }
 function lessonShell(inner, footInner, cls = '') {
   const pct = R.mz ? Math.min(100, Math.round(100 * R.mz.opened / R.mz.need)) : Math.round(100 * Math.min(R.i, R.total) / R.total);
-  view.innerHTML = `<div class="lbar"><button class="x" id="quit" aria-label="Leave lesson">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
+  view.innerHTML = `<div class="lbar"><button class="x" id="quit" aria-label="Leave lesson">${ICON.x}</button>${canBack() ? `<button class="x" id="back" aria-label="Back to the previous step">${ICON.back}</button>` : ''}<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
   <div class="lbody">${inner}</div><div class="foot ${cls}" id="foot"><div class="in">${footInner}</div></div>`;
   $('#quit').onclick = () => { if (R.i === 0 || confirm('Leave this lesson? Your answers in it will not be saved.')) leave(R.mode === 'review' ? '#/' : '#/'); };
+  if ($('#back')) $('#back').onclick = goBack;
   window.scrollTo(0, 0);
   if (!R.mz || !R.mz.drawn) enter($('.lbody'));
 }
+/* Back: return to the explanation or text before this step (questions are not undone) */
+function canBack() { if (!R || R.mz || R.mode === 'placement' || R.after || R.i < 1) return false; const p = R.queue[R.i - 1]; return !!p && (p.t === 'teach' || p.t === 'text'); }
+function goBack() { if (!canBack()) return; stopSound(); R.i--; showEx(); }
 function showEx() {
   if (R.i >= R.queue.length) return finish();
   const e = R.queue[R.i];
@@ -468,8 +473,9 @@ function explainAgain(l) {
 }
 function exTeach(e) {
   const last = !e.more && e.step && /(\d+) of \1$/.test(e.step);
-  lessonShell(`<div class="teach">${e.step ? `<small class="step">${e.step}</small>` : ''}${e.html}</div>`, `<button class="btn wide" id="cont">${last ? 'Start the questions' : 'Continue'}</button>`);
-  $('#cont').onclick = next;
+  const bk = canBack();
+  lessonShell(`<div class="teach">${e.step ? `<small class="step">${e.step}</small>` : ''}${e.html}</div>`, `<div class="foot-2">${bk ? '<button class="btn ghost" id="back2">Back</button>' : ''}<button class="btn wide" id="cont">${last ? 'Start the questions' : 'Continue'}</button></div>`);
+  $('#cont').onclick = next; if ($('#back2')) $('#back2').onclick = goBack;
 }
 function exChoice(e) {
   const opts = e.shuf || (e.shuf = shuffle(e.opts.map((o, i) => ({ o, ok: i === 0 }))));
@@ -684,15 +690,48 @@ function exSay(e) {
     } catch (err) { $('#heard').textContent = 'The microphone is not available. Just say it out loud.'; }
   };
 }
+/* Late units show fewer vowel marks in their reading texts, like real books.
+   Level 1 (units 11-12): no sukūn inside words and no vowel before a matching long letter.
+   Level 2 (units 13-14): vowels only on the last letter of each word, plus shadda.
+   Level 3 (units 15-16): shadda and tanwīn only. The student can always show every mark. */
+let VFULL = false;
+const vLevel = l => { const n = l && l.unit ? l.unit.n : 0; return n >= 14 ? 3 : n >= 12 ? 2 : n >= 10 ? 1 : 0; };
+function lessVowels(txt, lv) {
+  if (!lv || VFULL) return txt;
+  const SH = '\u0651', SUK = '\u0652', SHORT = '\u064E\u064F\u0650', TAN = '\u064B\u064C\u064D';
+  const isMark = c => /[\u064B-\u0652\u0670]/.test(c), isLetter = c => /[\u0621-\u064A]/.test(c);
+  return txt.split(/(\s+)/).map(w => {
+    let last = -1; for (let i = 0; i < w.length; i++) if (isLetter(w[i])) last = i;
+    let out = '', base = -1;
+    for (let i = 0; i < w.length; i++) {
+      const c = w[i];
+      if (!isMark(c)) { if (isLetter(c)) base = i; out += c; continue; }
+      const fin = base === last;
+      let keep = true;
+      if (c === SH || c === '\u0670') keep = true;
+      else if (lv === 3) keep = TAN.includes(c);
+      else if (lv === 2) keep = fin || TAN.includes(c);
+      else if (!fin) {
+        let j = i + 1; while (j < w.length && isMark(w[j])) j++;
+        const nx = w[j];
+        if (c === SUK) keep = false;
+        else if ((c === '\u064E' && nx === '\u0627') || (c === '\u064F' && nx === '\u0648') || (c === '\u0650' && nx === '\u064A')) keep = false;
+      }
+      if (keep) out += c;
+    }
+    return out;
+  }).join('');
+}
 function textHtml(l, showEn) {
-  const t = l.text;
-  return `<h2 class="text-title" dir="rtl" lang="ar">${t.title}</h2>${t.by ? `<p class="muted small ar" dir="rtl" style="text-align:right;display:block">${esc(t.by)}</p>` : ''}
-  <div class="row" style="margin:10px 0 12px;flex-wrap:wrap"><button class="btn ghost" id="readAll">${ICON.spk.replace('<svg', '<svg width="20" height="20" fill="currentColor"')} Read it to me</button><button class="btn ghost" id="enT">${showEn ? 'Hide' : 'Show'} English</button></div>
-  <div class="text-lines${t.poem ? ' poem' : ''}">${t.lines.map((x, i) => `<div class="tline" data-i="${i}"><div class="row"><span class="ar">${t.poem && x[0].includes(' ... ') ? x[0].split(' ... ').map(h => `<span class="hemi">${h}</span>`).join('') : x[0]}</span>${spkBtn(x[0].replace(' ... ', '، '))}</div><div class="en"${showEn ? '' : ' hidden'}>${fmt(esc(x[1]))}</div></div>`).join('')}</div>
+  const t = l.text, lv = vLevel(l);
+  return `<h2 class="text-title" dir="rtl" lang="ar">${lessVowels(t.title, lv)}</h2>${t.by ? `<p class="muted small ar" dir="rtl" style="text-align:right;display:block">${esc(t.by)}</p>` : ''}
+  <div class="row" style="margin:10px 0 12px;flex-wrap:wrap"><button class="btn ghost" id="readAll">${ICON.spk.replace('<svg', '<svg width="20" height="20" fill="currentColor"')} Read it to me</button><button class="btn ghost" id="enT">${showEn ? 'Hide' : 'Show'} English</button>${lv ? `<button class="btn ghost" id="vT">${VFULL ? 'Fewer vowel marks' : 'Show all vowel marks'}</button>` : ''}</div>${lv && !VFULL ? '<p class="muted small">Fewer vowel marks here, like in real books. Read from the words you know.</p>' : ''}
+  <div class="text-lines${t.poem ? ' poem' : ''}">${t.lines.map((x, i) => `<div class="tline" data-i="${i}"><div class="row"><span class="ar">${t.poem && x[0].includes(' ... ') ? x[0].split(' ... ').map(h => `<span class="hemi">${lessVowels(h, lv)}</span>`).join('') : lessVowels(x[0], lv)}</span>${spkBtn(x[0].replace(' ... ', '، '))}</div><div class="en"${showEn ? '' : ' hidden'}>${fmt(esc(x[1]))}</div></div>`).join('')}</div>
   ${l.v ? `<h3 style="margin:18px 0 8px">Key words</h3><div class="exs">${l.v.map(parseV).map(w => exRow(w.ar, esc(w.en))).join('')}</div>` : ''}`;
 }
 function wireText(l, rerender) {
   $('#enT').onclick = () => rerender(!$('.tline .en:not([hidden])'));
+  if ($('#vT')) $('#vT').onclick = () => { VFULL = !VFULL; rerender(!!$('.tline .en:not([hidden])')); };
   $$('.tline').forEach(d => d.querySelector('.ar').onclick = () => d.querySelector('.en').hidden = !d.querySelector('.en').hidden);
   $('#readAll').onclick = () => {
     const rb = $('#readAll'), lbl = rb.innerHTML;
@@ -908,8 +947,9 @@ function pageLearn() {
   if ($('#cont')) $('#cont').onclick = () => startLesson(cur.id);
   if ($('#rev')) $('#rev').onclick = () => startLesson(null, 'review');
   if ($('#place')) $('#place').onclick = startPlacement;
-  $$('details.unit').forEach(d => d.addEventListener('toggle', () => { if (d.open) enter(d.querySelector('.unit-body')); }));
-  if (cur && !pageLearn.scrolled) { pageLearn.scrolled = true; const n = $(`.stage[data-id="${cur.id}"]`); if (n && cur.unit.lessons.indexOf(cur) > 2) setTimeout(() => n.scrollIntoView({ block: 'center' }), 60); }
+  // only animate a unit the student opens; the one that starts open stays still, and the page no longer jumps down by itself
+  let ready = false; setTimeout(() => { ready = true; }, 300);
+  $$('details.unit').forEach(d => d.addEventListener('toggle', () => { if (ready && d.open) enter(d.querySelector('.unit-body')); }));
 }
 function openSheet(l) {
   const u = l.unit, ok = unlocked(l), d = S.done[l.id];

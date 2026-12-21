@@ -547,3 +547,6 @@ html[data-theme=light] .themebtn .moon{display:none}
 .stats{align-items:center}
 /* dark mode: the same medallions, faint gold */
 html:not([data-theme=light]) body{background-image:url(pattern-gold.svg?v=2);background-size:84px 84px;background-attachment:fixed}
+.foot-2{display:flex;gap:10px}
+.foot-2 .btn.ghost{flex:none;min-width:96px}
+.lbar #back{margin-left:-8px}
