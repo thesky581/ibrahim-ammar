@@ -550,3 +550,18 @@ html:not([data-theme=light]) body{background-image:url(pattern-gold.svg?v=2);bac
 .foot-2{display:flex;gap:10px}
 .foot-2 .btn.ghost{flex:none;min-width:96px}
 .lbar #back{margin-left:-8px}
+
+/* listening stage */
+.ls-player{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.ls-play{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--gold);color:var(--on-gold);display:grid;place-items:center;cursor:pointer}
+.ls-play svg{width:28px;height:28px;fill:currentColor}
+.ls-play:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ls-info{flex:1;min-width:0}
+.ls-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.ls-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.ls-ctl{flex-wrap:wrap;gap:8px}
+.ls-ctl .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.ls-text{margin-top:14px}
+.ls-text .tline{padding:6px 10px;border-radius:10px}
+.ls-text .tline .ar{display:block;text-align:right;font-family:var(--arf);font-size:22px;line-height:1.8;color:var(--ar-ink)}
+.ls-text .tline.hl{background:var(--gold-l)}

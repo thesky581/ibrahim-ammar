@@ -42,6 +42,9 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   turtle: '<svg viewBox="0 0 24 24"><path d="M4 14c0-4 3.6-7 8-7s8 3 8 7H4zm-1 1h18l-1.5 2H18v2h-2v-2H8v2H6v-2H4.5zM20 10l2-1v3h-1.5"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg>',
+  ear: '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 8.5 20 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M3 21l1-5L16 4l4 4L8 20zM14 6l4 4"/></svg>',
   cup: '<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3 2.6V19h3v2H8v-2h3v-3.4A5 5 0 0 1 8 13a4 4 0 0 1-4-4V6h3zm-1 5v1a2 2 0 0 0 1 1.7V8zm12 0v2.7A2 2 0 0 0 19 9V8z"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>',
@@ -82,7 +85,7 @@ const byId = id => ALL.find(l => l.id === id);
 const unlocked = l => S.teacher || l.n === 0 || !!S.done[ALL[l.n - 1].id] || !!S.done[l.id];
 const VOCAB = [];
 ALL.forEach(l => (l.v || []).forEach(s => VOCAB.push(parseV(s))));
-const KIND = { letters: 'Letters', vocab: 'New words', grammar: 'Grammar', read: 'Reading', write: 'Writing', test: 'Unit exam', sounds: 'Sounds', review: 'Revision' };
+const KIND = { letters: 'Letters', vocab: 'New words', grammar: 'Grammar', read: 'Reading', listen: 'Listening', write: 'Writing', test: 'Unit exam', sounds: 'Sounds', review: 'Revision' };
 
 /* ---------- audio ---------- */
 // Arabic sound: recorded clips (audio/<hash>.mp3) play as normal media, so they work on iPhone even
@@ -326,6 +329,7 @@ function buildSession(l) {
   let items = [];
   if (l.kind === 'test') return buildTest(l);
   if (l.kind === 'review') return buildReview(l);
+  if (l.kind === 'listen') return vocabCards((l.v || []).map(parseV)).concat([{ t: 'listen', l }], (l.q || []).map(fromQ).filter(Boolean), [{ t: 'text', l, after: true }]);
   const stepped = (arr, more) => { const n = arr.length; return arr.map((c, i) => Object.assign(teachCard(c), n > 1 ? { step: `Explanation ${i + 1} of ${n}`, more } : {})); };
   if (l.intro) items.push(...stepped(l.intro, !!(l.letters || l.text || (l.v && l.v.length))));
   if (l.letters) items.push(...genLetters(l));
@@ -404,6 +408,7 @@ function startLesson(id, mode) {
   if (mode === 'review') queue = S.mistakes.slice(-15).reverse().map(m => Object.assign({}, m.e, { fromReview: m.id }));
   else queue = buildSession(l);
   if (!queue.length) { toast('Nothing to practise here yet.'); return; }
+  if (l && l.unit) keepUnit(l.unit).catch(() => {});
   R = { l, mode, queue, i: 0, graded: 0, first: 0, total: queue.length, seen: new Set(), start: Date.now(), hash: location.hash };
   document.body.classList.add('in-lesson');
   showEx();
@@ -429,7 +434,7 @@ function goBack() { if (!canBack()) return; stopSound(); R.i--; showEx(); }
 function showEx() {
   if (R.i >= R.queue.length) return finish();
   const e = R.queue[R.i];
-  const T = { maze: exMaze, teach: exTeach, c: exChoice, l: exChoice, b: exBuild, k: exType, m: exMatch, trace: exTrace, say: exSay, text: exText, write: exWrite }[e.t];
+  const T = { maze: exMaze, teach: exTeach, c: exChoice, l: exChoice, b: exBuild, k: exType, m: exMatch, trace: exTrace, say: exSay, text: exText, listen: exListen, write: exWrite }[e.t];
   T(e);
 }
 function next() {
@@ -697,7 +702,7 @@ function exSay(e) {
 let VFULL = false;
 const vLevel = l => { const n = l && l.unit ? l.unit.n : 0; return n >= 14 ? 3 : n >= 12 ? 2 : n >= 10 ? 1 : 0; };
 function lessVowels(txt, lv) {
-  if (!lv || VFULL) return txt;
+  if (!lv || VFULL || txt.includes('﴿')) return txt;
   const SH = '\u0651', SUK = '\u0652', SHORT = '\u064E\u064F\u0650', TAN = '\u064B\u064C\u064D';
   const isMark = c => /[\u064B-\u0652\u0670]/.test(c), isLetter = c => /[\u0621-\u064A]/.test(c);
   return txt.split(/(\s+)/).map(w => {
@@ -744,10 +749,46 @@ function wireText(l, rerender) {
 }
 function exText(e) {
   const draw = showEn => {
-    lessonShell(`<p class="pill sun">Read the text. Tap a line to see it in English.</p>${textHtml(e.l, showEn)}`, `<button class="btn wide" id="cont">I have read it</button>`);
+    lessonShell(`<p class="pill sun">${e.after ? 'Now read what you heard. Tap a line to see it in English.' : 'Read the text. Tap a line to see it in English.'}</p>${textHtml(e.l, showEn)}`, `<button class="btn wide" id="cont">${e.after ? 'Finish' : 'I have read it'}</button>`);
     wireText(e.l, draw); $('#cont').onclick = next;
   };
   draw(e.l.kind === 'read' && e.l.unit.n < 3);
+}
+/* listening: play the whole text line by line without showing it; the words can be shown if needed */
+function exListen(e) {
+  const l = e.l, lines = l.text.lines;
+  let at = 0, slow = false, heard = false;
+  lessonShell(`<div class="listen"><p class="pill sun">Listen first, without reading. Play it as many times as you like.</p>
+    <h2 class="text-title" dir="rtl" lang="ar">${l.text.title}</h2>
+    <div class="ls-player"><button class="ls-play" id="lsPlay" aria-label="Play">${ICON.play}</button>
+      <div class="ls-info"><div class="ls-bar" aria-hidden="true"><i id="lsBar"></i></div><small id="lsLine">${lines.length} sentences</small></div></div>
+    <div class="row ls-ctl"><button class="btn ghost" id="lsBack">Back one sentence</button><button class="btn ghost" id="lsSlow">Slower</button><button class="btn ghost" id="lsShow">Show the words</button></div>
+    <div id="lsText" class="ls-text" hidden></div></div>`, `<button class="btn wide" id="cont">Answer the questions</button>`);
+  const btn = $('#lsPlay'), bar = $('#lsBar'), info = $('#lsLine');
+  const show = () => { bar.style.width = Math.round(100 * at / lines.length) + '%'; info.textContent = at >= lines.length ? 'Finished. Play again or answer the questions.' : `Sentence ${at + 1} of ${lines.length}`; $$('#lsText .tline').forEach((d, i) => d.classList.toggle('hl', i === at)); };
+  const stop = () => { stopSound(); btn.innerHTML = ICON.play; btn.setAttribute('aria-label', 'Play'); };
+  const play = () => {
+    if (at >= lines.length) at = 0;
+    const q = readQ = { stop: false, onstop: () => { btn.innerHTML = ICON.play; btn.setAttribute('aria-label', 'Play'); } };
+    btn.innerHTML = ICON.pause; btn.setAttribute('aria-label', 'Pause');
+    const go = () => {
+      if (q.stop) return;
+      show();
+      if (at >= lines.length) { heard = true; if (readQ === q) readQ = null; btn.innerHTML = ICON.play; btn.setAttribute('aria-label', 'Play again'); return; }
+      speak(lines[at][0], slow, () => { if (q.stop) return; at++; setTimeout(go, 450); });
+    };
+    go();
+  };
+  btn.onclick = () => readQ ? stop() : play();
+  $('#lsBack').onclick = () => { const was = !!readQ; stop(); at = Math.max(0, Math.min(at, lines.length) - 1); show(); if (was) play(); };
+  $('#lsSlow').onclick = ev => { slow = !slow; ev.target.textContent = slow ? 'Normal speed' : 'Slower'; if (readQ) { stop(); play(); } };
+  $('#lsShow').onclick = ev => {
+    const box = $('#lsText');
+    if (box.hidden) { box.innerHTML = lines.map((x, i) => `<div class="tline" data-i="${i}"><span class="ar" dir="rtl" lang="ar">${lessVowels(x[0], vLevel(l))}</span></div>`).join(''); box.hidden = false; ev.target.textContent = 'Hide the words'; show(); }
+    else { box.hidden = true; ev.target.textContent = 'Show the words'; }
+  };
+  $('#cont').onclick = () => { stop(); if (!heard && !confirm('You have not heard the whole text yet. Go to the questions anyway?')) return; next(); };
+  show();
 }
 function exWrite(e) {
   const w = e.l.write;
@@ -926,7 +967,7 @@ function finish() {
 /* ---------- pages ---------- */
 function setTab(t) { $$('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); }
 function nodeIcon(l) {
-  if (l.kind === 'read') return ICON.book; if (l.kind === 'write') return ICON.pen; if (l.kind === 'test') return ICON.cup; if (l.kind === 'review') return ICON.redo;
+  if (l.kind === 'read') return ICON.book; if (l.kind === 'listen') return ICON.ear; if (l.kind === 'write') return ICON.pen; if (l.kind === 'test') return ICON.cup; if (l.kind === 'review') return ICON.redo;
   return `<span class="ic" dir="rtl">${l.glyph || (l.letters ? l.letters[0] : 'أ')}</span>`;
 }
 function pageLearn() {
@@ -1349,6 +1390,7 @@ function pageMe() {
     ${!document.documentElement.classList.contains('iosweb') ? '' : `<div class="install"><b>Use it like an app</b>In Safari tap the Share button, then “Add to Home Screen”. Abjad then opens full screen, without the browser bars.</div>`}
     ${accountCard()}
     ${CLOUD_ON ? '<div class="set" id="pushRow"></div>' : ''}
+    ${SW_OK ? `<div class="set" id="offRow"><div><b>Use without internet</b><small>${Object.keys(S.offline || {}).length >= UNITS.length ? 'Every unit is saved on this device, sound included.' : `Lessons and progress work offline. Sound is saved for ${Object.keys(S.offline || {}).length} of ${UNITS.length} units; each unit saves itself when you start it.`}</small></div><button class="btn ghost" id="offAll" style="min-height:40px;padding:8px 14px">Save all (86 MB)</button></div>` : ''}
     <h2 class="page-h" style="font-size:21px">Settings</h2>
     <div class="set"><div><b>Speaking speed</b><small>How fast the Arabic voice reads.</small></div><div class="seg" id="rate">${[[0.6, 'Slow'], [0.8, 'Normal'], [1, 'Fast']].map(r => `<button data-r="${r[0]}" class="${Math.abs(S.rate - r[0]) < .01 ? 'on' : ''}">${r[1]}</button>`).join('')}</div></div>
     <div class="set"><div><b>Test the voice</b><small>If you hear nothing, turn up the media volume. The sound works with the silent switch on.</small></div>${spkBtn('مَرْحَبًا، أَنَا أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ')}</div>
@@ -1363,10 +1405,40 @@ function pageMe() {
   $$('#rate button').forEach(b => b.onclick = () => { S.rate = +b.dataset.r; save(); pageMe(); speak('مَرْحَبًا'); });
   $('#swTr').onclick = () => { S.translit = !S.translit; save(); pageMe(); };
   $('#swTe').onclick = () => { S.teacher = !S.teacher; save(); pageMe(); toast(S.teacher ? 'All lessons are open.' : 'Lessons open one by one again.'); };
+  if ($('#offAll')) $('#offAll').onclick = async ev => { const b = ev.target; if (!navigator.onLine) { toast('Connect to the internet first.'); return; } b.disabled = true; const r = await keepAll(p => { b.textContent = Math.round(100 * p.done / p.total) + '%'; }); toast(r.failed ? `Saved, but ${r.failed} clips failed. Try again on Wi-Fi.` : 'Everything is saved. Abjad now works without internet.'); pageMe(); };
   $('#place').onclick = startPlacement;
   $('#reset').onclick = () => { if (confirm(USER ? 'Delete all progress on this phone and in your account? This cannot be undone.' : 'Delete all progress on this phone? This cannot be undone.')) { const keep = { rate: S.rate, translit: S.translit }; S = Object.assign({}, DEF, keep); save(); if (USER) cloudSave(); updateStats(); pageMe(); } };
 }
 
+
+/* ---------- offline ---------- */
+const SW_OK = 'serviceWorker' in navigator;
+if (SW_OK && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+let UNIT_CLIPS = null;
+const unitClips = () => UNIT_CLIPS || (UNIT_CLIPS = fetch('audio/units.json').then(r => r.json()).catch(() => ({})));
+function saveClips(ids, onProgress) {
+  return navigator.serviceWorker.ready.then(reg => new Promise(res => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = ev => { if (onProgress) onProgress(ev.data); if (ev.data.end) res(ev.data); };
+    reg.active.postMessage({ type: 'save', ids }, [ch.port2]);
+  }));
+}
+/* quietly keep the sound of the unit being studied, so its lessons work without internet later */
+async function keepUnit(u) {
+  if (!SW_OK || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
+  S.offline = S.offline || {};
+  if (S.offline[u.id]) return;
+  const m = await unitClips(); const ids = m[u.id]; if (!ids || !ids.length) return;
+  const r = await saveClips(ids); if (!r.failed) { S.offline[u.id] = 1; save(); }
+}
+async function keepAll(onProgress) {
+  const m = await unitClips(); const ids = [...new Set(Object.values(m).flat())];
+  const r = await saveClips(ids, onProgress);
+  if (!r.failed) { S.offline = {}; UNITS.forEach(u => { S.offline[u.id] = 1; }); save(); }
+  return r;
+}
+addEventListener('online', () => { if (typeof cloudSave === 'function') cloudSave(); toast('Back online. Your progress is synced.'); });
+addEventListener('offline', () => toast('You are offline. Saved lessons still work.'));
 /* ---------- router ---------- */
 function route() {
   // inside a lesson, ignore our own hash; any other hash (e.g. the phone's Back gesture) leaves the lesson
