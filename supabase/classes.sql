@@ -72,3 +72,18 @@ begin
 end $$;
 revoke execute on function public.abjad_join_class(text) from public, anon;
 grant execute on function public.abjad_join_class(text) to authenticated;
+
+-- live view: while a student in a class is in a lesson, their phone keeps one row here up to date
+-- (the question screen as it looks now); their teacher reads it live, nobody else can
+create table if not exists public.live_state (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  state jsonb not null check (pg_column_size(state) < 200000),
+  updated_at timestamptz not null default now()
+);
+alter table public.live_state enable row level security;
+drop policy if exists "own live screen" on public.live_state;
+create policy "own live screen" on public.live_state for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "teacher watches class" on public.live_state;
+create policy "teacher watches class" on public.live_state for select to authenticated using (abjad_private.teaches(user_id));
+alter publication supabase_realtime add table public.live_state;

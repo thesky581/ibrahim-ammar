@@ -167,5 +167,5 @@ for (const v of missingAudio.values()) warn('sound', 'no recorded clip (the phon
 console.log(`Checked ${stages} stages and ${answered} answers, ${mp3.size} sound files.`);
 if (warnings.length) console.log(`\n${warnings.length} warnings:\n  ` + warnings.slice(0, 40).join('\n  ') + (warnings.length > 40 ? `\n  ... and ${warnings.length - 40} more` : ''));
 if (problems.length) { console.log(`\n${problems.length} PROBLEMS:\n  ` + problems.join('\n  ')); process.exit(1); }
-console.log('\nNo problems found.');
+console.log('\nNo problems found.'); process.exit(0);
 })();

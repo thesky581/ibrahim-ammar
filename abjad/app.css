@@ -598,3 +598,23 @@ html:not([data-theme=light]) body{background-image:url(pattern-gold.svg?v=2);bac
 .tmist small{color:var(--muted);font-size:12px}.tmist .ask{font-size:15px;margin:0}
 .tmist .ar{font-family:var(--arf);font-size:20px;color:var(--ar-ink)}
 .joinrow input::placeholder{text-transform:none;letter-spacing:0}
+
+/* live view */
+.live-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#e0524b;box-shadow:0 0 0 3px rgba(224,82,75,.2)}
+.live-tag{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#e0524b;border-radius:6px;padding:1px 6px}
+.livebox{border-radius:16px;padding:12px;margin:0 0 18px;border:1px solid var(--line);background:var(--card)}
+.livebox.on{border-color:#e0524b}
+.live-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.live-h small{color:var(--muted);font-size:12.5px}
+.live-st{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.live-st i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.livebox.on .live-st{color:#e0524b}.livebox.on .live-st i{background:#e0524b;animation:livePulse 1.4s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.livebox.on .live-st i{animation:none}}
+.live-away{color:var(--gold);margin:0 0 8px}
+.live-screen{background:var(--bg);border-radius:12px;max-height:70vh;overflow:auto;pointer-events:none;user-select:none}
+.live-screen .lbar{position:static;padding:10px 12px}
+.live-screen .lbar .x{display:none}
+.live-screen .foot{position:static;padding:12px}
+.live-screen .lbody{padding:6px 14px 10px}
+.live-screen .end{padding:16px}
