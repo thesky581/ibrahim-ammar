@@ -42,6 +42,7 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   turtle: '<svg viewBox="0 0 24 24"><path d="M4 14c0-4 3.6-7 8-7s8 3 8 7H4zm-1 1h18l-1.5 2H18v2h-2v-2H8v2H6v-2H4.5zM20 10l2-1v3h-1.5"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5z"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 13.6c3.5-.4 6.5 1.8 6.5 5.4V20h-4.5"/></svg>',
   ear: '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 8.5 20 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
@@ -977,7 +978,8 @@ function pageLearn() {
   const hero = cur ? `<div class="hero"><div class="hero-t"><small>${done ? 'Continue' : 'Start here'}, unit ${cur.unit.n + 1} of ${UNITS.length}</small><b>${fmt(esc(cur.title))}</b><span class="muted small">${done} of ${total} stages done</span></div><button class="btn" id="cont">${done ? 'Continue' : 'Begin'}</button></div>` : `<div class="hero"><div class="hero-t"><b>Course complete</b><span class="muted small">All ${total} stages done. Practise any of them again.</span></div></div>`;
   const offer = !done && !S.placed ? `<div class="review-bar"><div><b>Already know some Arabic?</b><small>Take the placement test and skip what you know.</small></div><button class="btn ghost" id="place">Test me</button></div>` : '';
   const sess = SESS.length ? `<a class="sess-row" href="#/sessions"><span class="ic">${ICON.cup}</span><span><b>Intensive sessions</b><small>90-minute plans for studying with a teacher</small></span><span class="chev r"></span></a>` : '';
-  view.innerHTML = `${hero}${offer}${sess}${S.mistakes.length ? `<div class="review-bar"><div><b>Review your mistakes</b><small>${S.mistakes.length} question${S.mistakes.length > 1 ? 's' : ''} to practise again</small></div><button class="btn ghost" id="rev">Review</button></div>` : ''}
+  const cls = isTeacher() ? `<a class="sess-row" href="#/teach"><span class="ic">${ICON.users}</span><span><b>My classes</b><small>See how your students are doing</small></span><span class="chev r"></span></a>` : '';
+  view.innerHTML = `${hero}${offer}${cls}${sess}${S.mistakes.length ? `<div class="review-bar"><div><b>Review your mistakes</b><small>${S.mistakes.length} question${S.mistakes.length > 1 ? 's' : ''} to practise again</small></div><button class="btn ghost" id="rev">Review</button></div>` : ''}
   ${UNITS.map(u => { const ud = u.lessons.filter(l => S.done[l.id]).length, open = cur ? cur.unit === u : u.n === 0, all = ud === u.lessons.length; return `<details class="unit${all ? ' all' : ''}" id="unit-${u.n}"${open ? ' open' : ''}>
     <summary class="unit-head"><span class="uh-num">${all ? ICON.check : u.n + 1}</span><span class="uh-t"><span class="uh-n">Unit ${u.n + 1}</span><b>${fmt(esc(u.title))}</b><span class="uh-ar" dir="rtl" lang="ar">${u.ar}</span></span><span class="uh-c">${ud}/${u.lessons.length}</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="unit-body"><p class="uh-d">${fmt(esc(u.desc))}</p><div class="uh-row"><div class="uh-prog" aria-hidden="true"><i style="width:${Math.round(100 * ud / u.lessons.length)}%"></i></div><a class="notes" href="#/notes/${u.n}">${ICON.book}Notes</a></div>
@@ -1272,12 +1274,14 @@ async function cloudSave() {
   if (error) console.warn('Abjad sync:', error.message);
 }
 window.__cloudPush = () => { if (!USER) return; clearTimeout(pushT); pushT = setTimeout(cloudSave, 2500); };
+const isTeacher = () => !!(USER && (USER.user_metadata || {}).role === 'teacher');
 async function cloudStart() {
   if (!CLOUD_ON) return;
   try {
     await loadSb();
     const { data } = await SB.auth.getSession();
     USER = data.session ? data.session.user : null;
+    if (USER && !isTeacher() && S.teacher) { S.teacher = false; save(); }
     if (USER) { await cloudPull(); updateStats(); if (location.hash === '' || location.hash === '#/' || location.hash.startsWith('#/me')) route(); }
     SB.auth.onAuthStateChange((ev, ses) => { USER = ses ? ses.user : null; });
   } catch (e) { console.warn('Abjad sync:', e.message); }
@@ -1286,7 +1290,7 @@ function accountCard() {
   if (!CLOUD_ON) return '';
   if (USER) {
     const nm = (USER.user_metadata || {}).name;
-    return `<div class="acct"><div class="acct-av">${esc((nm || USER.email || '?').trim()[0].toUpperCase())}</div><div class="acct-t"><b>${esc(nm || 'Your account')}</b><small>${esc(USER.email)} · progress is saved to your account</small></div><button class="btn ghost" id="signout" style="min-height:40px;padding:8px 14px">Sign out</button></div>`;
+    return `<div class="acct"><div class="acct-av">${esc((nm || USER.email || '?').trim()[0].toUpperCase())}</div><div class="acct-t"><b>${esc(nm || 'Your account')}</b><small>${isTeacher() ? 'Teacher account' : 'Student account'} · ${esc(USER.email)}</small></div><button class="btn ghost" id="signout" style="min-height:40px;padding:8px 14px">Sign out</button></div>`;
   }
   return `<div class="acct-box"><b>Save your progress</b><small>Make a free account to carry on from any phone or computer.</small><button class="btn wide" id="signin" style="margin-top:12px">Sign in or create an account</button></div>`;
 }
@@ -1295,7 +1299,7 @@ function authSheet(mode = 'in') {
   const draw = () => {
     bg.innerHTML = `<form class="sheet auth" role="dialog" aria-modal="true" novalidate>
       <h3>${mode === 'up' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Sign in'}</h3>
-      ${mode === 'up' ? '<label>Your name<input name="name" autocomplete="name" required></label>' : ''}
+      ${mode === 'up' ? `<fieldset class="role"><legend>I am a</legend><label><input type="radio" name="role" value="student" checked> Student</label><label><input type="radio" name="role" value="teacher"> Teacher</label></fieldset><label>Your name<input name="name" autocomplete="name" required></label>` : ''}
       <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
       ${mode !== 'reset' ? `<label>Password<input name="pw" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" minlength="6" required></label>` : ''}
       <p class="auth-msg" id="amsg" role="status"></p>
@@ -1318,11 +1322,11 @@ function authSheet(mode = 'in') {
           if (error) throw error; msg.textContent = 'Check your email for a link to set a new password.'; btn.disabled = false; return;
         }
         const r = mode === 'up'
-          ? await SB.auth.signUp({ email: v.email, password: v.pw, options: { data: { name: v.name.trim() }, emailRedirectTo: location.origin + location.pathname } })
+          ? await SB.auth.signUp({ email: v.email, password: v.pw, options: { data: { name: v.name.trim(), role: v.role === 'teacher' ? 'teacher' : 'student' }, emailRedirectTo: location.origin + location.pathname } })
           : await SB.auth.signInWithPassword({ email: v.email, password: v.pw });
         if (r.error) throw r.error;
         if (!r.data.session) { msg.textContent = 'Almost done: open the email we sent you and tap the link, then sign in here.'; btn.disabled = false; return; }
-        USER = r.data.session.user; await cloudPull(); updateStats(); bg.remove(); toast('Signed in. Your progress is saved to your account.'); route();
+        USER = r.data.session.user; await cloudPull(); updateStats(); bg.remove(); toast(isTeacher() ? 'Signed in as a teacher.' : 'Signed in. Your progress is saved to your account.'); route();
       } catch (e) {
         btn.disabled = false;
         msg.textContent = /invalid login/i.test(e.message) ? 'The email or password is wrong.' : /already registered/i.test(e.message) ? 'This email already has an account. Sign in instead.' : e.message;
@@ -1389,27 +1393,141 @@ function pageMe() {
     <div class="mestats"><div><b>${S.xp}</b><span>points</span></div><div><b>${S.last === today() || isYesterday(S.last) ? S.streak : 0}</b><span>days in a row</span></div><div><b>${done} / ${ALL.length}</b><span>lessons done</span></div><div><b>${acc}%</b><span>answers right</span></div></div>
     ${!document.documentElement.classList.contains('iosweb') ? '' : `<div class="install"><b>Use it like an app</b>In Safari tap the Share button, then “Add to Home Screen”. Abjad then opens full screen, without the browser bars.</div>`}
     ${accountCard()}
+    ${USER ? (isTeacher() ? `<a class="sess-row" href="#/teach"><span class="ic">${ICON.users}</span><span><b>My classes</b><small>Make a class, share its code, and follow your students</small></span><span class="chev r"></span></a>` : '<div class="set" id="classRow"></div>') : ''}
     ${CLOUD_ON ? '<div class="set" id="pushRow"></div>' : ''}
     ${SW_OK ? `<div class="set" id="offRow"><div><b>Use without internet</b><small>${Object.keys(S.offline || {}).length >= UNITS.length ? 'Every unit is saved on this device, sound included.' : `Lessons and progress work offline. Sound is saved for ${Object.keys(S.offline || {}).length} of ${UNITS.length} units; each unit saves itself when you start it.`}</small></div><button class="btn ghost" id="offAll" style="min-height:40px;padding:8px 14px">Save all (86 MB)</button></div>` : ''}
     <h2 class="page-h" style="font-size:21px">Settings</h2>
     <div class="set"><div><b>Speaking speed</b><small>How fast the Arabic voice reads.</small></div><div class="seg" id="rate">${[[0.6, 'Slow'], [0.8, 'Normal'], [1, 'Fast']].map(r => `<button data-r="${r[0]}" class="${Math.abs(S.rate - r[0]) < .01 ? 'on' : ''}">${r[1]}</button>`).join('')}</div></div>
     <div class="set"><div><b>Test the voice</b><small>If you hear nothing, turn up the media volume. The sound works with the silent switch on.</small></div>${spkBtn('مَرْحَبًا، أَنَا أَتَعَلَّمُ اللُّغَةَ العَرَبِيَّةَ')}</div>
     ${sw('swTr', S.translit, 'Show English sounds', 'Shows how new words sound in English letters, e.g. kitaab.')}
-    ${sw('swTe', S.teacher, 'Teacher mode', 'Opens every lesson, so a teacher can jump to any unit.')}
+    ${isTeacher() || S.teacher ? sw('swTe', S.teacher, 'Open every lesson', 'So you can jump to any unit while teaching.') : ''}
     <div class="set"><div><b>Placement test</b><small>Find your level again. Units you pass are marked done.</small></div><button class="btn ghost" id="place" style="min-height:40px;padding:8px 14px">Start</button></div>
     <div class="set"><div><b>Start again</b><small>Deletes all progress on this phone.</small></div><button class="btn ghost" id="reset" style="min-height:40px;padding:8px 14px">Reset</button></div>
     <p class="small muted" style="margin-top:18px">Abjad was built by <a href="../">Ibrahim Ammar</a>. ${USER ? 'Progress is saved to your account.' : 'Progress is stored on this device' + (CLOUD_ON ? ' until you sign in.' : '.')}</p>`;
   if ($('#signin')) $('#signin').onclick = () => authSheet();
   if ($('#signout')) $('#signout').onclick = async () => { await cloudSave(); await SB.auth.signOut(); USER = null; toast('Signed out. Progress stays on this device too.'); pageMe(); };
   if (CLOUD_ON) drawPushRow();
+  if ($('#classRow')) drawClassRow();
   $$('#rate button').forEach(b => b.onclick = () => { S.rate = +b.dataset.r; save(); pageMe(); speak('مَرْحَبًا'); });
   $('#swTr').onclick = () => { S.translit = !S.translit; save(); pageMe(); };
-  $('#swTe').onclick = () => { S.teacher = !S.teacher; save(); pageMe(); toast(S.teacher ? 'All lessons are open.' : 'Lessons open one by one again.'); };
+  if ($('#swTe')) $('#swTe').onclick = () => { S.teacher = !S.teacher; save(); pageMe(); toast(S.teacher ? 'All lessons are open.' : 'Lessons open one by one again.'); };
   if ($('#offAll')) $('#offAll').onclick = async ev => { const b = ev.target; if (!navigator.onLine) { toast('Connect to the internet first.'); return; } b.disabled = true; const r = await keepAll(p => { b.textContent = Math.round(100 * p.done / p.total) + '%'; }); toast(r.failed ? `Saved, but ${r.failed} clips failed. Try again on Wi-Fi.` : 'Everything is saved. Abjad now works without internet.'); pageMe(); };
   $('#place').onclick = startPlacement;
   $('#reset').onclick = () => { if (confirm(USER ? 'Delete all progress on this phone and in your account? This cannot be undone.' : 'Delete all progress on this phone? This cannot be undone.')) { const keep = { rate: S.rate, translit: S.translit }; S = Object.assign({}, DEF, keep); save(); if (USER) cloudSave(); updateStats(); pageMe(); } };
 }
 
+
+/* ---------- classes: students join with a code, teachers follow them ---------- */
+async function drawClassRow() {
+  const el = $('#classRow'); if (!el) return;
+  el.innerHTML = '<div><b>My class</b><small>Loading…</small></div>';
+  const { data, error } = await SB.from('class_members').select('class_id, classes(name, teacher_name)').eq('student_id', USER.id);
+  if (error) { el.innerHTML = `<div><b>My class</b><small>Could not load: ${esc(error.message)}</small></div>`; return; }
+  if (data.length) {
+    el.innerHTML = `<div><b>My class</b><small>${data.map(m => `${esc(m.classes ? m.classes.name : 'Class')}${m.classes && m.classes.teacher_name ? ' with ' + esc(m.classes.teacher_name) : ''}`).join(', ')}. Your teacher can see your progress.</small></div><button class="btn ghost" id="clLeave" style="min-height:40px;padding:8px 14px">Leave</button>`;
+    $('#clLeave').onclick = async () => {
+      if (!confirm('Leave this class? Your teacher will stop seeing your progress.')) return;
+      const { error: e2 } = await SB.from('class_members').delete().eq('student_id', USER.id).in('class_id', data.map(m => m.class_id));
+      toast(e2 ? 'Could not leave: ' + e2.message : 'You left the class.'); drawClassRow();
+    };
+    return;
+  }
+  el.innerHTML = `<div style="flex:1"><b>Join a class</b><small>If your teacher gave you a code, write it here. Your teacher will then see your progress.</small>
+    <form id="clJoin" class="joinrow"><input name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QM2X" aria-label="Class code"><button class="btn" style="min-height:40px;padding:8px 16px">Join</button></form>
+    <p class="small muted" style="margin:6px 0 0"><a href="#" id="beTeacher">I am a teacher</a></p></div>`;
+  $('#clJoin').onsubmit = async ev => {
+    ev.preventDefault();
+    const code = ev.target.code.value.trim();
+    if (code.length < 4) { toast('Write the full code from your teacher.'); return; }
+    const { data: r, error: e2 } = await SB.rpc('abjad_join_class', { join_code: code });
+    if (e2) { toast(e2.message); return; }
+    await cloudSave();
+    toast(`You joined ${r && r[0] ? r[0].class_name : 'the class'}.`); drawClassRow();
+  };
+  $('#beTeacher').onclick = async ev => {
+    ev.preventDefault();
+    if (!confirm('Turn this into a teacher account? You can then make classes and follow students.')) return;
+    const { data: u, error: e3 } = await SB.auth.updateUser({ data: { role: 'teacher' } });
+    if (e3) { toast(e3.message); return; }
+    USER = u.user; toast('This is now a teacher account.'); location.hash = '#/teach';
+  };
+}
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : m < 2880 ? 'yesterday' : Math.round(m / 1440) + ' days ago'; };
+function studentStats(d) {
+  d = d || {};
+  const done = d.done || {}, n = ALL.filter(l => done[l.id]).length;
+  const cur = ALL.find(l => !done[l.id]);
+  const scores = Object.values(done).map(x => x.best || 0);
+  return { n, unit: cur ? cur.unit.n + 1 : UNITS.length, curTitle: cur ? cur.title : 'Course complete', acc: d.answered ? Math.round(100 * d.right / d.answered) : null,
+    xp: d.xp || 0, streak: d.last === today() || isYesterday(d.last) ? d.streak || 0 : 0, mistakes: (d.mistakes || []).length,
+    avg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+    units: UNITS.map(u => ({ u, d: u.lessons.filter(l => done[l.id]).length, t: u.lessons.length })) };
+}
+async function pageTeach(cid) {
+  setTab('me');
+  if (!CLOUD_ON) { view.innerHTML = '<h1 class="page-h">My classes</h1><p class="page-p">Classes need the account server, which is not set up here.</p>'; return; }
+  view.innerHTML = '<h1 class="page-h">My classes</h1><p class="muted">Loading…</p>';
+  try { await loadSb(); if (!USER) { const { data } = await SB.auth.getSession(); USER = data.session ? data.session.user : null; } } catch (e) { view.innerHTML = `<h1 class="page-h">My classes</h1><p class="page-p">${esc(e.message)}</p>`; return; }
+  if (!USER) { view.innerHTML = '<h1 class="page-h">My classes</h1><p class="page-p">Sign in with a teacher account to see your classes.</p><button class="btn" id="tIn">Sign in</button>'; $('#tIn').onclick = () => authSheet(); return; }
+  if (!isTeacher()) { view.innerHTML = '<h1 class="page-h">My classes</h1><p class="page-p">This page is for teacher accounts. Students can join a class from the Me page.</p><a class="btn" href="#/me">Go to Me</a>'; return; }
+  const { data: classes, error } = await SB.from('classes').select('id, name, code, created_at').eq('teacher_id', USER.id).order('created_at');
+  if (error) { view.innerHTML = `<h1 class="page-h">My classes</h1><p class="page-p">Could not load your classes: ${esc(error.message)}</p>`; return; }
+  const ids = classes.map(c => c.id);
+  const { data: mem } = ids.length ? await SB.from('class_members').select('class_id, student_id, joined_at').in('class_id', ids) : { data: [] };
+  const sids = [...new Set((mem || []).map(m => m.student_id))];
+  const { data: prog } = sids.length ? await SB.from('progress').select('user_id, name, data, updated_at').in('user_id', sids) : { data: [] };
+  const P = Object.fromEntries((prog || []).map(p => [p.user_id, p]));
+  if (cid) {
+    const c = classes.find(x => x.id === cid.split(':')[0]);
+    const sid = cid.split(':')[1];
+    if (c && sid) return teachStudent(c, sid, P[sid]);
+  }
+  const card = c => {
+    const kids = (mem || []).filter(m => m.class_id === c.id).map(m => ({ m, p: P[m.student_id] })).sort((a, b) => new Date(b.p ? b.p.updated_at : 0) - new Date(a.p ? a.p.updated_at : 0));
+    return `<section class="tclass"><div class="tc-head"><div><b>${esc(c.name)}</b><small>${kids.length} student${kids.length === 1 ? '' : 's'}</small></div>
+      <div class="tc-code"><small>Join code</small><button class="code" data-copy="${esc(c.code)}" aria-label="Copy the join code ${esc(c.code)}">${esc(c.code)}</button></div></div>
+      ${kids.length ? `<div class="tc-list">${kids.map(({ m, p }) => { const st = studentStats(p && p.data); return `<a class="tstu" href="#/teach/${c.id}:${m.student_id}">
+        <span class="acct-av">${esc(((p && p.name) || '?').trim()[0] || '?').toUpperCase()}</span>
+        <span class="ts-t"><b>${esc((p && p.name) || 'New student')}</b><small>Unit ${st.unit} · ${fmt(esc(st.curTitle))}</small><span class="uh-prog" aria-hidden="true"><i style="width:${Math.round(100 * st.n / ALL.length)}%"></i></span></span>
+        <span class="ts-n"><b>${st.n}/${ALL.length}</b><small>${st.acc === null ? 'no answers yet' : st.acc + '% right'}</small><small>${p ? ago(p.updated_at) : 'not active yet'}</small></span></a>`; }).join('')}</div>`
+      : `<p class="small muted">No students yet. Give them the code <b>${esc(c.code)}</b>: they sign in, open <b>Me</b>, and write it under “Join a class”.</p>`}
+      <p class="tc-foot"><button class="linkbtn" data-del="${c.id}" data-name="${esc(c.name)}">Delete this class</button></p></section>`;
+  };
+  view.innerHTML = `<h1 class="page-h">My classes</h1><p class="page-p">Make a class and give your students its code. Once they join, you see their lessons, scores and mistakes here. Students can leave a class at any time.</p>
+    ${classes.map(card).join('')}
+    <form id="newClass" class="tnew"><label>New class<input name="name" maxlength="60" placeholder="e.g. Grade 10 B, evening group" required></label><button class="btn">Make the class</button></form>`;
+  $('#newClass').onsubmit = async ev => {
+    ev.preventDefault();
+    const name = ev.target.name.value.trim(); if (!name) return;
+    const { error: e2 } = await SB.from('classes').insert({ name, teacher_name: (USER.user_metadata || {}).name || null });
+    if (e2) { toast('Could not make the class: ' + e2.message); return; }
+    toast('Class made. Share its code with your students.'); pageTeach();
+  };
+  $$('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Code copied.'); } catch (e) { toast('The code is ' + b.dataset.copy); } });
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Delete the class “${b.dataset.name}”? Students stay in Abjad with their progress, but they leave this class.`)) return;
+    const { error: e3 } = await SB.from('classes').delete().eq('id', b.dataset.del);
+    toast(e3 ? 'Could not delete: ' + e3.message : 'Class deleted.'); pageTeach();
+  });
+}
+function teachStudent(c, sid, p) {
+  const st = studentStats(p && p.data), d = (p && p.data) || {};
+  const mistakes = (d.mistakes || []).slice(-8).reverse();
+  view.innerHTML = `<p class="back"><a href="#/teach">‹ ${esc(c.name)}</a></p>
+    <h1 class="page-h">${esc((p && p.name) || 'New student')}</h1>
+    <p class="page-p">${p ? 'Last active ' + ago(p.updated_at) + '.' : 'This student has not studied since joining.'} Now on unit ${st.unit}: ${fmt(esc(st.curTitle))}.</p>
+    <div class="mestats"><div><b>${st.n} / ${ALL.length}</b><span>stages done</span></div><div><b>${st.acc === null ? '–' : st.acc + '%'}</b><span>answers right</span></div><div><b>${st.streak}</b><span>days in a row</span></div><div><b>${st.xp}</b><span>points</span></div></div>
+    <h2 class="page-h" style="font-size:19px">Units</h2>
+    <div class="tunits">${st.units.map(x => `<div class="tu${x.d === x.t ? ' all' : ''}"><span>Unit ${x.u.n + 1}<small>${fmt(esc(x.u.title))}</small></span><span class="uh-prog" aria-hidden="true"><i style="width:${Math.round(100 * x.d / x.t)}%"></i></span><b>${x.d}/${x.t}</b></div>`).join('')}</div>
+    <h2 class="page-h" style="font-size:19px">Questions to practise again (${st.mistakes})</h2>
+    ${mistakes.length ? `<ul class="tmist">${mistakes.map(m => { const l = byId(m.lid), e = m.e || {}; return `<li><small>${l ? `Unit ${l.unit.n + 1} · ${fmt(esc(l.title))}` : ''}</small>${e.ask ? askHtml(e.ask) : ''}${e.say || e.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(e.say || e.ar)}</span>` : ''}</li>`; }).join('')}</ul>` : '<p class="small muted">None at the moment.</p>'}
+    <p class="tc-foot"><button class="linkbtn" id="rmStu">Remove from this class</button></p>`;
+  $('#rmStu').onclick = async () => {
+    if (!confirm('Remove this student from the class? You will stop seeing their progress.')) return;
+    const { error } = await SB.from('class_members').delete().eq('class_id', c.id).eq('student_id', sid);
+    toast(error ? 'Could not remove: ' + error.message : 'Student removed.'); location.hash = '#/teach';
+  };
+}
 
 /* ---------- offline ---------- */
 const SW_OK = 'serviceWorker' in navigator;
@@ -1453,6 +1571,7 @@ function route() {
   else if (h[0] === 'read') pageRead(h[1]);
   else if (h[0] === 'notes') pageNotes(h[1], h[2]);
   else if (h[0] === 'me') pageMe();
+  else if (h[0] === 'teach') pageTeach(h[1]);
   else if (h[0] === 'lesson' && h[1] && byId(h[1]) && unlocked(byId(h[1]))) startLesson(h[1]);
   else pageLearn();
   if (!R) { window.scrollTo(0, 0); enter(view); }
@@ -1462,7 +1581,7 @@ cloudStart();
 setLang();
 updateStats();
 route();
-window.__abjad = { showEx: () => showEx(), startLesson, askHtml, fmt, startPlacement, sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R };
+window.__abjad = { showEx: () => showEx(), startLesson, askHtml, fmt, startPlacement, sayClean, speakable, clipId, ALL, UNITS, buildSession, unitPool, genVocab, norm, S: () => S, R: () => R, testCloud: (sb, user) => { SB = sb; USER = user; } };
 })();
 
 /* light / dark switch: the choice is kept on this device */

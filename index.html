@@ -33,18 +33,33 @@
     </div>
 
     <nav class="poster" aria-label="Projects">
-      <a class="sh circle" href="#masar"><span class="lbl">Masar<small>graduation planner</small></span></a>
-      <a class="sh square" href="#marsad"><span class="lbl">Marsad<small>data analysis</small></span></a>
-      <a class="sh tri" href="#tabur"><span class="lbl">Tabur<small>queue simulator</small></span></a>
-      <a class="sh half" href="#sijill"><span class="lbl">Sijill<small>database engine</small></span></a>
-      <a class="sh bars" href="#reachbook"><span class="lbl">Reachbook<small>outreach CRM</small></span></a>
+      <a class="sh circle" href="#abjad"><span class="lbl">Abjad<small>Arabic course</small></span></a>
+      <a class="sh square" href="#masar"><span class="lbl">Masar<small>graduation planner</small></span></a>
+      <a class="sh tri" href="#marsad"><span class="lbl">Marsad<small>data analysis</small></span></a>
+      <a class="sh half" href="#reachbook"><span class="lbl">Reachbook<small>outreach CRM</small></span></a>
+      <a class="sh bars" href="#tabur"><span class="lbl">Tabur<small>queue simulator</small></span></a>
     </nav>
   </section>
 
   <section id="work" class="work">
     <div class="sec-head"><h2>Things I built</h2><p>Each one opens and runs in your browser. Nothing to install, no sign-up.</p></div>
 
-    <article class="project c-red" id="masar">
+    <article class="project c-red" id="abjad">
+      <div class="p-text">
+        <h3>Abjad</h3>
+        <p class="what">A free course that teaches Arabic to English speakers, from the first letter up to the UAE Grade 12 exam, in short game-like lessons on the phone.</p>
+        <dl class="facts">
+          <div><dt>Who it's for</dt><dd>Students in UAE schools who speak English at home and need to pass Arabic</dd></div>
+          <div><dt>The hard part</dt><dd>Putting the whole school syllabus in order, step by step, from the alphabet to grammar, rhetoric and essay writing</dd></div>
+          <div><dt>Inside</dt><dd>16 units, 1,300+ hand-written questions, reading and listening texts, 279 words with pictures, 3,800 audio clips, 8 teacher-led 90-minute sessions, a placement test, and a maze exam that unlocks each next unit</dd></div>
+          <div><dt>How it teaches</dt><dd>408 step-by-step explanation cards in Arabic with an English button, deeper worked examples for the hard grammar and rhetoric lessons, a reason shown after every answer, and letter tracing that checks the student really drew the letter</dd></div>
+          <div><dt>Behind it</dt><dd>Student and teacher accounts on Supabase: progress syncs across devices, a teacher makes a class and follows only the students who join it with its code, and privacy rules enforce that in the database. It also works offline and sends push reminders from a scheduled server function</dd></div>
+        </dl>
+        <div class="row"><a class="btn" href="abjad/">Start learning</a></div>
+      </div>
+      <a class="shot" href="abjad/" tabindex="-1" aria-hidden="true"><img src="assets/shot-abjad.png?v=3" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+    <article class="project flip c-blue" id="masar">
       <div class="p-text">
         <h3>Masar</h3>
         <p class="what">Paste your study plan and transcript, and Masar plans every semester until you graduate, then builds a timetable with no clashes.</p>
@@ -57,8 +72,7 @@
       </div>
       <a class="shot" href="masar/" tabindex="-1" aria-hidden="true"><img src="assets/shot-masar.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
-
-    <article class="project flip c-blue" id="marsad">
+    <article class="project c-yellow" id="marsad">
       <div class="p-text">
         <h3>Marsad</h3>
         <p class="what">Give it a spreadsheet and it tells you what's inside: trends, problems and answers to your questions.</p>
@@ -71,36 +85,7 @@
       </div>
       <a class="shot" href="marsad/" tabindex="-1" aria-hidden="true"><img src="assets/shot-marsad.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
-
-    <article class="project c-yellow" id="tabur">
-      <div class="p-text">
-        <h3>Tabur</h3>
-        <p class="what">How many staff does a service centre need so nobody waits an hour? Tabur plays out a whole day and shows you.</p>
-        <dl class="facts">
-          <div><dt>Who it's for</dt><dd>Managers of service centres, clinics and cafés who plan staff shifts</dd></div>
-          <div><dt>The hard part</dt><dd>A simulation engine that matches queueing theory within 2%, and an optimiser that finds the smallest team that works</dd></div>
-          <div><dt>Try this</dt><dd>Press "Find the team" and watch it move one typist and save a salary</dd></div>
-        </dl>
-        <div class="row"><a class="btn" href="tabur/">Open Tabur</a><a class="btn ghost" href="tabur/tests.html">See the accuracy checks</a></div>
-      </div>
-      <a class="shot" href="tabur/" tabindex="-1" aria-hidden="true"><img src="assets/shot-tabur.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="project flip c-ink" id="sijill">
-      <div class="p-text">
-        <h3>Sijill</h3>
-        <p class="what">A database I wrote from scratch. Ask it a question in SQL and it finds the fastest way to answer.</p>
-        <dl class="facts">
-          <div><dt>Who it's for</dt><dd>Anyone curious how the database behind every app actually works</dd></div>
-          <div><dt>The hard part</dt><dd>Reading the question, planning the quickest route through the data, then running it: what Oracle and MySQL do, built by hand</dd></div>
-          <div><dt>Proof</dt><dd>73 automated tests, all passing, that you can run yourself</dd></div>
-        </dl>
-        <div class="row"><a class="btn" href="sql/">Open the SQL workbench</a><a class="btn ghost" href="sql/tests.html">Run the tests</a></div>
-      </div>
-      <a class="shot" href="sql/" tabindex="-1" aria-hidden="true"><img src="assets/shot-sql.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="project c-red" id="reachbook">
+    <article class="project flip c-ink" id="reachbook">
       <div class="p-text">
         <h3>Reachbook</h3>
         <p class="what">Screens creators, finds the brands that already sponsor them, and drafts the pitch email.</p>
@@ -113,22 +98,7 @@
       </div>
       <a class="shot" href="crm/" tabindex="-1" aria-hidden="true"><img src="assets/shot-crm.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
-
-    <article class="project flip c-blue" id="himma">
-      <div class="p-text">
-        <h3>Himma</h3>
-        <p class="what">An Instagram page that prepares its own posts and sends them to me to approve each day.</p>
-        <dl class="facts">
-          <div><dt>Who it's for</dt><dd>Anyone running a page who wants daily posts without doing the same steps by hand</dd></div>
-          <div><dt>The hard part</dt><dd>A scheduler that never posts twice, sound without Instagram's music library, and a person who approves every post</dd></div>
-          <div><dt>Proof</dt><dd>174 Reels made and queued, 50 automated tests, and the code is public</dd></div>
-        </dl>
-        <div class="row"><a class="btn" href="himma/">How it works</a><a class="btn ghost" href="https://github.com/thesky581/himma-posts">See the code</a></div>
-      </div>
-      <a class="shot" href="himma/" tabindex="-1" aria-hidden="true"><img src="assets/shot-himma.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="project c-ink" id="postpal">
+    <article class="project c-red" id="postpal">
       <div class="p-text">
         <h3>Postpal</h3>
         <p class="what">An AI helper a shop owner just chats with in Telegram: it plans and writes the week's Instagram posts, makes the pictures, and posts only what the owner approves.</p>
@@ -141,8 +111,46 @@
       </div>
       <a class="shot" href="postpal/" tabindex="-1" aria-hidden="true"><img src="assets/shot-postpal.png" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
-
-    <article class="project flip c-yellow" id="expiry">
+    <article class="project flip c-blue" id="tabur">
+      <div class="p-text">
+        <h3>Tabur</h3>
+        <p class="what">How many staff does a service centre need so nobody waits an hour? Tabur plays out a whole day and shows you.</p>
+        <dl class="facts">
+          <div><dt>Who it's for</dt><dd>Managers of service centres, clinics and cafés who plan staff shifts</dd></div>
+          <div><dt>The hard part</dt><dd>A simulation engine that matches queueing theory within 2%, and an optimiser that finds the smallest team that works</dd></div>
+          <div><dt>Try this</dt><dd>Press "Find the team" and watch it move one typist and save a salary</dd></div>
+        </dl>
+        <div class="row"><a class="btn" href="tabur/">Open Tabur</a><a class="btn ghost" href="tabur/tests.html">See the accuracy checks</a></div>
+      </div>
+      <a class="shot" href="tabur/" tabindex="-1" aria-hidden="true"><img src="assets/shot-tabur.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+    <article class="project c-yellow" id="sijill">
+      <div class="p-text">
+        <h3>Sijill</h3>
+        <p class="what">A database I wrote from scratch. Ask it a question in SQL and it finds the fastest way to answer.</p>
+        <dl class="facts">
+          <div><dt>Who it's for</dt><dd>Anyone curious how the database behind every app actually works</dd></div>
+          <div><dt>The hard part</dt><dd>Reading the question, planning the quickest route through the data, then running it: what Oracle and MySQL do, built by hand</dd></div>
+          <div><dt>Proof</dt><dd>73 automated tests, all passing, that you can run yourself</dd></div>
+        </dl>
+        <div class="row"><a class="btn" href="sql/">Open the SQL workbench</a><a class="btn ghost" href="sql/tests.html">Run the tests</a></div>
+      </div>
+      <a class="shot" href="sql/" tabindex="-1" aria-hidden="true"><img src="assets/shot-sql.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+    <article class="project flip c-ink" id="himma">
+      <div class="p-text">
+        <h3>Himma</h3>
+        <p class="what">An Instagram page that prepares its own posts and sends them to me to approve each day.</p>
+        <dl class="facts">
+          <div><dt>Who it's for</dt><dd>Anyone running a page who wants daily posts without doing the same steps by hand</dd></div>
+          <div><dt>The hard part</dt><dd>A scheduler that never posts twice, sound without Instagram's music library, and a person who approves every post</dd></div>
+          <div><dt>Proof</dt><dd>174 Reels made and queued, 50 automated tests, and the code is public</dd></div>
+        </dl>
+        <div class="row"><a class="btn" href="himma/">How it works</a><a class="btn ghost" href="https://github.com/thesky581/himma-posts">See the code</a></div>
+      </div>
+      <a class="shot" href="himma/" tabindex="-1" aria-hidden="true"><img src="assets/shot-himma.png" alt="" width="1280" height="800" loading="lazy"></a>
+    </article>
+    <article class="project c-red" id="expiry">
       <div class="p-text">
         <h3>Expiry Keeper</h3>
         <p class="what">Every family renewal date in one place: IDs, visas, passports and car papers, with reminders on your phone.</p>
@@ -154,22 +162,6 @@
         <div class="row"><a class="btn" href="expiry/">Open Expiry Keeper</a><a class="btn ghost" href="expiry/tests.html">Run the checks</a></div>
       </div>
       <a class="shot" href="expiry/" tabindex="-1" aria-hidden="true"><img src="assets/shot-expiry.png" alt="" width="1280" height="800" loading="lazy"></a>
-    </article>
-
-    <article class="project c-red" id="abjad">
-      <div class="p-text">
-        <h3>Abjad</h3>
-        <p class="what">A free course that teaches Arabic to English speakers, from the first letter up to the UAE Grade 12 exam, in short game-like lessons on the phone.</p>
-        <dl class="facts">
-          <div><dt>Who it's for</dt><dd>Students in UAE schools who speak English at home and need to pass Arabic</dd></div>
-          <div><dt>The hard part</dt><dd>Putting the whole school syllabus in order, step by step, from the alphabet to grammar, rhetoric and essay writing</dd></div>
-          <div><dt>Inside</dt><dd>16 units, 201 stages, 1,300+ hand-written questions, 34 reading texts, 279 words with pictures, 3,800 audio clips, 8 teacher-led 90-minute sessions, a placement test, and a maze exam that unlocks each next unit</dd></div>
-          <div><dt>How it teaches</dt><dd>408 step-by-step explanation cards in Arabic with an English button, deeper worked examples for the hard grammar and rhetoric lessons, a reason shown after every answer, and letter tracing that checks the student really drew the letter</dd></div>
-          <div><dt>Behind it</dt><dd>Student accounts on Supabase that sync progress across devices, privacy rules so each student sees only their own data, and push reminders sent every hour by a scheduled server function</dd></div>
-        </dl>
-        <div class="row"><a class="btn" href="abjad/">Start learning</a></div>
-      </div>
-      <a class="shot" href="abjad/" tabindex="-1" aria-hidden="true"><img src="assets/shot-abjad.png?v=2" alt="" width="1280" height="800" loading="lazy"></a>
     </article>
 
     <div class="games" id="games">

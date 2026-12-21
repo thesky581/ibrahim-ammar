@@ -1,0 +1,7 @@
+{
+  "name": "abjad-check",
+  "private": true,
+  "description": "Automatic check of every Abjad lesson",
+  "scripts": { "check": "node check.js" },
+  "dependencies": { "jsdom": "^24.1.3" }
+}
