@@ -625,3 +625,42 @@ body.in-maze main{padding-bottom:calc(16px + var(--bb))}
 .foot.mz-foot .in{max-width:none}
 .mz-msg.on{color:var(--gold);font-weight:600}
 body.in-lesson.snd .lbar{padding-right:110px}
+
+/* Arabic interface (optional, chosen in Me > Settings): only applies when <html lang="ar"> */
+html[lang=ar]{--ui:"IBM Plex Sans Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",sans-serif;--disp:"IBM Plex Sans Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",sans-serif}
+html[lang=ar] body{line-height:1.7}
+html[lang=ar] :is(h1,h2,h3,.page-h,.uh-t b,.hero-t b,.st-b b){line-height:1.5;letter-spacing:0}
+html[lang=ar] :is(.brand,.uh-n,.wod-t small,.btn){letter-spacing:0}
+html[lang=ar] :is(.page-h,.uh-t b,.hero-t b,.sheet h3,.end h1,.teach h2,.exam .st-b b,.lnotes>h3,.fb h3){font-weight:600}
+html[lang=ar] .page-h{font-size:26px}
+html[lang=ar] .brand{font-weight:700}
+/* the vowelled Arabic subtitle repeats the title here */
+html[lang=ar] :is(.uh-ar,.sc-ar,.list small.ar){display:none}
+html[lang=ar] :is(.stage,.li,.wod-t b,.ex-b>.en){text-align:right}
+html[lang=ar] .ex-b>.en{font-size:15px;line-height:1.7}
+html[lang=ar] :is(.hero,.tip,.install,.model){border-left:1px solid var(--line);border-right:3px solid var(--gold)}
+html[lang=ar] .stages li::before{left:auto;right:21px}
+html[lang=ar] :is(.recap,.steps,.drill,.tx ol,.tx ul){padding-left:0;padding-right:22px}
+html[lang=ar] .chev{margin:0 0 4px 6px}
+html[lang=ar] .chev.r{transform:rotate(135deg)}
+html[lang=ar] .sw::after{left:26px}
+html[lang=ar] .sw[aria-checked=true]::after{left:4px}
+html[lang=ar] .lbar #back{margin-left:0;margin-right:-8px}
+html[lang=ar] .lbar #back svg{transform:scaleX(-1)}
+html[lang=ar] .live-tag{margin-left:0;margin-right:6px}
+html[lang=ar] .keys .kl{margin-left:0;margin-right:4px}
+html[lang=ar] .wt-b{right:auto;left:10px;direction:ltr}
+html[lang=ar] body.in-lesson .stop-fab{right:auto;left:14px}
+html[lang=ar] body.in-lesson.snd .lbar{padding-right:16px;padding-left:110px}
+html[lang=ar] .forms small,html[lang=ar] .lgrid small{direction:rtl}
+html[lang=ar] .ts-n,html[lang=ar] .tc-foot{text-align:left}
+html[lang=ar] :is(.maze,.dpad){direction:ltr}
+html[lang=ar] .tline .row{flex-direction:row}
+html[lang=ar] :is(input[type=email],input[type=password]){direction:ltr;text-align:right}
+html[lang=ar] .clock b,html[lang=ar] .p-min{direction:ltr;unicode-bidi:isolate}
+html[lang=ar] .ask{line-height:1.8}
+html[lang=ar] .opt.ar.tr{font-family:var(--ui);font-size:17px;line-height:1.7;padding:10px 14px;color:var(--ink)}
+html[lang=ar] .match .opt.tr .ar{font-family:var(--ui);font-size:16px;line-height:1.6;color:var(--ink)}
+html[lang=ar] .kb button.w{font-size:14px}
+html[lang=ar] .parts details[open] .chev{transform:rotate(-135deg)}
+html[lang=ar] .mestats b{direction:ltr;text-align:right}

@@ -1,0 +1,291 @@
+door: start reading on the right|ابدأ القراءة من اليمين
+one dot below: b|نقطة واحدة من تحت
+two dots above: t|نقطتان من فوق
+three dots above: th|ثلاث نقاط من فوق
+dates: ت is on the right|التاء على اليمين
+house: starts with ب|تبدأ بالباء
+camel: ج, dot inside|النقطة في داخل الجيم
+milk: ح, no dot|الحاء بلا نقاط
+bread: خ, dot above|نقطة الخاء من فوق
+house: no joins|حروفها كلها منفصلة
+roses: no joins either|حروفها منفصلة أيضًا
+rooster: د|حرف الدال
+wolf: ذ|حرف الذال
+head: ر|حرف الراء
+oil: ز|حرف الزاي
+fish: s|حرف السين
+sun: sh|حرف الشين
+summer: heavy s|الصاد حرف مفخّم
+light: heavy d|الضاد حرف مفخّم
+sword (light s)|السين حرف مرقّق
+summer (heavy s)|الصاد حرف مفخّم
+figs: light t|التاء حرف مرقّق
+mud: heavy t|الطاء حرف مفخّم
+shade: ظ|حرف الظاء
+eye: ع|حرف العين
+gazelle: غ|حرف الغين
+mouth: f|حرف الفاء
+heart: deep q|القاف من أقصى اللسان
+no: lām + alif|لام بعدها ألف
+water: m|حرف الميم
+river: n, then ه in the middle|نون، ثم هاء في الوسط
+boy: و is w|الواو هنا متحركة
+light: و is a long oo|الواو هنا حرف مدّ
+day: ي is y|الياء هنا متحركة
+elephant: ي is a long ee|الياء هنا حرف مدّ
+ب at the start (short) and at the end (with tail)|الباء في أول الكلمة قصيرة، وفي آخرها ممدودة
+hair: ع in the middle|العين في الوسط
+face: ه at the end|الهاء في الآخر
+cake: ك at the start and at the end|الكاف في الأول وفي الآخر
+big ↔ small: صَغِير|الضد: صَغِير
+easy ↔ hard: صَعْب|الضد: صَعْب
+hot ↔ cold: بَارِد|الضد: بَارِد
+door: masculine|مذكر
+car: feminine (ة)|مؤنث، وعلامته التاء المربوطة
+the house is big (sentence)|جملة تامة
+the big house (phrase)|موصوف وصفة
+your book (boy)|للمخاطب
+your book (girl)|للمخاطبة
+you (boy) are a student|للمخاطب
+you (girl) are a student|للمخاطبة
+you (boy) wrote|للمخاطب
+you (girl) wrote|للمخاطبة
+they (men) wrote|لجماعة الذكور
+they (women) wrote|لجماعة الإناث
+you (boy) write / she writes|للمخاطب، وللغائبة أيضًا
+you (girl) write|للمخاطبة
+you (girl) will succeed|للمخاطبة
+I didn’t go (sukūn)|المضارع مجزوم
+I won’t go (fatḥa)|المضارع منصوب
+write! (boy)|للمخاطب
+write! (girl)|للمخاطبة
+write! (group)|للجماعة
+listen! (group)|للجماعة
+don’t play here! (group)|للجماعة
+don’t be afraid! (girl)|للمخاطبة
+the doer: ḍamma|الفاعل مرفوع بالضمة
+the object: fatḥa|المفعول به منصوب بالفتحة
+teachers (women)|جمع مؤنث سالم
+students (women)|جمع مؤنث سالم
+lesson → دُرُوس|الجمع: دُرُوس
+man → رِجَال|الجمع: رِجَال
+school → مَدَارِس|الجمع: مَدَارِس
+the book is useful: -u|مرفوع بالضمة
+I read the book: -a|منصوب بالفتحة
+I looked in the book: -i|مجرور بالكسرة
+al-baabu: -u|بالضمة
+al-baaba: -a|بالفتحة
+al-baabi: -i|بالكسرة
+this is a book: -un|تنوين الضم
+I bought a book: -an|تنوين الفتح
+I read in a book: -in|تنوين الكسر
+اِسْم: takes ال|اسم: يقبل ال التعريف
+فِعْل: past, present, command|فعل: ماضٍ ومضارع وأمر
+حَرْف: particles|حروف
+اِسْم: takes tanwīn|اسم: يقبل التنوين
+رَفْع: the subject|مرفوع: فاعل
+نَصْب: the object|منصوب: مفعول به
+جَرّ: after a preposition|مجرور: بعد حرف جر
+جَزْم: after لَمْ|مجزوم: بعد لَمْ
+مَبْنِيّ: always هَذَا|مبني: يلزم حالة واحدة
+مُعْرَب: the ending changes|معرب: يتغير آخره
+خَبَر = a verbal sentence|الخبر جملة فعلية
+خَبَر = a phrase|الخبر شبه جملة
+السُّوقِ: after a preposition|السُّوقِ: مجرور بحرف الجر
+المُعَلِّمِ: second noun|المُعَلِّمِ: مضاف إليه
+رَفْع: ḍamma|الرفع بالضمة
+نَصْب: kasra!|النصب بالكسرة
+جَرّ: kasra|الجر بالكسرة
+root ك ت ب: writing|الجذر ك ت ب: الكتابة
+root د ر س: studying|الجذر د ر س: الدراسة
+root ع ل م: knowing|الجذر ع ل م: العلم
+player: the doer|يدل على من قام بالفعل
+a drink: the thing drunk|يدل على ما يُشرب
+stadium: the place of playing|يدل على مكان اللعب
+extracted: from خَرَجَ, to go out|من الفعل خَرَجَ
+hospital: from شَفَى, to heal|من الفعل شَفَى
+hard-working: from جَهْد, effort|من الجَهْد
+victory: from نَصْر|من النَّصْر
+cooperation: from عَوْن, help|من العَوْن
+arrived: weak first letter|حرف العلة في أوله
+slept: weak middle letter|حرف العلة في وسطه
+threw: weak last letter|حرف العلة في آخره
+wrote: no weak letter|لا حرف علة فيه
+the root has و|في الجذر واو
+the root has ي|في الجذر ياء
+the guest sat: لَازِم|فعل لازم
+Ahmad opened the door: مُتَعَدٍّ|فعل متعدٍّ
+the teacher gave the student a prize: two objects|فعل متعدٍّ إلى مفعولين
+do you (f) understand?|للمخاطبة
+رَفْع: the ن stays|الرفع: تثبت النون
+نَصْب: the ن drops|النصب: تُحذف النون
+جَزْم: you (f) did not come|مجزوم بحذف النون، للمخاطبة
+جَزْم: the two were not late|مجزوم بحذف النون، للمثنى
+did not write: past meaning|معناه في الماضي
+he did not forget (the alif dropped)|حُذفت الألف
+it was said (from قَالَ)|من الفعل قَالَ
+the car was sold (from بَاعَ)|من الفعل بَاعَ
+I was very happy (stress)|لتوكيد الفعل
+I walked the walk of heroes (kind)|لبيان النوع
+he jumped twice (number)|لبيان العدد
+I travelled at night (time)|ظرف زمان
+I stood in front of the school (place)|ظرف مكان
+مُطْلَق: same root as the verb|مفعول مطلق: من لفظ الفعل
+لِأَجْلِهِ: why?|مفعول لأجله: جواب «لماذا؟»
+نَعْت: copies the نَصْب|نعت: يتبع ما قبله في النصب
+تَوْكِيد: copies the رَفْع|توكيد: يتبع ما قبله في الرفع
+بَدَل: copies the نَصْب|بدل: يتبع ما قبله في النصب
+بَدَل: part of the whole|بدل بعض من كل
+مُضَاف: نَصْب shows|المنادى مضاف، فهو منصوب
+a plural for a plural|جمع في مقابل جمع
+reception: look under ق|ابحث عنها في باب القاف
+conversation: look under ح|ابحث عنها في باب الحاء
+appointment: look under و|ابحث عنها في باب الواو
+agreement: look under و|ابحث عنها في باب الواو
+value: look under ق|ابحث عنها في باب القاف
+the palm tree has many benefits: main idea|الفكرة الرئيسة
+we eat its fruit: support|فكرة داعمة
+devoured: from "hungry" and "fast"|يُفهم المعنى من كلمتي «جائع» و«بسرعة»
+my homeland, you are my pride: فَخْر|العاطفة: الفخر
+I missed my grandfather’s house: حَنِين|العاطفة: الحنين
+save water!: to persuade|الغرض: الإقناع
+a normal noun: kasra with tanwīn|اسم مصروف: يُجر بالكسرة وينوَّن
+a diptote: fatḥa in جَرّ|ممنوع من الصرف: يُجر بالفتحة
+with ال: kasra is back|مع ال التعريف: يُجر بالكسرة
+ending in ـاء|مختوم بألف التأنيث الممدودة
+مَفَاعِل plural|جمع على وزن مَفَاعِل
+diptote: fatḥa|ممنوع من الصرف: علامة جره الفتحة
+normal: the hamza is a root letter|مصروف: الهمزة من أصل الكلمة
+jazm: the ن drops|الجزم بحذف النون
+jazm: the alif drops, then sukūn|الأول مجزوم بحذف الألف، والثاني بالسكون
+a command: needs فَـ|فعل أمر: تجب معه الفاء
+wonder: fatḥa, fatḥa|تعجب: الفعل والاسم مفتوحان
+a question: what is the most beautiful thing in the sky?|استفهام
+a long verb: helper + maṣdar|فعل غير ثلاثي: فعل مساعد مع المصدر
+a colour: helper + maṣdar|فعل يدل على لون: فعل مساعد مع المصدر
+praise: general, then specific|مدح: الفاعل ثم المخصوص بالمدح
+watch the road! (warning)|تحذير
+اِخْتِصَاص: I mean teachers|اختصاص: أعني المعلمين
+إِغْرَاء: hold on to honesty|إغراء: الزم الصدق
+تَحْذِير: beware of lying|تحذير: احذر الكذب
+one root, many meanings|جذر واحد ومعانٍ كثيرة
+اِسْمُ آلَةٍ: the tool for opening|اسم آلة: أداة الفتح
+صِيغَةُ مُبَالَغَةٍ: very patient|صيغة مبالغة: كثير الصبر
+stadium, kitchen (place)|اسم مكان
+key, washing machine (tool)|اسم آلة
+a place: hospital|اسم مكان
+5 students (m)|المعدود مذكر والعدد مؤنث
+5 students (f)|المعدود مؤنث والعدد مذكر
+past, present, the action itself|الماضي والمضارع والمصدر
+single word: fixed on fatḥa|اسم مفرد: مبني على الفتح
+before: مُبْتَدَأ and خَبَر|قبل دخول الفعل: مبتدأ وخبر
+after: two objects|بعد دخول الفعل: مفعولان
+one object: I found the pen|مفعول به واحد
+كَانَ: a noun in نَصْب|خبر كَانَ: اسم منصوب
+كَادَ: a present verb|خبر كَادَ: فعل مضارع
+no ending shows: order decides|لا تظهر الحركة، فالترتيب يحدد الفاعل
+قَدْ with a present verb: maybe|قَدْ مع المضارع: للاحتمال
+how far: yesterday will not return|بمعنى «بَعُدَ»
+a simile: much stronger|تشبيه: المعنى أقوى
+تَمْثِيلِيٌّ: a scene like a scene|تشبيه تمثيلي: صورة بصورة
+تَشْبِيهٌ بَلِيغٌ: both sides are there|تشبيه بليغ: الطرفان مذكوران
+تَصْرِيحِيَّة: only the lion is named|استعارة تصريحية: صُرّح بالمشبه به
+مَكْنِيَّة: only the man, with the lion's roar|استعارة مكنية: ذُكر المشبه وصفة من صفات الأسد
+تَصْرِيحِيَّة: a brave man is called a lion|استعارة تصريحية: شُبّه الشجاع بالأسد
+مَكْنِيَّة: flowers laugh like people|استعارة مكنية: شُبّهت الأزهار بإنسان يضحك
+مَكْنِيَّة: the news flies like a bird|استعارة مكنية: شُبّه الخبر بطائر
+مَكْنِيَّة: history speaks like a person|استعارة مكنية: شُبّه التاريخ بإنسان يتكلم
+مَكْنِيَّة: the bird is hidden|استعارة مكنية: حُذف المشبه به وهو الطائر
+تَصْرِيحِيَّة: the person is hidden|استعارة تصريحية: حُذف المشبه وهو الإنسان
+كِنَايَةٌ عَنْ مَوْصُوفٍ: Arabic|كناية عن موصوف: اللغة العربية
+جِنَاسٌ تَامٌّ: the sunset prayer, in Morocco|جناس تام: الأولى الصلاة، والثانية البلد
+طِبَاق: one pair|طباق: ضدّان
+مُقَابَلَة: three pairs|مقابلة: ثلاثة أزواج من الأضداد
+خَبَر: true or false?|أسلوب خبري: يحتمل الصدق والكذب
+إِنْشَاء: asks for something|أسلوب إنشائي: فيه طلب
+دُعَاء: to God|دعاء: موجّه إلى الله
+اِلْتِمَاس: between equals|التماس: بين متساويين
+تَعَجُّب: surprise|تعجب
+قَطْع: 4-letter verb|همزة قطع: ماضي الرباعي ومصدره
+وَصْل: 6-letter verb|همزة وصل: ماضي السداسي ومصدره
+وَصْل: command of a 3-letter verb|همزة وصل: أمر الثلاثي
+قَطْع: command of a 4-letter verb|همزة قطع: أمر الرباعي
+ئ: kasra wins|ئ: الكسرة أقوى الحركات
+ḍamma before, kasra on it: ئ|قبلها ضمة وهي مكسورة: ئ
+ḍamma before, sukūn on it: ؤ|قبلها ضمة وهي ساكنة: ؤ
+sukūn before, fatḥa on it: أ|قبلها سكون وهي مفتوحة: أ
+kasra before, fatḥa on it: ئ|قبلها كسرة وهي مفتوحة: ئ
+verb ت, noun ة|الفعل بالتاء المفتوحة، والاسم بالتاء المربوطة
+plural with ة|جمع مختوم بالتاء المربوطة
+from و: ا|أصل الألف واو: تُكتب ا
+from ي: ى|أصل الألف ياء: تُكتب ى
+4+ letters: ى|أربعة أحرف أو أكثر: تُكتب ى
+ي before it: ا|قبلها ياء: تُكتب ا
+a male student|مذكر
+a female student|مؤنث
+a male engineer|مذكر
+a female engineer|مؤنث
+you all wrote|لجماعة المخاطبين
+ـتُ is the doer|الفاعل هو الضمير ـتُ
+two words in جَرّ|كلمتان مجرورتان
+رَفْع with و|الرفع بالواو
+نَصْب with ا|النصب بالألف
+جَرّ with ي|الجر بالياء
+رَفْع with ا|الرفع بالألف
+نَصْب with ي|النصب بالياء
+ن drops in iḍāfa|تُحذف النون عند الإضافة
+نُونُ النِّسْوَةِ stays|نون النسوة لا تُحذف
+prohibition / plain "does not"|الأولى للنهي، والثانية للنفي
+in order to read / let him read|الأولى للتعليل، والثانية للأمر
+alif in the middle|الألف في الوسط
+alif at the end|الألف في الآخر
+حَال of the doer|حال من الفاعل
+حَال of the object|حال من المفعول به
+a phrase as حَال|الحال شبه جملة
+twenty what? books|تمييز العدد
+time and place|ظرف زمان وظرف مكان
+the follower copies جَرّ|التابع يتبع ما قبله في الجر
+delete مَا and إِلَّا|احذف مَا وإِلَّا لتعرف الإعراب
+غَيْر takes the نَصْب|غَيْر هي المنصوبة
+narrative|نص سردي
+descriptive|نص وصفي
+persuasive|نص إقناعي
+informative|نص معلوماتي
+no tanwīn|بلا تنوين
+جَرّ with fatḥa|الجر بالفتحة
+foreign name|علم أعجمي
+أَفْعَل adjective|صفة على وزن أَفْعَل
+blame|أسلوب ذم
+the doer is مُضَاف to a word with ال|الفاعل مضاف إلى اسم معرّف بال
+writer / written|اسم فاعل / اسم مفعول
+teacher / taught|اسم فاعل / اسم مفعول
+very patient, all-knowing|صيغتا مبالغة
+a passing action / a lasting quality|حدث عارض / صفة ثابتة
+رَفّ is masculine|رَفّ مذكر
+طَبِيبَة is feminine|طَبِيبَة مؤنث
+21 to 99|من 21 إلى 99
+a line of poetry|بيت من الشعر
+first half / second half|الشطر الأول / الشطر الثاني
+the rhyme|الحروف التي تتكرر في أواخر الأبيات
+no doubt at all|نفي الجنس كله
+certainty|يفيد اليقين
+a guess|يفيد الظن
+changing|يفيد التحويل
+almost|فعل مقاربة
+hope|فعل رجاء
+began|فعل شروع
+the ي drops|تُحذف الياء
+oath, لَـ and ـنَّ|قسم مع اللام ونون التوكيد
+oath with تَـ|قسم بالتاء
+one tool|أداة توكيد واحدة
+three tools|ثلاث أدوات توكيد
+a plain description|وصف حقيقي بلا خيال
+honest|كناية عن الأمانة
+the camel|كناية عن الجمل
+he regretted deeply|كناية عن الندم
+he is hospitable|كناية عن الكرم
+colon after قَالَ, quotation marks|نقطتان بعد القول، ثم علامتا تنصيص
+wonder|علامة التعجب
+semicolon before a reason|فاصلة منقوطة قبل السبب
+end of the word|في آخر الكلمة
+ت in the singular too|التاء مفتوحة في المفرد أيضًا

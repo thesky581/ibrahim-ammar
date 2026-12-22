@@ -4,7 +4,7 @@
 const SHELL = 'abjad-shell-v1', AUDIO = 'abjad-audio-v1', EXT = 'abjad-ext-v1';
 const CORE = ['./', 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png',
   'ornament.svg', 'ornament-rose.svg', 'pattern-gold.svg', 'pattern-rose.svg', 'audio/index.json', 'audio/units.json',
-  'data/config.js', 'data/letters.js', 'data/readings.js', 'data/sessions.js', 'data/words.js', 'data/listening.js',
+  'data/config.js', 'data/letters.js', 'data/readings.js', 'data/sessions.js', 'data/words.js', 'data/listening.js', 'data/ar.js',
   ...['01', '02', '03', '04', '05', '06', '06b', '06c', '07', '07b', '08', '08b', '09', '09b', '10', '11']
     .flatMap(n => ['data/u' + n + '.js', 'data/study-u' + n + '.js'])];
 
