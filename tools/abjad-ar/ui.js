@@ -8,7 +8,7 @@ exports.UI = {
 'No Arabic voice found. On iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic.': 'لم يُعثر على صوت عربي. في الآيفون: الإعدادات › تسهيلات الاستخدام › المحتوى المنطوق › الأصوات › العربية.',
 'alone': 'منفصل', 'start': 'في الأول', 'middle': 'في الوسط', 'end': 'في الآخر',
 'Tap the speaker to hear each word.': 'اضغط على السماعة لتسمع كل كلمة.',
-'Try it yourself': 'جرّب بنفسك', 'Show the answer': 'أظهر الجواب',
+'Try it yourself': 'جرّب بنفسك', 'Show the answer': 'أظهر الجواب', 'Look back at the text': 'ارجع إلى النص', 'Back to the question': 'العودة إلى السؤال', 'The text': 'النص',
 'First a short reminder of each rule, then mixed questions from these lessons:': 'نبدأ بتذكير قصير بكل قاعدة، ثم أسئلة متنوعة من هذه الدروس:',
 'Placement test': 'اختبار تحديد المستوى',
 'This test finds the right unit for you. It starts with the alphabet and gets harder unit by unit.': 'يحدد هذا الاختبار الوحدة المناسبة لك. يبدأ بالحروف، ثم تزداد صعوبته من وحدة إلى أخرى.',

@@ -23,6 +23,8 @@ const fmt = s => AR ? blank(String(s)) : String(s).replace(/(<[^>]*>)|([^<]+)/g,
 // a question: short Arabic words stay inline, an Arabic phrase or sentence gets its own line
 function askHtml(a) {
   if (AR) return `<div class="ask">${blank(String(a))}</div>`;
+  // a question written in Arabic, as in the school book, with a small English line under it (none in the hard text)
+  if (A.asks && a in A.asks) return `<div class="ask"><span class="ask-ar" dir="rtl" lang="ar">${blank(a)}</span>${A.asks[a] ? `<small class="ask-en">${esc(A.asks[a])}</small>` : ''}</div>`;
   a = String(a); const out = [], re = new RegExp(AR_RUN.source, 'g'); let last = 0, m;
   while ((m = re.exec(a))) {
     const r = m[0].trim();
@@ -437,13 +439,26 @@ function leave(go) {
   location.hash = go || '#/';
   route();
 }
+/* Look back: in a unit marked lookBack, the text stays one tap away while its questions are answered, as in a paper exam */
+const canLook = () => !!(R && !R.mz && R.l && R.l.text && R.l.unit.lookBack && CUR && (CUR.t === 'write' || (A.asks && CUR.ask in A.asks)));
+function lookSheet() {
+  const t = R.l.text, lv = vLevel(R.l), bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet look" role="dialog" aria-modal="true" aria-label="The text"><h3 class="text-title" dir="rtl" lang="ar">${lessVowels(t.title, lv)}</h3><div class="look-t ar" dir="rtl" lang="ar">${t.lines.map(x => `<p>${x[0].split(' ... ').map(h => lessVowels(h, lv)).join(t.poem ? '<br>' : ' ')}</p>`).join('')}</div><div class="btns look-b"><button class="btn wide" id="lookX">Back to the question</button></div></div>`;
+  document.body.appendChild(bg);
+  const from = document.activeElement, end = () => { bg.remove(); removeEventListener('keydown', key); if (from && from.isConnected) from.focus(); };
+  const key = ev => { if (ev.key === 'Escape') end(); };
+  addEventListener('keydown', key);
+  bg.onclick = ev => { if (ev.target === bg) end(); };
+  $('#lookX', bg).onclick = end; $('#lookX', bg).focus({ preventScroll: true }); $('.sheet', bg).scrollTop = 0;
+}
 function lessonShell(inner, footInner, cls = '') {
   const pct = R.mz ? Math.min(100, Math.round(100 * R.mz.opened / R.mz.need)) : Math.round(100 * Math.min(R.i, R.total) / R.total);
   view.innerHTML = `<div class="lbar"><button class="x" id="quit" aria-label="Leave lesson">${ICON.x}</button>${canBack() ? `<button class="x" id="back" aria-label="Back to the previous step">${ICON.back}</button>` : ''}${IN_CLASS ? '<span class="live-dot" role="img" aria-label="Your teacher can follow this lesson live" title="Your teacher can follow this lesson live"></span>' : ''}<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
-  <div class="lbody">${inner}</div><div class="foot ${cls}" id="foot"><div class="in">${footInner}</div></div>`;
+  <div class="lbody">${canLook() ? `<button type="button" class="btn ghost look-open" id="look">${ICON.book} Look back at the text</button>` : ''}${inner}</div><div class="foot ${cls}" id="foot"><div class="in">${footInner}</div></div>`;
   document.body.classList.toggle('in-maze', cls === 'mz-foot');
   $('#quit').onclick = async () => { if ((R.i === 0 && !R.mz) || await (R.mz ? askSheet('Leave the maze?', 'You will start a new maze next time.', 'Leave the maze') : askSheet('Leave this lesson?', 'Your answers in it will not be saved.', 'Leave the lesson'))) leave('#/'); };
   if ($('#back')) $('#back').onclick = goBack;
+  if ($('#look')) $('#look').onclick = lookSheet;
   window.scrollTo(0, 0);
   if (!R.mz || !R.mz.drawn) enter($('.lbody'));
 }
@@ -721,7 +736,7 @@ function exSay(e) {
    Level 2 (units 13-14): vowels only on the last letter of each word, plus shadda.
    Level 3 (units 15-16): shadda and tanwīn only. The student can always show every mark. */
 let VFULL = false;
-const vLevel = l => { const n = l && l.unit ? l.unit.n : 0; return n >= 14 ? 3 : n >= 12 ? 2 : n >= 10 ? 1 : 0; };
+const vLevel = l => { if (l && l.text && l.text.full) return 0; const n = l && l.unit ? l.unit.n : 0; return n >= 14 ? 3 : n >= 12 ? 2 : n >= 10 ? 1 : 0; };
 function lessVowels(txt, lv) {
   if (!lv || VFULL || txt.includes('﴿')) return txt;
   const SH = '\u0651', SUK = '\u0652', SHORT = '\u064E\u064F\u0650', TAN = '\u064B\u064C\u064D';

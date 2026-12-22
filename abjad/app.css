@@ -137,6 +137,11 @@ h1,h2,h3{line-height:1.2;margin:0;font-weight:400}
 .sheet h3{font-family:var(--disp);font-size:24px}
 .sheet .kind{display:inline-block;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px}
 .sheet p{margin:8px 0 16px;color:var(--muted)}
+.look-open{display:flex;width:fit-content;align-items:center;gap:8px;margin-bottom:12px;padding:8px 14px;min-height:44px;font-size:15px}
+.look-open svg{width:18px;height:18px;fill:currentColor}
+.sheet .look-t p{color:var(--ar-ink);font-size:22px;line-height:1.9;margin:0 0 10px;text-align:right}
+.look-t{display:block}
+.look-b{position:sticky;bottom:calc(-18px - var(--bb));background:var(--card);padding:10px 0 calc(18px + var(--bb));margin-bottom:calc(-18px - var(--bb))}
 .sheet .btns{display:grid;gap:10px}
 
 /* lesson */
@@ -147,6 +152,7 @@ h1,h2,h3{line-height:1.2;margin:0;font-weight:400}
 .prog i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .35s}
 .lbody{padding:8px 20px 0}
 .ask{font-size:20px;font-weight:600;line-height:1.45;margin:6px 0 16px}
+.ask-en{display:block;font-size:15px;font-weight:400;color:var(--muted)}
 .ask .ar{font-weight:500;color:var(--ar-ink);font-size:1.15em}
 .ask-ar{display:block;font-family:var(--arf);direction:rtl;unicode-bidi:isolate;text-align:center;font-size:27px;line-height:1.8;font-weight:500;color:var(--ar-ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0}
 .blank{display:inline-block;width:3.2em;height:1em;border-bottom:2px dashed var(--gold);vertical-align:-.15em;margin:0 .15em}
