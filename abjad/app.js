@@ -119,6 +119,7 @@ function soundUi(btn) {
   soundBtn = btn || null;
   if (btn && !btn.classList.contains('on')) { btn._ic = btn.innerHTML; btn.classList.add('on'); btn.innerHTML = ICON.stop; }
   const f = document.getElementById('stopFab'); if (f) f.hidden = !playing;
+  document.body.classList.toggle('snd', !!playing);
 }
 function stopSound() { if (readQ) { const q = readQ; readQ = null; q.stop = true; if (q.onstop) q.onstop(); } haltAudio(); }
 function haltAudio() {
@@ -414,6 +415,17 @@ function startLesson(id, mode) {
   document.body.classList.add('in-lesson');
   showEx();
 }
+function askSheet(title, text, yes, no = 'Stay') {
+  return new Promise(res => {
+    const bg = document.createElement('div'); bg.className = 'sheet-bg';
+    bg.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns"><button class="btn wide" id="sNo">${esc(no)}</button><button class="btn ghost wide" id="sYes">${esc(yes)}</button></div></div>`;
+    document.body.appendChild(bg);
+    const end = v => { bg.remove(); res(v); };
+    bg.onclick = ev => { if (ev.target === bg) end(false); };
+    $('#sNo', bg).onclick = () => end(false); $('#sYes', bg).onclick = () => end(true);
+    $('#sNo', bg).focus();
+  });
+}
 function leave(go) {
   stopSound();
   R = null; document.body.classList.remove('in-lesson');
@@ -424,7 +436,8 @@ function lessonShell(inner, footInner, cls = '') {
   const pct = R.mz ? Math.min(100, Math.round(100 * R.mz.opened / R.mz.need)) : Math.round(100 * Math.min(R.i, R.total) / R.total);
   view.innerHTML = `<div class="lbar"><button class="x" id="quit" aria-label="Leave lesson">${ICON.x}</button>${canBack() ? `<button class="x" id="back" aria-label="Back to the previous step">${ICON.back}</button>` : ''}${IN_CLASS ? '<span class="live-dot" role="img" aria-label="Your teacher can follow this lesson live" title="Your teacher can follow this lesson live"></span>' : ''}<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
   <div class="lbody">${inner}</div><div class="foot ${cls}" id="foot"><div class="in">${footInner}</div></div>`;
-  $('#quit').onclick = () => { if (R.i === 0 || confirm('Leave this lesson? Your answers in it will not be saved.')) leave(R.mode === 'review' ? '#/' : '#/'); };
+  document.body.classList.toggle('in-maze', cls === 'mz-foot');
+  $('#quit').onclick = async () => { if ((R.i === 0 && !R.mz) || await (R.mz ? askSheet('Leave the maze?', 'You will start a new maze next time.', 'Leave the maze') : askSheet('Leave this lesson?', 'Your answers in it will not be saved.', 'Leave the lesson'))) leave('#/'); };
   if ($('#back')) $('#back').onclick = goBack;
   window.scrollTo(0, 0);
   if (!R.mz || !R.mz.drawn) enter($('.lbody'));
@@ -860,15 +873,17 @@ function exMaze(e) {
     shuffle(free).forEach(k => { if (Object.keys(gates).length < target - 3) gates[k] = 'q'; });
     const total = Object.keys(gates).length;
     const need = Math.ceil(total * 0.75);
-    const left = Object.keys(gates).length ? free.filter(k => !gates[k]) : free;
-    pick(left, 3).forEach(k => gates[k] = 'star');
+    const deadEnd = k => { const [x, y] = k.split(',').map(Number); return 'nesw'.split('').filter(d => !M.c[y][x][d]).length === 1; };
+    pick(free.filter(k => !gates[k] && deadEnd(k)), 3).forEach(k => gates[k] = 'star');
     R.mz = { M, W, H, gates, x: 0, y: 0, total, need, opened: 0, bonus: 0, pool: e.pool.slice() };
   }
   drawMaze();
 }
 function nextQ() { const z = R.mz; if (!z.pool.length) z.pool = shuffle(z.used || []); const q = z.pool.pop(); (z.used = z.used || []).push(q); delete q.shuf; delete q.tiles; delete q.L; delete q.Rt; return q; }
 function drawMaze() {
-  const z = R.mz, cs = Math.max(30, Math.floor(Math.min((window.innerWidth - 36) / z.W, (window.innerHeight - 360) / z.H, 64)));
+  const z = R.mz;
+  if (!z.cs) z.cs = Math.max(26, Math.floor(Math.min((Math.min(window.innerWidth, 640) - 36) / z.W, (window.innerHeight - 330) / z.H, 64)));
+  const cs = z.cs;
   let cells = '';
   for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) {
     const c = z.M.c[y][x], k = x + ',' + y, g = z.gates[k];
@@ -878,16 +893,19 @@ function drawMaze() {
     cells += `<div class="mz-c" style="border-top:${b(c.n)};border-right:${b(c.e)};border-bottom:${b(c.s)};border-left:${b(c.w)}">${inner}</div>`;
   }
   const keys = Array.from({ length: z.need }, (_, i) => `<i class="${i < z.opened ? 'on' : ''}${i === z.opened - 1 && z.burst ? ' new' : ''}"></i>`).join('');
-  lessonShell(`<div class="mz-head"><div><div class="ask" style="margin:0">Find the way out</div><p class="small muted" style="margin:2px 0 0">${z.opened >= z.need ? 'The exit is open. Walk to the flag.' : `Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} to unlock the exit.`}${z.bonus ? ` ${z.bonus} bonus star${z.bonus > 1 ? 's' : ''}.` : ''}</p></div>${z.combo >= 3 ? `<span class="combo">${z.combo} in a row</span>` : ''}</div>
+  lessonShell(`<div class="mz-head"><div><div class="ask" style="margin:0">Find the way out</div><p class="small muted mz-msg${z.msg ? ' on' : ''}" style="margin:2px 0 0" role="status">${z.msg || (z.opened >= z.need ? 'The exit is open. Walk to the flag.' : `Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} to unlock the exit.`)}${!z.msg && z.bonus ? ` ${z.bonus} bonus star${z.bonus > 1 ? 's' : ''}.` : ''}</p></div>${z.combo >= 3 ? `<span class="combo">${z.combo} in a row</span>` : ''}</div>
     <div class="keys${z.opened >= z.need ? ' full' : ''}" aria-label="${z.opened} of ${z.need} gates opened">${keys}<span class="kl">${z.opened >= z.need ? ICON.check : ICON.lock}</span></div>
     <div class="maze${z.drawn ? '' : ' first'}${z.justOpen ? ' unlocked' : ''}" id="maze" style="grid-template-columns:repeat(${z.W},${cs}px);grid-template-rows:repeat(${z.H},${cs}px);--cs:${cs}px">${cells}</div>
     <div class="dpad"><button data-d="n" aria-label="Up">▲</button><button data-d="w" aria-label="Left">◀</button><button data-d="e" aria-label="Right">▶</button><button data-d="s" aria-label="Down">▼</button></div>`,
-    `<button class="btn ghost wide" id="giveup">Leave the maze</button>`);
+    `<button class="btn ghost wide" id="giveup">Leave the maze</button>`, 'mz-foot');
   const me = $('.mz-me');
   if (z.from && me && me.animate && !calm()) { const dx = (z.from[0] - z.x) * cs, dy = (z.from[1] - z.y) * cs, dist = Math.abs(z.from[0] - z.x) + Math.abs(z.from[1] - z.y); if (dist) me.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: Math.min(110 * dist, 520), easing: 'cubic-bezier(.3,.7,.3,1)' }); }
-  z.from = null; z.burst = null; z.shake = null; z.justOpen = false; z.drawn = true;
+  z.from = null; z.burst = null; z.shake = null; z.justOpen = false; z.drawn = true; z.msg = null;
+  // still taller than the screen? shrink the cells once so the arrows and the button stay visible
+  const over = document.documentElement.scrollHeight - window.innerHeight;
+  if (over > 2 && z.cs > 26 && !z.fitted) { z.fitted = true; z.cs = Math.max(26, z.cs - Math.ceil(over / z.H)); return drawMaze(); }
   $$('.dpad button').forEach(b => b.onclick = () => move(b.dataset.d));
-  $('#giveup').onclick = () => { if (confirm('Leave the maze? You will need to start it again.')) leave('#/'); };
+  $('#giveup').onclick = async () => { if (await askSheet('Leave the maze?', 'You will start a new maze next time.', 'Leave the maze')) leave('#/'); };
   const mz = $('#maze'); let sx, sy;
   mz.addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
   mz.addEventListener('touchend', ev => {
@@ -896,6 +914,7 @@ function drawMaze() {
     move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n'));
   });
 }
+addEventListener('resize', () => { if (R && R.mz && !R.after && $('#maze')) { R.mz.cs = 0; R.mz.fitted = false; drawMaze(); } });
 addEventListener('keydown', ev => { if (!R || !R.mz || R.after) return; const d = { ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'w', ArrowRight: 'e' }[ev.key]; if (d && $('#maze')) { ev.preventDefault(); move(d); } });
 function move(d) {
   const z = R.mz; if (!z || R.after) return;
@@ -907,7 +926,7 @@ function move(d) {
     const nx = z.x + z.M.D[d][0], ny = z.y + z.M.D[d][1], k = nx + ',' + ny;
     const g = z.gates[k];
     if (g) return ask(k, g, nx, ny);
-    if (nx === z.W - 1 && ny === z.H - 1 && z.opened < z.need) { toast(`The exit is locked. Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} first.`); return done(); }
+    if (nx === z.W - 1 && ny === z.H - 1 && z.opened < z.need) { z.msg = `The exit is locked. Open ${z.need - z.opened} more gate${z.need - z.opened > 1 ? 's' : ''} first.`; return done(); }
     z.x = nx; z.y = ny; steps++;
     if (nx === z.W - 1 && ny === z.H - 1) { drawMaze(); R.escaped = true; tone(true); confetti(); return setTimeout(finish, 1100); }
     const open = 'nesw'.split('').filter(q => !z.M.c[ny][nx][q]).length;
@@ -923,7 +942,7 @@ function ask(k, g, nx, ny) {
   R.after = () => {
     if (R.lastOk) {
       z.from = [z.x, z.y]; delete z.gates[k]; z.x = nx; z.y = ny; z.burst = k; z.combo = (z.combo || 0) + 1;
-      if (g === 'q') { z.opened++; if (z.opened === z.need) { z.justOpen = true; toast('The exit is now open!'); } } else { z.bonus++; toast('Bonus star! +5 points'); }
+      if (g === 'q') { z.opened++; if (z.opened === z.need) { z.justOpen = true; Object.keys(z.gates).forEach(gk => { if (z.gates[gk] === 'q') delete z.gates[gk]; }); z.msg = 'The exit is open, and every gate with it. Walk to the flag.'; } } else { z.bonus++; z.msg = 'Bonus star! +5 points.'; }
     } else { z.shake = k; z.combo = 0; }
     const unlockedNow = z.justOpen;
     drawMaze();
@@ -950,6 +969,7 @@ function finish() {
   if (S.last !== today()) { S.streak = isYesterday(S.last) ? S.streak + 1 : 1; S.last = today(); }
   save(); updateStats();
   const nextL = !review && passed && l.kind !== 'words' ? ALL[l.n + 1] : null;
+  document.body.classList.remove('in-maze');
   view.innerHTML = `<div class="end"><div class="badge${passed ? '' : ' off'}">${passed ? ICON.star : ICON.book}</div>
     <h1>${review ? 'Review done!' : passed ? (l.kind === 'test' ? 'You escaped the maze!' : 'Lesson complete!') : 'Almost there'}</h1>
     <p class="muted">${passed ? (acc >= 90 ? 'Excellent work. أَحْسَنْتَ!' : 'Good work. Keep going!') : `Read the notes for this unit, then try the maze again.`}</p>
@@ -975,12 +995,14 @@ function pageLearn() {
   setTab('learn');
   const cur = ALL.find(l => !S.done[l.id] && unlocked(l));
   const total = ALL.length, done = ALL.filter(l => S.done[l.id]).length;
+  let openU; try { openU = JSON.parse(localStorage.getItem('abjad-open-units')); } catch (e) {}
+  if (!Array.isArray(openU)) openU = done ? [] : [0];
   const hero = cur ? `<div class="hero"><div class="hero-t"><small>${done ? 'Continue' : 'Start here'}, unit ${cur.unit.n + 1} of ${UNITS.length}</small><b>${fmt(esc(cur.title))}</b><span class="muted small">${done} of ${total} stages done</span></div><button class="btn" id="cont">${done ? 'Continue' : 'Begin'}</button></div>` : `<div class="hero"><div class="hero-t"><b>Course complete</b><span class="muted small">All ${total} stages done. Practise any of them again.</span></div></div>`;
   const offer = !done && !S.placed ? `<div class="review-bar"><div><b>Already know some Arabic?</b><small>Take the placement test and skip what you know.</small></div><button class="btn ghost" id="place">Test me</button></div>` : '';
   const sess = SESS.length ? `<a class="sess-row" href="#/sessions"><span class="ic">${ICON.cup}</span><span><b>Intensive sessions</b><small>90-minute plans for studying with a teacher</small></span><span class="chev r"></span></a>` : '';
   const cls = isTeacher() ? `<a class="sess-row" href="#/teach"><span class="ic">${ICON.users}</span><span><b>My classes</b><small>See how your students are doing</small></span><span class="chev r"></span></a>` : '';
   view.innerHTML = `${hero}${offer}${cls}${sess}${S.mistakes.length ? `<div class="review-bar"><div><b>Review your mistakes</b><small>${S.mistakes.length} question${S.mistakes.length > 1 ? 's' : ''} to practise again</small></div><button class="btn ghost" id="rev">Review</button></div>` : ''}
-  ${UNITS.map(u => { const ud = u.lessons.filter(l => S.done[l.id]).length, open = cur ? cur.unit === u : u.n === 0, all = ud === u.lessons.length; return `<details class="unit${all ? ' all' : ''}" id="unit-${u.n}"${open ? ' open' : ''}>
+  ${UNITS.map(u => { const ud = u.lessons.filter(l => S.done[l.id]).length, open = openU.includes(u.n), all = ud === u.lessons.length; return `<details class="unit${all ? ' all' : ''}" id="unit-${u.n}"${open ? ' open' : ''}>
     <summary class="unit-head"><span class="uh-num">${all ? ICON.check : u.n + 1}</span><span class="uh-t"><span class="uh-n">Unit ${u.n + 1}</span><b>${fmt(esc(u.title))}</b><span class="uh-ar" dir="rtl" lang="ar">${u.ar}</span></span><span class="uh-c">${ud}/${u.lessons.length}</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="unit-body"><p class="uh-d">${fmt(esc(u.desc))}</p><div class="uh-row"><div class="uh-prog" aria-hidden="true"><i style="width:${Math.round(100 * ud / u.lessons.length)}%"></i></div><a class="notes" href="#/notes/${u.n}">${ICON.book}Notes</a></div>
     <ol class="stages">${u.lessons.map((l, k) => { const st = S.done[l.id] ? 'done' : unlocked(l) ? 'open' : 'locked'; return `<li class="${st}${l.kind === 'test' ? ' exam' : ''}${cur === l ? ' cur' : ''}"><button class="stage" data-id="${l.id}" aria-label="${esc(l.title)}${st === 'locked' ? ' (locked)' : st === 'done' ? ' (done)' : ''}">
@@ -992,7 +1014,11 @@ function pageLearn() {
   if ($('#place')) $('#place').onclick = startPlacement;
   // only animate a unit the student opens; the one that starts open stays still, and the page no longer jumps down by itself
   let ready = false; setTimeout(() => { ready = true; }, 300);
-  $$('details.unit').forEach(d => d.addEventListener('toggle', () => { if (ready && d.open) enter(d.querySelector('.unit-body')); }));
+  $$('details.unit').forEach(d => d.addEventListener('toggle', () => {
+    if (!ready) return;
+    if (d.open) enter(d.querySelector('.unit-body'));
+    try { localStorage.setItem('abjad-open-units', JSON.stringify($$('details.unit').filter(x => x.open).map(x => +x.id.slice(5)))); } catch (e) {}
+  }));
 }
 function openSheet(l) {
   const u = l.unit, ok = unlocked(l), d = S.done[l.id];
@@ -1654,7 +1680,7 @@ function route() {
   if (R) { if (location.hash === R.hash) return; R = null; }
   stopSound();
   const h = location.hash.replace(/^#\/?/, '').split('/');
-  document.body.classList.remove('in-lesson');
+  document.body.classList.remove('in-lesson', 'in-maze');
   $$('.sheet-bg').forEach(x => x.remove());
   stopWatch();
   if (h[0] === 'letters') pageLetters();

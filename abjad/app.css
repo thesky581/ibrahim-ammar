@@ -618,3 +618,10 @@ html:not([data-theme=light]) body{background-image:url(pattern-gold.svg?v=2);bac
 .live-screen .foot{position:static;padding:12px}
 .live-screen .lbody{padding:6px 14px 10px}
 .live-screen .end{padding:16px}
+
+/* maze: the leave button sits under the arrows, not over them; messages show in the maze heading */
+body.in-maze main{padding-bottom:calc(16px + var(--bb))}
+.foot.mz-foot{position:static;background:none;border:0;padding:14px 0 0}
+.foot.mz-foot .in{max-width:none}
+.mz-msg.on{color:var(--gold);font-weight:600}
+body.in-lesson.snd .lbar{padding-right:110px}
